@@ -1,0 +1,550 @@
+
+import React, { useState, useEffect } from 'react';
+import { UserPreferences, StudyPlan, Language, Focus, Duration, TimeAvailability, ExperienceLevel, View } from './types';
+import Layout from './components/Layout';
+import Dashboard from './components/Dashboard';
+import StudyPlanSelector from './components/StudyPlanSelector';
+import DailyStudyCard from './components/DailyStudyCard';
+import StudyProgressTracker from './components/StudyProgressTracker';
+import BibleChat from './components/BibleChat';
+import BibleReader from './components/BibleReader';
+import ContentHub from './components/ContentHub';
+import Login from './components/Login';
+import Paywall from './components/Paywall';
+import { generateStudyPlan } from './services/geminiService';
+import { TRANSLATIONS } from './constants';
+import { auth, db, onAuthStateChanged, User } from './services/firebase';
+import { doc, getDoc, setDoc, onSnapshot } from "firebase/firestore";
+import { getBrowserVoices, TTSVoice } from './services/ttsService';
+import { StripeService } from './services/stripeService';
+
+const App: React.FC = () => {
+  const [user, setUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [currentView, setCurrentView] = useState<View>('dashboard');
+
+  const [prefs, setPrefs] = useState<UserPreferences>({
+    language: Language.PT_BR,
+    focus: Focus.SPIRITUAL_GROWTH,
+    duration: Duration.SEVEN_DAYS,
+    time: TimeAvailability.TEN_MIN,
+    experience: ExperienceLevel.BEGINNER,
+    userName: ''
+  });
+
+  const [plans, setPlans] = useState<StudyPlan[]>([]);
+  const [activePlanId, setActivePlanId] = useState<string | null>(null);
+  const [activeDay, setActiveDay] = useState<number>(1);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [activityDates, setActivityDates] = useState<string[]>([]);
+  const [readChapters, setReadChapters] = useState<string[]>([]);
+
+  const [chatHistory, setChatHistory] = useState<any[]>([]);
+  const [availableVoices, setAvailableVoices] = useState<TTSVoice[]>([]);
+
+  const [isPremium, setIsPremium] = useState(false);
+  const [showPaywall, setShowPaywall] = useState(false);
+
+  useEffect(() => {
+    getBrowserVoices().then(voices => setAvailableVoices(voices));
+  }, []);
+
+  /* State for managing plan creation conflicts */
+  const [showPlanConflictModal, setShowPlanConflictModal] = useState(false);
+  const [pendingAction, setPendingAction] = useState<{ type: 'quickStart', prefs: UserPreferences } | { type: 'navigate' } | null>(null);
+
+  // 1. Auth Listener
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setAuthLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  // Check subscription status
+  useEffect(() => {
+    console.log('🚀 APP: Verificando status de assinatura...');
+
+    // Check URL params for successful payment
+    const urlParams = new URLSearchParams(window.location.search);
+    const sessionId = urlParams.get('session_id');
+    const success = urlParams.get('success');
+
+    if (success === 'true' && sessionId) {
+      console.log('✅ APP: Pagamento confirmado! Session:', sessionId);
+      console.log('🎉 APP: Ativando Premium...');
+      setIsPremium(true);
+      setShowPaywall(false);
+      // Limpar URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+      return;
+    }
+
+    if (user) {
+      // Check if user has active subscription
+      StripeService.checkSubscription(user.uid).then(hasSubscription => {
+        console.log('👤 APP: Status Premium:', hasSubscription ? 'ATIVO ✅' : 'INATIVO ❌');
+        setIsPremium(hasSubscription);
+        if (!hasSubscription) {
+          console.log('📱 APP: Usuário não é Premium - Abrindo Paywall...');
+          setShowPaywall(true);
+        } else {
+          console.log('✨ APP: Usuário já é Premium - Acesso liberado');
+        }
+      });
+    } else {
+      // Not logged in, show paywall
+      setIsPremium(false);
+      setShowPaywall(true);
+    }
+  }, [user]);
+
+  // 2. Data Sync from Firestore
+  useEffect(() => {
+    if (!user) return;
+
+    const userDocRef = doc(db, "users", user.uid);
+
+    // Initial fetch
+    getDoc(userDocRef).then((snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        if (data.prefs) setPrefs(data.prefs);
+
+        // Handle migration from single plan to multiple plans
+        if (data.plans) {
+          setPlans(data.plans);
+          if (data.activePlanId) setActivePlanId(data.activePlanId);
+          else if (data.plans.length > 0) setActivePlanId(data.plans[0].id);
+        } else if (data.plan) {
+          setPlans([data.plan]);
+          setActivePlanId(data.plan.id);
+        }
+
+        if (data.activityDates) setActivityDates(data.activityDates);
+        if (data.readChapters) setReadChapters(data.readChapters);
+        if (data.chatHistory) setChatHistory(data.chatHistory);
+      }
+    });
+
+    // Real-time listener for multi-device sync
+    const unsubSnap = onSnapshot(userDocRef, (snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        if (data.plans) {
+          setPlans(data.plans);
+          if (data.activePlanId && !activePlanId) setActivePlanId(data.activePlanId);
+        } else if (data.plan) {
+          setPlans([data.plan]);
+          if (!activePlanId) setActivePlanId(data.plan.id);
+        }
+        if (data.activityDates) setActivityDates(data.activityDates);
+        if (data.readChapters) setReadChapters(data.readChapters);
+      }
+    });
+
+    return () => unsubSnap();
+  }, [user]);
+
+  // Effect to set active day when active plan changes
+  useEffect(() => {
+    if (activePlanId && plans.length > 0) {
+      const currentPlan = plans.find(p => p.id === activePlanId);
+      if (currentPlan) {
+        const incompleteDay = currentPlan.days.find(d => !currentPlan.completedDays.includes(d.day));
+        setActiveDay(incompleteDay ? incompleteDay.day : currentPlan.days.length);
+      }
+    }
+  }, [activePlanId, plans]);
+
+  // 3. Auto-save to Firestore
+  const saveUserData = async (updates: any) => {
+    if (!user) return;
+    const userDocRef = doc(db, "users", user.uid);
+    try {
+      await setDoc(userDocRef, updates, { merge: true });
+    } catch (e) {
+      console.error("Error saving to Firebase:", e);
+    }
+  };
+
+  const logActivity = () => {
+    const today = new Date().toISOString().split('T')[0];
+    if (!activityDates.includes(today)) {
+      const newDates = [...activityDates, today];
+      setActivityDates(newDates);
+      saveUserData({ activityDates: newDates });
+    }
+  };
+
+  const handleToggleReadChapter = (chapterId: string) => {
+    const newReadChapters = readChapters.includes(chapterId)
+      ? readChapters.filter(id => id !== chapterId)
+      : [...readChapters, chapterId];
+
+    setReadChapters(newReadChapters);
+    saveUserData({ readChapters: newReadChapters });
+
+    if (!readChapters.includes(chapterId)) {
+      logActivity();
+    }
+  };
+
+  const handleUpdateChat = (newMessages: any[]) => {
+    setChatHistory(newMessages);
+    saveUserData({ chatHistory: newMessages });
+  };
+
+  const handleGenerate = async (customPrefs?: UserPreferences) => {
+    const targetPrefs = customPrefs || prefs;
+    setIsGenerating(true);
+    setError(null);
+    try {
+      const newPlan = await generateStudyPlan(targetPrefs);
+      // Append new plan
+      const updatedPlans = [...plans, newPlan];
+      setPlans(updatedPlans);
+      setActivePlanId(newPlan.id);
+      setCurrentView('study');
+
+      saveUserData({
+        plans: updatedPlans,
+        activePlanId: newPlan.id,
+        prefs: targetPrefs
+      });
+    } catch (e) {
+      setError(TRANSLATIONS[prefs.language].errorGen);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleQuickStart = (selectedPrefs: UserPreferences) => {
+    if (plans.length > 0) {
+      setPendingAction({ type: 'quickStart', prefs: selectedPrefs });
+      setShowPlanConflictModal(true);
+    } else {
+      setPrefs(selectedPrefs);
+      handleGenerate(selectedPrefs);
+    }
+  };
+
+  const handleNavigationRequest = (view: View) => {
+    if (view === 'generator' && plans.length > 0) {
+      setPendingAction({ type: 'navigate' });
+      setShowPlanConflictModal(true);
+    } else {
+      setCurrentView(view);
+    }
+  };
+
+  const handleConfirmNewPlan = () => {
+    setShowPlanConflictModal(false);
+    if (pendingAction?.type === 'quickStart') {
+      setPrefs(pendingAction.prefs);
+      handleGenerate(pendingAction.prefs);
+    } else if (pendingAction?.type === 'navigate') {
+      setCurrentView('generator');
+    }
+    setPendingAction(null);
+  };
+
+  const handleContinueExisting = () => {
+    setShowPlanConflictModal(false);
+    setPendingAction(null);
+    setCurrentView('dashboard'); // Or 'study'
+  };
+
+  const handleToggleDay = (day: number) => {
+    if (!activePlanId) return;
+    const currentPlanIndex = plans.findIndex(p => p.id === activePlanId);
+    if (currentPlanIndex === -1) return;
+
+    const currentPlan = plans[currentPlanIndex];
+    const alreadyCompleted = currentPlan.completedDays.includes(day);
+    if (!alreadyCompleted) logActivity();
+
+    const newCompleted = alreadyCompleted
+      ? currentPlan.completedDays.filter(d => d !== day)
+      : [...currentPlan.completedDays, day];
+
+    const updatedPlan = { ...currentPlan, completedDays: newCompleted };
+    const updatedPlans = [...plans];
+    updatedPlans[currentPlanIndex] = updatedPlan;
+
+    setPlans(updatedPlans);
+    saveUserData({ plans: updatedPlans });
+  };
+
+  const handleSetActivePlan = (planId: string) => {
+    setActivePlanId(planId);
+    saveUserData({ activePlanId: planId });
+    // setCurrentView('study'); // Optional: automatically go to study or stay on dashboard
+  };
+
+  if (authLoading) {
+    return (
+      <div className="h-screen w-screen flex items-center justify-center bg-[#061a14]">
+        <div className="w-12 h-12 border-4 border-emerald-500/20 border-t-emerald-500 rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Login lang={prefs.language} />;
+  }
+
+  const activePlan = plans.find(p => p.id === activePlanId) || null;
+  const currentStudy = activePlan?.days.find(d => d.day === activeDay);
+
+  const renderView = () => {
+    if (isGenerating) {
+      return (
+        <div className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-12 animate-in fade-in zoom-in duration-1000">
+          <div className="relative">
+            <div className="w-32 h-32 bg-emerald-100 text-emerald-900 rounded-[3rem] flex items-center justify-center text-5xl animate-[spin_3s_linear_infinite] shadow-2xl">
+              <i className="fa-solid fa-circle-notch"></i>
+            </div>
+            <div className="absolute inset-0 flex items-center justify-center text-2xl text-emerald-600">
+              <i className="fa-solid fa-cross"></i>
+            </div>
+          </div>
+          <div>
+            <h2 className="text-3xl font-black text-emerald-950 serif italic leading-tight">{TRANSLATIONS[prefs.language].generating}</h2>
+            <p className="text-emerald-700/40 font-bold uppercase tracking-[0.3em] text-[10px] mt-4">Tecendo palavras de vida eterna para você...</p>
+          </div>
+        </div>
+      );
+    }
+
+    switch (currentView) {
+      case 'dashboard':
+        return (
+          <Dashboard
+            activePlan={activePlan}
+            plans={plans}
+            lang={prefs.language}
+            activityDates={activityDates}
+            onViewChange={handleNavigationRequest}
+            onQuickStart={handleQuickStart}
+            onSelectPlan={handleSetActivePlan}
+          />
+        );
+      case 'chat':
+        return <BibleChat lang={prefs.language} onBack={() => setCurrentView('dashboard')} history={chatHistory} onUpdateHistory={handleUpdateChat} />;
+      case 'bible':
+        return <BibleReader lang={prefs.language} onActivity={logActivity} readChapters={readChapters} onToggleRead={handleToggleReadChapter} voice={prefs.voice} />;
+      case 'content':
+        return <ContentHub lang={prefs.language} voice={prefs.voice} />;
+      case 'generator':
+        return (
+          <div className="space-y-6">
+            <header className="text-center mb-8">
+              <h2 className="text-4xl font-black text-emerald-950 serif italic">{TRANSLATIONS[prefs.language].nav.generator}</h2>
+              <p className="text-emerald-700/40 font-bold uppercase tracking-[0.3em] text-[10px] mt-2">{TRANSLATIONS[prefs.language].tagline}</p>
+            </header>
+            <StudyPlanSelector
+              preferences={prefs}
+              onChange={(p) => { setPrefs(p); saveUserData({ prefs: p }); }}
+              onGenerate={() => handleGenerate()}
+              isGenerating={isGenerating}
+            />
+            {error && <div className="p-4 bg-red-50 text-red-700 rounded-xl text-center text-sm font-medium">{error}</div>}
+          </div>
+        );
+      case 'study':
+        return activePlan ? (
+          <div className="space-y-8 animate-in fade-in slide-in-from-top-4 duration-700">
+            <StudyProgressTracker plan={activePlan} lang={prefs.language} activeDay={activeDay} onSelectDay={setActiveDay} />
+            {currentStudy ? (
+              <DailyStudyCard
+                study={currentStudy} lang={prefs.language}
+                isCompleted={activePlan.completedDays.includes(activeDay)}
+                onToggleComplete={() => handleToggleDay(activeDay)}
+                voice={prefs.voice}
+              />
+            ) : (
+              <div className="bg-emerald-50 p-12 rounded-[4rem] text-center border-2 border-dashed border-emerald-200 shadow-inner">
+                <div className="w-24 h-24 bg-emerald-100 text-emerald-600 rounded-[2.5rem] flex items-center justify-center mx-auto mb-8 text-4xl shadow-xl">
+                  <i className="fa-solid fa-crown"></i>
+                </div>
+                <h3 className="text-3xl font-black serif italic text-emerald-950 mb-6">{TRANSLATIONS[prefs.language].finishPlan}</h3>
+                <button
+                  onClick={() => setCurrentView('dashboard')}
+                  className="px-12 py-5 bg-emerald-950 text-white rounded-[1.5rem] font-black text-xs uppercase tracking-[0.3em] shadow-2xl shadow-emerald-950/20 hover:scale-105 active:scale-95 transition-all"
+                >
+                  {TRANSLATIONS[prefs.language].nav.dashboard}
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <Dashboard
+            activePlan={null}
+            plans={plans}
+            lang={prefs.language}
+            activityDates={activityDates}
+            onViewChange={handleNavigationRequest}
+            onQuickStart={handleQuickStart}
+            onSelectPlan={handleSetActivePlan}
+          />
+        );
+      case 'settings':
+        return (
+          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <header>
+              <h2 className="text-4xl font-black text-emerald-950 serif italic">{TRANSLATIONS[prefs.language].nav.settings}</h2>
+            </header>
+            <section className="bg-white p-10 rounded-[3rem] space-y-8 shadow-xl shadow-emerald-900/5 border border-emerald-50">
+              <div>
+                <label className="block text-xs font-black uppercase tracking-[0.2em] text-emerald-700/40 mb-3">{TRANSLATIONS[prefs.language].settings.nameLabel}</label>
+                <input
+                  type="text"
+                  value={prefs.userName || user?.displayName || ''}
+                  onChange={(e) => setPrefs({ ...prefs, userName: e.target.value })}
+                  className="w-full bg-emerald-50/50 border border-emerald-50 p-5 rounded-[1.5rem] focus:ring-4 focus:ring-emerald-500/10 focus:outline-none font-bold"
+                  placeholder="Seu nome..."
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-black uppercase tracking-[0.2em] text-emerald-700/40 mb-3">{TRANSLATIONS[prefs.language].language}</label>
+                <select
+                  value={prefs.language}
+                  onChange={(e) => setPrefs({ ...prefs, language: e.target.value as Language })}
+                  className="w-full bg-emerald-50/50 border border-emerald-50 p-5 rounded-[1.5rem] focus:ring-4 focus:ring-emerald-500/10 focus:outline-none font-bold appearance-none"
+                >
+                  <option value={Language.PT_BR}>Português</option>
+                  <option value={Language.EN}>English</option>
+                  <option value={Language.ES}>Español</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-black uppercase tracking-[0.2em] text-emerald-700/40 mb-3">Voz da Leitura</label>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
+                  {availableVoices.filter(v => v.lang.startsWith(prefs.language.split('-')[0])).map(v => (
+                    <button
+                      key={v.voiceURI}
+                      onClick={() => setPrefs({ ...prefs, voice: v.voiceURI })}
+                      className={`p-4 rounded-2xl font-bold text-xs text-left transition-all border-2 ${prefs.voice === v.voiceURI
+                        ? 'bg-emerald-950 text-white border-emerald-950 shadow-lg'
+                        : 'bg-white border-emerald-50 text-emerald-700 hover:border-emerald-200'
+                        }`}
+                    >
+                      <div className="flex flex-col">
+                        <span>{v.name}</span>
+                      </div>
+                    </button>
+                  ))}
+                  {availableVoices.filter(v => v.lang.startsWith(prefs.language.split('-')[0])).length === 0 && (
+                    <p className="text-xs text-emerald-800/50 p-2 col-span-2 text-center border-2 border-dashed border-emerald-100 rounded-xl">
+                      Nenhuma voz encontrada para este idioma ({prefs.language}).
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-black uppercase tracking-[0.2em] text-emerald-700/40 mb-3">Assinatura</label>
+                <div className="bg-emerald-50/50 border border-emerald-50 p-5 rounded-[1.5rem] flex items-center justify-between">
+                  <div>
+                    <span className="block font-bold text-emerald-950">{isPremium ? 'Premium Ativo' : 'Plano Gratuito'}</span>
+                    <span className="text-[10px] text-emerald-600">{isPremium ? 'Acesso total liberado' : 'Funcionalidades limitadas'}</span>
+                  </div>
+                  {!isPremium && (
+                    <button onClick={() => setShowPaywall(true)} className="px-5 py-2 bg-emerald-500 text-white rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-emerald-600 transition-colors shadow-lg shadow-emerald-500/20">
+                      Upgrade
+                    </button>
+                  )}
+                  {isPremium && (
+                    <button className="px-5 py-2 bg-emerald-900/10 text-emerald-900 rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-emerald-900/20 transition-colors">
+                      Gerenciar
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <button
+                onClick={() => { saveUserData({ prefs }); setCurrentView('dashboard'); }}
+                className="w-full py-5 bg-emerald-950 text-white rounded-[1.5rem] font-black text-xs uppercase tracking-[0.3em] hover:bg-emerald-900 transition-all shadow-2xl shadow-emerald-950/20"
+              >
+                {TRANSLATIONS[prefs.language].settings.save}
+              </button>
+            </section>
+
+            <button
+              onClick={() => { if (confirm("Deseja mesmo sair?")) { auth.signOut(); } }}
+              className="w-full text-red-400 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-red-50 py-4 rounded-2xl transition-colors"
+            >
+              <i className="fa-solid fa-right-from-bracket"></i> Sair da Conta
+            </button>
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <Layout lang={prefs.language} currentView={currentView} onViewChange={handleNavigationRequest}>
+      {renderView()}
+
+      {/* Existing Plans Conflict Modal */}
+      {showPaywall && (
+        <Paywall
+          lang={prefs.language}
+          onDismiss={() => setShowPaywall(false)}
+          onPurchaseSuccess={() => {
+            console.log('🎊 APP: Callback de sucesso recebido do Paywall');
+            console.log('🔓 APP: Ativando status Premium...');
+            setIsPremium(true);
+            console.log('🚪 APP: Fechando Paywall...');
+            setShowPaywall(false);
+            console.log('✅ APP: Assinatura finalizada com sucesso! Usuário agora tem acesso Premium');
+          }}
+        />
+      )}
+      {showPlanConflictModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-[#061a14]/80 backdrop-blur-sm animate-in fade-in duration-300">
+          <div className="bg-white w-full max-w-sm rounded-[2.5rem] p-8 shadow-2xl animate-in zoom-in slide-in-from-bottom-10 duration-500 text-center">
+            <div className="w-16 h-16 bg-amber-50 rounded-[1.5rem] flex items-center justify-center mx-auto mb-6 text-2xl text-amber-500 shadow-sm">
+              <i className="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 className="text-2xl font-black serif italic text-emerald-950 mb-3">
+              {prefs.language === Language.PT_BR ? "Estudos em Andamento" : "Active Plans"}
+            </h3>
+            <p className="text-xs font-bold text-emerald-800/50 mb-8 leading-relaxed">
+              {prefs.language === Language.PT_BR
+                ? "Você já possui estudos ativos. Deseja continuar com seus estudos atuais ou criar um novo plano?"
+                : "You already have active plans. Do you want to continue with your current studies or create a new plan?"}
+            </p>
+
+            <div className="space-y-3">
+              <button
+                onClick={handleContinueExisting}
+                className="w-full py-4 bg-emerald-50 text-emerald-700 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] hover:bg-emerald-100 transition-colors"
+              >
+                {prefs.language === Language.PT_BR ? "Continuar Existente" : "Continue Existing"}
+              </button>
+              <div className="relative flex items-center py-2">
+                <div className="flex-grow border-t border-emerald-100"></div>
+                <span className="flex-shrink-0 mx-4 text-[9px] font-black text-emerald-200 uppercase tracking-widest">OU</span>
+                <div className="flex-grow border-t border-emerald-100"></div>
+              </div>
+              <button
+                onClick={handleConfirmNewPlan}
+                className="w-full py-4 bg-emerald-950 text-white rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] hover:bg-emerald-900 shadow-xl shadow-emerald-900/10 transition-all hover:scale-[1.02]"
+              >
+                {prefs.language === Language.PT_BR ? "Criar Novo Plano" : "Create New Plan"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </Layout>
+  );
+};
+
+export default App;

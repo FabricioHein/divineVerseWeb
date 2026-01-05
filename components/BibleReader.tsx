@@ -1,0 +1,456 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { Language, BibleBook, BibleChapter, BibleContent, Verse, BibleVersion } from '../types';
+import { TRANSLATIONS } from '../constants';
+import { getBibleId, getBibleBooks, getBookChapters, getChapterContent, getTestament, getAvailableBibles } from '../services/bibleApiService';
+import { speakTTS, stopTTS } from '../services/ttsService';
+
+interface BibleReaderProps {
+  lang: Language;
+  onActivity?: () => void;
+  readChapters: string[];
+  onToggleRead: (chapterId: string) => void;
+  voice?: string;
+}
+
+const READ_CHAPTERS_KEY = 'gracepath_read_chapters'; // We can remove this later or ignore it
+
+const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapters, onToggleRead, voice }) => {
+  const t = TRANSLATIONS[lang];
+  // const bibleId = getBibleId(lang); // Replaced by state
+
+  const [availableBibles, setAvailableBibles] = useState<BibleVersion[]>([]);
+  const [selectedBibleVersion, setSelectedBibleVersion] = useState<string | null>(null);
+
+  const [books, setBooks] = useState<BibleBook[]>([]);
+  const [selectedBook, setSelectedBook] = useState<BibleBook | null>(null);
+  const [chapters, setChapters] = useState<BibleChapter[]>([]);
+  const [selectedChapter, setSelectedChapter] = useState<BibleChapter | null>(null);
+  const [verses, setVerses] = useState<Verse[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [audioLoading, setAudioLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [volume, setVolume] = useState(0.8);
+
+  useEffect(() => {
+    return () => stopTTS();
+  }, []);
+
+  useEffect(() => {
+    const init = async () => {
+      setIsLoading(true);
+      try {
+        const bibles = await getAvailableBibles();
+        setAvailableBibles(bibles);
+
+        // Default selection strategy
+        const defaultId = getBibleId(lang);
+        const found = bibles.find(b => b.id === defaultId);
+        if (found) {
+          setSelectedBibleVersion(found.id);
+        } else if (bibles.length > 0) {
+          // Try to find one matching current language
+          const langCode = lang === Language.PT_BR ? 'por' : lang === Language.ES ? 'spa' : 'eng';
+          const match = bibles.find(b => b.language.id === langCode);
+          setSelectedBibleVersion(match ? match.id : bibles[0].id);
+        } else {
+          // Fallback if API fails to list bibles but we have the static ID
+          setSelectedBibleVersion(defaultId);
+        }
+
+      } catch (e) {
+        console.error("Failed to init bibles", e);
+        setSelectedBibleVersion(getBibleId(lang));
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    init();
+  }, [lang]);
+
+  useEffect(() => {
+    if (!selectedBibleVersion) return;
+
+    const loadBooks = async () => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const data = await getBibleBooks(selectedBibleVersion);
+        setBooks(data);
+      } catch (err) {
+        setError("Error loading books.");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadBooks();
+  }, [selectedBibleVersion]);
+
+  const toggleReadStatus = (chapterId: string) => {
+    onToggleRead(chapterId);
+  };
+
+  const parseVerses = (htmlContent: string): Verse[] => {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(htmlContent, 'text/html');
+    const verseElements = doc.querySelectorAll('.v');
+    const parsed: Verse[] = [];
+
+    verseElements.forEach(el => {
+      const verseNum = el.textContent?.trim() || '';
+      let text = '';
+      let next = el.nextSibling;
+      while (next && !(next instanceof Element && next.classList.contains('v'))) {
+        text += next.textContent || '';
+        next = next.nextSibling;
+      }
+      if (verseNum && text) {
+        parsed.push({ number: verseNum, text: text.trim() });
+      }
+    });
+
+    if (parsed.length === 0) {
+      const text = doc.body.textContent || '';
+      return [{ number: '1', text }];
+    }
+
+    return parsed;
+  };
+
+  const handleSelectBook = async (book: BibleBook) => {
+    if (!selectedBibleVersion) return;
+    setSelectedBook(book);
+    setSelectedChapter(null);
+    setVerses([]);
+    setIsLoading(true);
+    try {
+      const data = await getBookChapters(selectedBibleVersion, book.id);
+      setChapters(data);
+    } catch (err) {
+      setError("Error loading chapters.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSelectChapter = async (chapter: BibleChapter) => {
+    if (!selectedBibleVersion) return;
+    stopAudio();
+    setSelectedChapter(chapter);
+    setIsLoading(true);
+    try {
+      const data = await getChapterContent(selectedBibleVersion, chapter.id);
+      const parsed = parseVerses(data.content);
+      setVerses(parsed);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      setError("Error loading content.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleNextChapter = () => {
+    if (!selectedChapter || chapters.length === 0) return;
+    const currentIndex = chapters.findIndex(c => c.id === selectedChapter.id);
+    if (currentIndex < chapters.length - 1) {
+      handleSelectChapter(chapters[currentIndex + 1]);
+    }
+  };
+
+  const handlePrevChapter = () => {
+    if (!selectedChapter || chapters.length === 0) return;
+    const currentIndex = chapters.findIndex(c => c.id === selectedChapter.id);
+    if (currentIndex > 0) {
+      handleSelectChapter(chapters[currentIndex - 1]);
+    }
+  };
+
+  const stopAudio = () => {
+    stopTTS();
+    setAudioLoading(false);
+  };
+
+  const playAudio = async (text: string) => {
+    stopAudio();
+    setAudioLoading(true);
+
+    try {
+      await speakTTS(text, lang, voice);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setAudioLoading(false);
+    }
+  };
+
+  const playFullChapter = () => {
+    const fullText = verses.map(v => v.text).join(' ');
+    playAudio(fullText);
+  };
+
+  const oldTestament = books.filter(b => getTestament(b.id) === 'old');
+  const newTestament = books.filter(b => getTestament(b.id) === 'new');
+
+  const currentIndex = selectedChapter ? chapters.findIndex(c => c.id === selectedChapter.id) : -1;
+  const hasNext = currentIndex < chapters.length - 1;
+  const hasPrev = currentIndex > 0;
+
+  if (selectedChapter && verses.length > 0) {
+    const isRead = readChapters.includes(selectedChapter.id);
+    return (
+      <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-32">
+        <header className="flex items-center justify-between sticky top-[72px] md:top-0 bg-[#fcfaf7]/90 backdrop-blur-xl py-4 z-30 border-b border-emerald-100/30 px-2">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => { stopAudio(); setSelectedChapter(null); setVerses([]); }}
+              className="w-10 h-10 rounded-2xl bg-white border border-emerald-50 flex items-center justify-center text-emerald-800 shadow-sm hover:bg-emerald-50 transition-colors"
+            >
+              <i className="fa-solid fa-arrow-left"></i>
+            </button>
+            <div>
+              <h2 className="text-xl font-black serif italic text-emerald-950 leading-tight">
+                {selectedBook?.name} <span className="text-emerald-600 ml-1">{selectedChapter.number}</span>
+              </h2>
+              <p className="text-[9px] uppercase font-black text-emerald-800/40 tracking-[0.2em]">{selectedChapter.reference}</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={playFullChapter}
+              disabled={audioLoading}
+              className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-xl shadow-emerald-600/20 hover:bg-emerald-500 disabled:opacity-50 transition-all hover:scale-105"
+            >
+              {audioLoading ? <i className="fa-solid fa-circle-notch animate-spin"></i> : <i className="fa-solid fa-play"></i>}
+            </button>
+            <button
+              onClick={() => toggleReadStatus(selectedChapter.id)}
+              className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${isRead ? 'bg-emerald-100 text-emerald-700' : 'bg-white border border-emerald-50 text-emerald-200 hover:border-emerald-200 hover:text-emerald-400'
+                }`}
+            >
+              <i className={`fa-solid ${isRead ? 'fa-check-double' : 'fa-check'}`}></i>
+            </button>
+          </div>
+        </header>
+
+        {/* Improved Audio Controls */}
+        <div className="bg-white/60 p-5 rounded-[2.5rem] border border-emerald-50 shadow-sm flex items-center gap-5 backdrop-blur-sm">
+          <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-700">
+            <i className="fa-solid fa-volume-low"></i>
+          </div>
+          <input
+            type="range" min="0" max="1" step="0.1" value={volume}
+            onChange={(e) => setVolume(parseFloat(e.target.value))}
+            className="flex-1 accent-emerald-600 h-1.5 bg-emerald-100 rounded-full cursor-pointer"
+          />
+          {audioLoading && (
+            <button onClick={stopAudio} className="w-10 h-10 rounded-full bg-red-50 text-red-500 flex items-center justify-center hover:bg-red-100 transition-colors">
+              <i className="fa-solid fa-stop"></i>
+            </button>
+          )}
+        </div>
+
+        {/* Chapter Content */}
+        <div className="bg-white/40 rounded-[3rem] p-4 md:p-8 space-y-6">
+          {verses.map((verse) => (
+            <div
+              key={verse.number}
+              className="group p-5 rounded-3xl hover:bg-white transition-all duration-300 flex gap-6 border border-transparent hover:border-emerald-50 hover:shadow-xl hover:shadow-emerald-900/5"
+            >
+              <span className="text-[10px] font-black text-emerald-600/30 w-8 pt-2.5 text-right font-mono italic">{verse.number}</span>
+              <p className="flex-1 text-[#1a2e28] leading-[1.8] text-xl serif tracking-wide group-hover:text-black selection:bg-emerald-100">
+                {verse.text}
+              </p>
+              <button
+                onClick={() => playAudio(verse.text)}
+                className="opacity-0 group-hover:opacity-100 transition-all w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center hover:bg-emerald-600 hover:text-white"
+              >
+                <i className="fa-solid fa-headphones-simple text-xs"></i>
+              </button>
+            </div>
+          ))}
+        </div>
+
+        {/* Bottom Navigation & Status */}
+        <div className="pt-12 flex flex-col items-center gap-10">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={handlePrevChapter}
+              disabled={!hasPrev || isLoading}
+              className="w-14 h-14 rounded-3xl bg-white border border-emerald-100 text-emerald-800 flex items-center justify-center shadow-lg disabled:opacity-30 hover:bg-emerald-50 transition-all hover:-translate-x-1"
+            >
+              <i className="fa-solid fa-chevron-left"></i>
+            </button>
+
+            <button
+              onClick={() => toggleReadStatus(selectedChapter.id)}
+              className={`h-14 px-12 rounded-3xl font-black text-sm uppercase tracking-widest shadow-2xl transition-all hover:scale-105 active:scale-95 ${isRead ? 'bg-emerald-500 text-white shadow-emerald-500/20' : 'bg-emerald-950 text-emerald-50 shadow-emerald-950/20'
+                }`}
+            >
+              {isRead ? 'Concluído' : 'Marcar como Lido'}
+            </button>
+
+            <button
+              onClick={handleNextChapter}
+              disabled={!hasNext || isLoading}
+              className="w-14 h-14 rounded-3xl bg-white border border-emerald-100 text-emerald-800 flex items-center justify-center shadow-lg disabled:opacity-30 hover:bg-emerald-50 transition-all hover:translate-x-1"
+            >
+              <i className="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (selectedBook) {
+    return (
+      <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <header className="flex items-center gap-5">
+          <button
+            onClick={() => setSelectedBook(null)}
+            className="w-12 h-12 rounded-2xl bg-white border border-emerald-100 flex items-center justify-center text-emerald-800 shadow-sm hover:bg-emerald-50 transition-colors"
+          >
+            <i className="fa-solid fa-arrow-left"></i>
+          </button>
+          <div>
+            <h2 className="text-3xl font-black serif italic text-emerald-950">{selectedBook.name}</h2>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-600/50">Selecione o Capítulo</p>
+          </div>
+        </header>
+
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center p-32 gap-6 bg-white rounded-[3rem] border border-emerald-50">
+            <div className="w-16 h-16 rounded-full border-4 border-emerald-50 border-t-emerald-600 animate-spin"></div>
+            <p className="text-xs font-black text-emerald-900/40 tracking-[0.3em] uppercase">Buscando Manuscritos</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-4">
+            {chapters.map((c) => {
+              const isRead = readChapters.includes(c.id);
+              return (
+                <button
+                  key={c.id}
+                  onClick={() => handleSelectChapter(c)}
+                  className={`aspect-square rounded-3xl flex flex-col items-center justify-center transition-all border-2 relative overflow-hidden group hover:scale-105 ${isRead
+                    ? 'bg-emerald-100 border-emerald-200 text-emerald-800 shadow-xl shadow-emerald-900/5'
+                    : 'bg-white border-white text-emerald-950 hover:border-emerald-500 shadow-sm'
+                    }`}
+                >
+                  <span className="font-black text-lg group-hover:scale-110 transition-transform">{c.number}</span>
+                  {isRead && (
+                    <div className="absolute top-2 right-2 text-emerald-500">
+                      <i className="fa-solid fa-check-circle text-[10px]"></i>
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <header className="flex items-center justify-between">
+        <div>
+          <h2 className="text-4xl font-black text-emerald-950 serif italic leading-tight">{t.bible.title}</h2>
+          <p className="text-emerald-700/50 font-bold uppercase tracking-[0.2em] text-[11px] mt-2">{t.bible.selectBook}</p>
+        </div>
+        <div className="w-16 h-16 rounded-[2rem] bg-emerald-50 flex items-center justify-center text-emerald-800 text-2xl shadow-inner border border-white">
+          <i className="fa-solid fa-scroll"></i>
+        </div>
+      </header>
+
+      {/* Bible Version Selector */}
+      <div className="bg-white border border-emerald-50 p-4 md:p-6 rounded-3xl md:rounded-[2rem] shadow-sm mb-6 md:mb-8 animate-in delay-200 fade-in">
+        <label className="block text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-emerald-700/40 mb-2 md:mb-3">Versão da Bíblia</label>
+        <div className="relative">
+          <select
+            value={selectedBibleVersion || ''}
+            onChange={(e) => setSelectedBibleVersion(e.target.value)}
+            className="w-full bg-emerald-50/50 border border-emerald-100 rounded-2xl p-3 md:p-4 text-sm md:text-base text-emerald-900 font-bold appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-500/20 truncate pr-10"
+          >
+            {availableBibles.map(b => (
+              <option key={b.id} value={b.id} className="text-emerald-950 font-medium">
+                {b.nameLocal || b.name} ({b.language.nameLocal || b.language.name})
+              </option>
+            ))}
+          </select>
+          <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-emerald-400">
+            <i className="fa-solid fa-chevron-down"></i>
+          </div>
+        </div>
+        {availableBibles.length === 0 && !isLoading && (
+          <p className="text-[10px] text-orange-400 mt-2 font-bold flex items-center gap-2">
+            <i className="fa-solid fa-circle-exclamation"></i>
+            Usando versão padrão offline
+          </p>
+        )}
+      </div>
+
+      {isLoading && books.length === 0 ? (
+        <div className="text-center p-32 space-y-6 bg-white rounded-[4rem] border border-emerald-50">
+          <div className="w-16 h-16 rounded-full border-4 border-emerald-50 border-t-emerald-600 animate-spin mx-auto"></div>
+          <p className="text-emerald-900/40 font-black tracking-widest uppercase text-xs">{t.bible.loadingBooks}</p>
+        </div>
+      ) : (
+        <div className="space-y-14">
+          <section>
+            <div className="flex items-center gap-4 mb-6 px-4">
+              <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-emerald-800/40 whitespace-nowrap">{t.bible.oldTestament}</h3>
+              <div className="h-px w-full bg-emerald-100/50"></div>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              {oldTestament.map((book) => (
+                <button
+                  key={book.id}
+                  onClick={() => handleSelectBook(book)}
+                  className="bg-white border border-transparent p-6 rounded-3xl text-left font-black text-[#1a2e28] hover:border-emerald-500 hover:shadow-2xl hover:shadow-emerald-900/10 transition-all shadow-sm flex justify-between items-center group relative overflow-hidden"
+                >
+                  <span className="truncate pr-2 z-10">{book.name}</span>
+                  <i className="fa-solid fa-chevron-right text-[10px] text-emerald-100 group-hover:text-emerald-500 transition-colors z-10"></i>
+                  <div className="absolute -right-2 -bottom-2 text-6xl opacity-[0.02] -rotate-12 group-hover:rotate-0 transition-transform">
+                    <i className="fa-solid fa-book-open"></i>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section>
+            <div className="flex items-center gap-4 mb-6 px-4">
+              <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-emerald-800/40 whitespace-nowrap">{t.bible.newTestament}</h3>
+              <div className="h-px w-full bg-emerald-100/50"></div>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              {newTestament.map((book) => (
+                <button
+                  key={book.id}
+                  onClick={() => handleSelectBook(book)}
+                  className="bg-white border border-transparent p-6 rounded-3xl text-left font-black text-[#1a2e28] hover:border-emerald-500 hover:shadow-2xl hover:shadow-emerald-900/10 transition-all shadow-sm flex justify-between items-center group relative overflow-hidden"
+                >
+                  <span className="truncate pr-2 z-10">{book.name}</span>
+                  <i className="fa-solid fa-chevron-right text-[10px] text-emerald-100 group-hover:text-emerald-500 transition-colors z-10"></i>
+                  <div className="absolute -right-2 -bottom-2 text-6xl opacity-[0.02] -rotate-12 group-hover:rotate-0 transition-transform">
+                    <i className="fa-solid fa-dove"></i>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {error && (
+        <div className="p-6 bg-red-50 text-red-700 rounded-3xl text-center text-sm font-bold border border-red-100 animate-bounce">
+          <i className="fa-solid fa-circle-exclamation mr-2"></i> {error}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default BibleReader;
