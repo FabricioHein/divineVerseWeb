@@ -287,7 +287,7 @@ const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapter
               className={`h-14 px-12 rounded-3xl font-black text-sm uppercase tracking-widest shadow-2xl transition-all hover:scale-105 active:scale-95 ${isRead ? 'bg-emerald-500 text-white shadow-emerald-500/20' : 'bg-emerald-950 text-emerald-50 shadow-emerald-950/20'
                 }`}
             >
-              {isRead ? 'Concluído' : 'Marcar como Lido'}
+              {isRead ? t.bible.completed : t.bible.markAsRead}
             </button>
 
             <button
@@ -315,14 +315,14 @@ const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapter
           </button>
           <div>
             <h2 className="text-3xl font-black serif italic text-emerald-950">{selectedBook.name}</h2>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-600/50">Selecione o Capítulo</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-600/50">{t.bible.selectChapter}</p>
           </div>
         </header>
 
         {isLoading ? (
           <div className="flex flex-col items-center justify-center p-32 gap-6 bg-white rounded-[3rem] border border-emerald-50">
             <div className="w-16 h-16 rounded-full border-4 border-emerald-50 border-t-emerald-600 animate-spin"></div>
-            <p className="text-xs font-black text-emerald-900/40 tracking-[0.3em] uppercase">Buscando Manuscritos</p>
+            <p className="text-xs font-black text-emerald-900/40 tracking-[0.3em] uppercase">{t.bible.fetchingManuscripts}</p>
           </div>
         ) : (
           <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-4">
@@ -366,7 +366,7 @@ const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapter
 
       {/* Bible Version Selector */}
       <div className="bg-white border border-emerald-50 p-4 md:p-6 rounded-3xl md:rounded-[2rem] shadow-sm mb-6 md:mb-8 animate-in delay-200 fade-in">
-        <label className="block text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-emerald-700/40 mb-2 md:mb-3">Versão da Bíblia</label>
+        <label className="block text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-emerald-700/40 mb-2 md:mb-3">{t.bible.versionLabel}</label>
         <div className="relative">
           <select
             value={selectedBibleVersion || ''}
@@ -386,7 +386,7 @@ const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapter
         {availableBibles.length === 0 && !isLoading && (
           <p className="text-[10px] text-orange-400 mt-2 font-bold flex items-center gap-2">
             <i className="fa-solid fa-circle-exclamation"></i>
-            Usando versão padrão offline
+            {t.bible.offlineFallback}
           </p>
         )}
       </div>

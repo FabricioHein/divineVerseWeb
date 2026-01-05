@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Language } from '../types';
-import { StripeService, SUBSCRIPTION_PLANS } from '../services/stripeService';
+import { StripeService, SubscriptionPlan } from '../services/stripeService';
 import { auth } from '../services/firebase';
 import { TRANSLATIONS } from '../constants';
 
@@ -12,11 +12,45 @@ interface PaywallProps {
 
 const Paywall: React.FC<PaywallProps> = ({ onDismiss, onPurchaseSuccess, lang }) => {
     const [loading, setLoading] = useState(false);
+    const [loadingPlans, setLoadingPlans] = useState(true);
+    const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
     const t = TRANSLATIONS[lang];
+
+    // Carregar produtos do Stripe ao montar o componente
+    useEffect(() => {
+        const loadPlans = async () => {
+            setLoadingPlans(true);
+            try {
+                // Mapear language para locale
+                const localeMap: Record<string, string> = {
+                    'pt-BR': 'pt-BR',
+                    'en': 'en-US',
+                    'es': 'es-ES'
+                };
+                const locale = localeMap[lang] || 'pt-BR';
+
+                console.log(`🌍 PAYWALL: Carregando produtos para locale: ${locale}`);
+                const products = await StripeService.getProducts(locale);
+                setPlans(products);
+                console.log('✅ PAYWALL: Produtos carregados:', products);
+            } catch (error) {
+                console.error('❌ PAYWALL: Erro ao carregar produtos:', error);
+            } finally {
+                setLoadingPlans(false);
+            }
+        };
+
+        loadPlans();
+    }, [lang]); // Recarregar quando o idioma mudar
 
     const handlePurchase = async (priceId: string, planName: string) => {
         console.log('💳 PAYWALL: Usuário selecionou plano:', planName);
         console.log('   Price ID:', priceId);
+
+        if (!priceId) {
+            alert('Erro: Price ID não encontrado. Por favor, tente novamente.');
+            return;
+        }
 
         setLoading(true);
         console.log('⏳ PAYWALL: Redirecionando para Stripe Checkout...');
@@ -68,17 +102,28 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, onPurchaseSuccess, lang })
                 </div>
 
                 <div className="space-y-4">
-                    {SUBSCRIPTION_PLANS.map((plan, index) => (
-                        <PlanCard
-                            key={plan.id}
-                            title={t.paywall.plans[plan.id as keyof typeof t.paywall.plans] || plan.name}
-                            price={plan.price}
-                            subtext={plan.interval === 'year' ? t.paywall.plans.save : t.paywall.plans.cancel}
-                            highlighted={plan.interval === 'year'}
-                            onClick={() => handlePurchase(plan.priceId, plan.name)}
-                            disabled={loading}
-                        />
-                    ))}
+                    {loadingPlans ? (
+                        <div className="text-center py-8">
+                            <i className="fa-solid fa-circle-notch fa-spin text-3xl text-emerald-500 mb-2"></i>
+                            <p className="text-white/60 text-sm">Carregando planos...</p>
+                        </div>
+                    ) : plans.length === 0 ? (
+                        <div className="text-center py-8">
+                            <p className="text-white/60 text-sm">Nenhum plano disponível no momento.</p>
+                        </div>
+                    ) : (
+                        plans.map((plan) => (
+                            <PlanCard
+                                key={plan.id}
+                                title={t.paywall.plans[plan.id as keyof typeof t.paywall.plans] || plan.name}
+                                price={plan.price}
+                                subtext={plan.interval === 'year' ? t.paywall.plans.save : t.paywall.plans.cancel}
+                                highlighted={plan.interval === 'year'}
+                                onClick={() => handlePurchase(plan.priceId, plan.name)}
+                                disabled={loading}
+                            />
+                        ))
+                    )}
                 </div>
 
                 <p className="text-center text-white/20 text-[10px] mt-8 uppercase tracking-widest">

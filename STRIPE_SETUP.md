@@ -1,155 +1,86 @@
-# 🎯 Configuração do Stripe Checkout - Guia Completo
+# 🔧 Configuração do Stripe - Guia Rápido
 
-## ✅ **Vantagens desta Solução**
-- Sem intermediários (RevenueCat removido)
-- Configuração mais simples
-- Controle total sobre pagamentos
-- Funciona perfeitamente em web
-- Custo: apenas 2.9% + R$ 0,39 por transação
-
----
-
-## 📋 **Passo a Passo**
-
-### **1. Criar Conta no Stripe** (5 minutos)
-
-1. Acesse: https://stripe.com
-2. Clique em **"Start now"** ou **"Criar conta"**
-3. Preencha seus dados:
-   - Email
-   - Nome completo
-   - País: **Brasil**
-   - Senha
-4. Confirme seu email
-5. **Ative o modo de teste** (você verá "Test Mode" no canto superior direito)
-
----
-
-### **2. Criar Produtos de Assinatura** (10 minutos)
-
-#### **Produto 1: Premium Mensal**
-
-1. No painel do Stripe, vá em **Products** → **+ Add product**
-2. Preencha:
-   - **Name**: `DivineVerse Premium Mensal`
-   - **Description**: `Acesso mensal ao DivineVerse Premium`
-   - **Pricing model**: `Standard pricing`
-   - **Price**: `29.90` BRL
-   - **Billing period**: `Monthly`
-   - **Payment type**: `Recurring`
-3. Clique em **Save product**
-4. **COPIE o Price ID** (começa com `price_...`) - Exemplo: `price_1ABC123xyz`
-
-#### **Produto 2: Premium Anual**
-
-1. Clique em **+ Add product** novamente
-2. Preencha:
-   - **Name**: `DivineVerse Premium Anual`
-   - **Description**: `Acesso anual ao DivineVerse Premium (economize 45%)`
-   - **Pricing model**: `Standard pricing`
-   - **Price**: `199.90` BRL
-   - **Billing period**: `Yearly`
-   - **Payment type**: `Recurring`
-3. Clique em **Save product**
-4. **COPIE o Price ID** (começa com `price_...`) - Exemplo: `price_2DEF456abc`
-
----
-
-### **3. Obter Chave Pública** (2 minutos)
-
-1. No painel do Stripe, vá em **Developers** → **API keys**
-2. Você verá duas chaves:
-   - **Publishable key** (começa com `pk_test_...`) ← **ESTA É A QUE VOCÊ PRECISA**
-   - **Secret key** (começa com `sk_test_...`) ← NÃO use no frontend
-3. **COPIE a Publishable key**
-
----
-
-### **4. Configurar no Código** (3 minutos)
-
-Abra o arquivo `services/stripeService.ts` e atualize:
-
-```typescript
-// LINHA 4: Cole sua chave pública
-const STRIPE_PUBLIC_KEY = 'pk_test_SUA_CHAVE_AQUI';
-
-// LINHAS 7-10: Cole os Price IDs
-const PRICE_IDS = {
-  monthly: 'price_SEU_ID_MENSAL_AQUI',  // Do Produto 1
-  annual: 'price_SEU_ID_ANUAL_AQUI'     // Do Produto 2
-};
+## ❌ Problema Atual
+O erro que você está vendo acontece porque as chaves do Stripe não estão configuradas:
+```
+❌ Chave pública do Stripe não encontrada. Verifique o arquivo .env.local
 ```
 
-**Exemplo real:**
-```typescript
-const STRIPE_PUBLIC_KEY = 'pk_test_51ABC123xyz...';
+## ✅ Solução - Passo a Passo
 
-const PRICE_IDS = {
-  monthly: 'price_1MensalXYZ123',
-  annual: 'price_1AnualABC456'
-};
+### 1️⃣ Criar o arquivo `.env.local`
+
+Copie o arquivo `.env.example` para `.env.local`:
+
+```powershell
+Copy-Item .env.example .env.local
 ```
 
----
+### 2️⃣ Obter suas chaves do Stripe
 
-### **5. Testar o Fluxo** (5 minutos)
+1. Acesse o [Dashboard do Stripe](https://dashboard.stripe.com/apikeys)
+2. Faça login ou crie uma conta
+3. Copie sua **Chave Pública** (começa com `pk_test_` para teste ou `pk_live_` para produção)
 
-1. **Recarregue o app**
-2. **Abra o Paywall**
-3. **Clique em "Assinar"**
-4. Você será redirecionado para o **Stripe Checkout**
-5. Use um **cartão de teste**:
-   - Número: `4242 4242 4242 4242`
-   - Data: Qualquer data futura (ex: `12/34`)
-   - CVC: Qualquer 3 dígitos (ex: `123`)
-   - CEP: Qualquer (ex: `12345`)
-6. Complete o pagamento
-7. Você será redirecionado de volta com **Premium ativado!** ✅
+### 3️⃣ Criar produtos no Stripe
 
----
+1. Acesse [Produtos do Stripe](https://dashboard.stripe.com/products)
+2. Clique em **"+ Adicionar produto"**
+3. Crie dois produtos:
+   - **Premium Mensal**: R$ 29,90/mês
+   - **Premium Anual**: R$ 199,90/ano
+4. Para cada produto, copie o **Price ID** (começa com `price_`)
 
-## 🎉 **Pronto!**
+### 4️⃣ Configurar o arquivo `.env.local`
 
-Seu sistema de assinatura está funcionando!
+Abra o arquivo `.env.local` e preencha com suas chaves reais:
 
-### **Próximos Passos (Opcional):**
+```env
+# Chave Pública do Stripe
+VITE_STRIPE_PUBLIC_KEY=pk_test_51AbCdEfGhIjKlMnOpQrStUvWxYz...
 
-#### **Para Produção:**
-1. Ative sua conta Stripe (forneça documentos)
-2. Troque para **Live Mode** no Stripe
-3. Copie as chaves de **produção** (`pk_live_...`)
-4. Atualize `stripeService.ts` com as chaves live
+# IDs dos Preços
+VITE_STRIPE_PRICE_MONTHLY=price_1AbCdEfGhIjKlMnO
+VITE_STRIPE_PRICE_ANNUAL=price_1XyZaBcDeFgHiJkL
+```
 
-#### **Para Webhooks (Recomendado):**
-- Configure webhooks para confirmar pagamentos automaticamente
-- Salve status de assinatura no Firebase
-- Veja: https://stripe.com/docs/webhooks
+### 5️⃣ Reiniciar o servidor de desenvolvimento
 
----
+Após configurar o `.env.local`, **reinicie** o servidor:
 
-## 🆘 **Problemas Comuns**
+```powershell
+# Pare o servidor (Ctrl+C) e execute novamente:
+npm run dev
+```
 
-### **"Stripe não carregado"**
-- Verifique se instalou: `npm install @stripe/stripe-js`
-- Verifique se a chave pública está correta
+## 📋 Checklist
 
-### **"Price ID inválido"**
-- Certifique-se de copiar o **Price ID**, não o Product ID
-- O Price ID começa com `price_`, não `prod_`
+- [ ] Arquivo `.env.local` criado
+- [ ] Chave pública do Stripe configurada (`VITE_STRIPE_PUBLIC_KEY`)
+- [ ] Price ID mensal configurado (`VITE_STRIPE_PRICE_MONTHLY`)
+- [ ] Price ID anual configurado (`VITE_STRIPE_PRICE_ANNUAL`)
+- [ ] Servidor reiniciado
 
-### **Pagamento não confirma**
-- Verifique se está usando cartão de teste em Test Mode
-- Veja os logs no console do navegador
+## 🔒 Segurança
 
----
+⚠️ **IMPORTANTE**: 
+- O arquivo `.env.local` já está no `.gitignore` e **NÃO** será enviado para o Git
+- **NUNCA** compartilhe suas chaves secretas do Stripe
+- Use chaves de **teste** (`pk_test_`) durante o desenvolvimento
+- Use chaves de **produção** (`pk_live_`) apenas quando for publicar
 
-## 📚 **Recursos Úteis**
+## 🧪 Testando
 
-- **Dashboard Stripe**: https://dashboard.stripe.com/test/dashboard
-- **Documentação**: https://stripe.com/docs
-- **Cartões de Teste**: https://stripe.com/docs/testing
-- **Suporte**: https://support.stripe.com/
+Após configurar, você pode testar com cartões de teste do Stripe:
+- **Sucesso**: `4242 4242 4242 4242`
+- **Data de validade**: Qualquer data futura
+- **CVC**: Qualquer 3 dígitos
+- **CEP**: Qualquer CEP válido
 
----
+Mais cartões de teste: https://stripe.com/docs/testing
 
-**Configuração estimada: 20 minutos total** ⏱️
+## 📚 Recursos
+
+- [Dashboard do Stripe](https://dashboard.stripe.com)
+- [Documentação do Stripe](https://stripe.com/docs)
+- [Cartões de Teste](https://stripe.com/docs/testing)

@@ -120,6 +120,154 @@ async function handleInvoicePaymentSucceeded(invoice) {
 }
 
 /**
+ * Get available subscription products from Stripe
+ * Supports multiple currencies based on user locale
+ * Callable from client
+ */
+exports.getProducts = functions.https.onCall(async (data, context) => {
+    try {
+        const userLocale = data.locale || 'pt-BR'; // pt-BR, en-US, es-ES
+        console.log(`📦 Buscando produtos do Stripe para locale: ${userLocale}`);
+
+        // Mapear locale para moeda
+        const currencyMap = {
+            'pt-BR': 'brl',
+            'en-US': 'usd',
+            'en': 'usd',
+            'es-ES': 'eur',
+            'es': 'eur'
+        };
+        const preferredCurrency = currencyMap[userLocale] || 'brl';
+
+        // Buscar produtos ativos
+        const products = await stripe.products.list({
+            active: true,
+        });
+
+        // Para cada produto, buscar todos os preços
+        const formattedProducts = [];
+
+        for (const product of products.data) {
+            console.log(`📦 Processando produto: ${product.name}`);
+
+            // Buscar todos os preços deste produto
+            const prices = await stripe.prices.list({
+                product: product.id,
+                active: true,
+            });
+
+            console.log(`   💰 ${prices.data.length} preços encontrados`);
+
+            // Filtrar preços pela moeda preferida
+            let selectedPrice = prices.data.find(p => p.currency === preferredCurrency);
+
+            // Fallback: usar o primeiro preço disponível se não houver na moeda preferida
+            if (!selectedPrice && prices.data.length > 0) {
+                selectedPrice = prices.data[0];
+                console.log(`   ⚠️ Moeda ${preferredCurrency} não encontrada, usando ${selectedPrice.currency}`);
+            }
+
+            if (selectedPrice) {
+                formattedProducts.push({
+                    id: product.id,
+                    name: product.name,
+                    description: product.description,
+                    priceId: selectedPrice.id,
+                    amount: selectedPrice.unit_amount || 0,
+                    currency: selectedPrice.currency,
+                    interval: selectedPrice.recurring?.interval || 'month',
+                    features: product.metadata?.features ? JSON.parse(product.metadata.features) : [],
+                });
+
+                console.log(`   ✅ Price ID: ${selectedPrice.id} (${selectedPrice.currency})`);
+            }
+        }
+
+        console.log(`✅ ${formattedProducts.length} produtos formatados`);
+        return { products: formattedProducts };
+    } catch (error) {
+        console.error("❌ Erro ao buscar produtos:", error);
+        throw new functions.https.HttpsError('internal', 'Unable to fetch products.');
+    }
+});
+
+/**
+ * Create a Checkout Session for subscription
+ * Callable from client
+ */
+exports.createCheckoutSession = functions.https.onCall(async (data, context) => {
+    // Ensure the user is authenticated
+    if (!context.auth) {
+        throw new functions.https.HttpsError('failed-precondition', 'The function must be called while authenticated.');
+    }
+
+    const userId = context.auth.uid;
+    const { priceId, successUrl, cancelUrl } = data;
+
+    if (!priceId) {
+        throw new functions.https.HttpsError('invalid-argument', 'Price ID is required.');
+    }
+
+    console.log(`💳 Criando sessão de checkout para usuário: ${userId}`);
+    console.log(`   Price ID: ${priceId}`);
+
+    try {
+        // Verificar se o usuário já tem um customerId
+        const userDoc = await db.collection("users").doc(userId).get();
+        const userData = userDoc.data();
+        let customerId = userData?.customerId;
+
+        // Se não tiver, criar um novo customer no Stripe
+        if (!customerId) {
+            const userEmail = context.auth.token.email || `${userId}@placeholder.com`;
+            const customer = await stripe.customers.create({
+                email: userEmail,
+                metadata: {
+                    firebaseUID: userId,
+                },
+            });
+            customerId = customer.id;
+
+            // Salvar customerId no Firestore
+            await db.collection("users").doc(userId).set({
+                customerId: customerId,
+                email: userEmail,
+                updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            }, { merge: true });
+
+            console.log(`✅ Novo customer criado: ${customerId}`);
+        }
+
+        // Criar sessão de checkout
+        const session = await stripe.checkout.sessions.create({
+            customer: customerId,
+            client_reference_id: userId,
+            payment_method_types: ['card'],
+            line_items: [
+                {
+                    price: priceId,
+                    quantity: 1,
+                },
+            ],
+            mode: 'subscription',
+            success_url: successUrl || `${data.origin || 'http://localhost:5173'}?session_id={CHECKOUT_SESSION_ID}&success=true`,
+            cancel_url: cancelUrl || `${data.origin || 'http://localhost:5173'}?canceled=true`,
+            subscription_data: {
+                metadata: {
+                    firebaseUID: userId,
+                },
+            },
+        });
+
+        console.log(`✅ Sessão criada: ${session.id}`);
+        return { sessionId: session.id, url: session.url };
+    } catch (error) {
+        console.error("❌ Erro ao criar checkout session:", error);
+        throw new functions.https.HttpsError('internal', error.message || 'Unable to create checkout session.');
+    }
+});
+
+/**
  * Create a Customer Portal Session for managing subscriptions
  * Callable from client
  */

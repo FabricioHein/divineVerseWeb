@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { Language, Message } from '../types';
 import { TRANSLATIONS } from '../constants';
@@ -40,10 +39,10 @@ const BibleChat: React.FC<BibleChatProps> = ({ lang, onBack, history, onUpdateHi
   };
 
   const quickActions = [
-    { label: lang === 'pt-BR' ? "Ore por mim" : "Pray for me", icon: "fa-hands-praying" },
-    { label: lang === 'pt-BR' ? "Versículo do Dia" : "Verse of the Day", icon: "fa-sun" },
-    { label: lang === 'pt-BR' ? "Explicar Versículo" : "Explain a Verse", icon: "fa-book-open" },
-    { label: lang === 'pt-BR' ? "Socorro na Aflição" : "Help in Affliction", icon: "fa-shield-heart" }
+    { label: t.chat.actions.pray, icon: "fa-hands-praying" },
+    { label: t.chat.actions.verse, icon: "fa-sun" },
+    { label: t.chat.actions.explain, icon: "fa-book-open" },
+    { label: t.chat.actions.help, icon: "fa-shield-heart" }
   ];
 
   return (
@@ -65,14 +64,14 @@ const BibleChat: React.FC<BibleChatProps> = ({ lang, onBack, history, onUpdateHi
               <h3 className="font-black serif italic text-lg md:text-2xl tracking-tight leading-none">{t.chat.title}</h3>
               <div className="flex items-center gap-2 mt-1">
                 <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
-                <span className="text-[9px] md:text-[11px] text-emerald-400 font-black uppercase tracking-widest">Mentor Espiritual Ativo</span>
+                <span className="text-[9px] md:text-[11px] text-emerald-400 font-black uppercase tracking-widest">{t.chat.activeMentor}</span>
               </div>
             </div>
           </div>
         </div>
         <div className="flex items-center gap-4">
           <div className="hidden sm:flex flex-col items-end">
-            <p className="text-[9px] font-black uppercase tracking-[0.3em] text-white/40">Sob a Proteção do Altíssimo</p>
+            <p className="text-[9px] font-black uppercase tracking-[0.3em] text-white/40">{t.chat.protection}</p>
           </div>
           <div className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-emerald-400">
             <i className="fa-solid fa-shield-halved"></i>
@@ -97,7 +96,7 @@ const BibleChat: React.FC<BibleChatProps> = ({ lang, onBack, history, onUpdateHi
             </div>
             <div className="space-y-6">
               <h4 className="text-2xl md:text-4xl font-black serif italic text-emerald-950 px-4">
-                {lang === 'pt-BR' ? "Como posso edificar sua vida hoje?" : "How can I build up your life today?"}
+                {t.chat.welcomeQuestion}
               </h4>
               <p className="text-emerald-950/40 text-[10px] md:text-xs font-bold uppercase tracking-[0.2em] leading-relaxed px-6">
                 {t.chat.intro}
@@ -130,7 +129,7 @@ const BibleChat: React.FC<BibleChatProps> = ({ lang, onBack, history, onUpdateHi
               {m.text}
               {m.role === 'model' && (
                 <div className="mt-4 pt-4 border-t border-emerald-50 flex justify-between items-center">
-                  <span className="text-[9px] font-black uppercase tracking-widest text-emerald-200">Palavra de Vida</span>
+                  <span className="text-[9px] font-black uppercase tracking-widest text-emerald-200">{t.chat.wordOfLife}</span>
                   <i className="fa-solid fa-hands-praying text-emerald-100 text-xs"></i>
                 </div>
               )}
@@ -146,7 +145,7 @@ const BibleChat: React.FC<BibleChatProps> = ({ lang, onBack, history, onUpdateHi
                 <div className="w-2 h-2 bg-emerald-500 rounded-full animate-bounce delay-150"></div>
                 <div className="w-2 h-2 bg-emerald-500 rounded-full animate-bounce delay-300"></div>
               </div>
-              <span className="text-[11px] font-black text-emerald-700 uppercase tracking-widest ml-3">Consultando as Escrituras</span>
+              <span className="text-[11px] font-black text-emerald-700 uppercase tracking-widest ml-3">{t.chat.consulting}</span>
             </div>
           </div>
         )}
@@ -175,7 +174,7 @@ const BibleChat: React.FC<BibleChatProps> = ({ lang, onBack, history, onUpdateHi
           </button>
         </div>
         <p className="text-center mt-4 md:mt-6 text-[8px] md:text-[9px] font-black text-emerald-900/20 uppercase tracking-[0.4em]">
-          {lang === 'pt-BR' ? "Respostas fundamentadas na Rocha Inabalável" : "Responses grounded on the Unshakable Rock"}
+          {t.chat.footer}
         </p>
       </div>
     </div>

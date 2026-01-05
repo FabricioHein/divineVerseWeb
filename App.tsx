@@ -11,12 +11,14 @@ import BibleReader from './components/BibleReader';
 import ContentHub from './components/ContentHub';
 import Login from './components/Login';
 import Paywall from './components/Paywall';
+import OnboardingFlow from './components/OnboardingFlow';
 import { generateStudyPlan } from './services/geminiService';
 import { TRANSLATIONS } from './constants';
 import { auth, db, onAuthStateChanged, User } from './services/firebase';
 import { doc, getDoc, setDoc, onSnapshot } from "firebase/firestore";
 import { getBrowserVoices, TTSVoice } from './services/ttsService';
 import { StripeService } from './services/stripeService';
+import { useOnboarding } from './hooks/useOnboarding';
 
 const App: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -45,6 +47,9 @@ const App: React.FC = () => {
 
   const [isPremium, setIsPremium] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
+
+  // Hook de onboarding
+  const { needsOnboarding, markAsCompleted, isLoading: onboardingLoading } = useOnboarding(user?.uid || null);
 
   useEffect(() => {
     getBrowserVoices().then(voices => setAvailableVoices(voices));
@@ -89,17 +94,18 @@ const App: React.FC = () => {
       StripeService.checkSubscription(user.uid).then(hasSubscription => {
         console.log('👤 APP: Status Premium:', hasSubscription ? 'ATIVO ✅' : 'INATIVO ❌');
         setIsPremium(hasSubscription);
+
+        // NÃO mostrar paywall aqui - deixar o onboarding controlar
         if (!hasSubscription) {
-          console.log('📱 APP: Usuário não é Premium - Abrindo Paywall...');
-          setShowPaywall(true);
+          console.log('📱 APP: Usuário não é Premium');
+          console.log('🎯 APP: Onboarding irá controlar o fluxo...');
         } else {
           console.log('✨ APP: Usuário já é Premium - Acesso liberado');
         }
       });
     } else {
-      // Not logged in, show paywall
+      // Not logged in
       setIsPremium(false);
-      setShowPaywall(true);
     }
   }, [user]);
 
@@ -286,7 +292,7 @@ const App: React.FC = () => {
     // setCurrentView('study'); // Optional: automatically go to study or stay on dashboard
   };
 
-  if (authLoading) {
+  if (authLoading || onboardingLoading) {
     return (
       <div className="h-screen w-screen flex items-center justify-center bg-[#061a14]">
         <div className="w-12 h-12 border-4 border-emerald-500/20 border-t-emerald-500 rounded-full animate-spin"></div>
@@ -296,6 +302,29 @@ const App: React.FC = () => {
 
   if (!user) {
     return <Login lang={prefs.language} />;
+  }
+
+  // Mostrar onboarding para novos usuários
+  if (needsOnboarding) {
+    console.log('🎯 APP: Usuário precisa de onboarding - Mostrando fluxo completo...');
+    return (
+      <OnboardingFlow
+        userId={user.uid}
+        onComplete={(data) => {
+          console.log('✅ APP: Onboarding completo!', data);
+          console.log('🌍 APP: Idioma selecionado:', data.language);
+          console.log('🎯 APP: Interesses:', data.interests);
+
+          // Atualizar preferências com dados do onboarding
+          setPrefs({
+            ...prefs,
+            language: data.language as Language
+          });
+
+          markAsCompleted(data);
+        }}
+      />
+    );
   }
 
   const activePlan = plans.find(p => p.id === activePlanId) || null;

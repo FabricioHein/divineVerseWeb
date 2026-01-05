@@ -51,7 +51,7 @@ const StudyPlanSelector: React.FC<StudyPlanSelectorProps> = ({ preferences, onCh
     const randomDuration = durationOptions[Math.floor(Math.random() * durationOptions.length)];
     const randomTime = timeOptions[Math.floor(Math.random() * timeOptions.length)];
     const randomLevel = levelOptions[Math.floor(Math.random() * levelOptions.length)];
-    
+
     let randomBook = null;
     if (books.length > 0) {
       randomBook = books[Math.floor(Math.random() * books.length)];
@@ -72,17 +72,17 @@ const StudyPlanSelector: React.FC<StudyPlanSelectorProps> = ({ preferences, onCh
     <div className="space-y-8 animate-in fade-in duration-500 max-w-xl mx-auto px-4 sm:px-0 pb-20 sm:pb-0">
       {/* Surprise / Random Button */}
       <div className="flex justify-center">
-        <button 
+        <button
           onClick={handleSurprise}
           className="group flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-amber-100 to-orange-100 text-amber-800 rounded-full text-sm font-bold uppercase tracking-widest hover:from-amber-200 hover:to-orange-200 transition-all shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
         >
           <i className="fa-solid fa-dice text-lg group-hover:rotate-180 transition-transform duration-500"></i>
-          <span>{preferences.language === Language.PT_BR ? "Surpreenda-me" : "Surprise Me"}</span>
+          <span>{t.generator.surpriseMe}</span>
         </button>
       </div>
 
       <section className="bg-white/80 backdrop-blur-sm p-5 sm:p-8 rounded-[2rem] border border-white shadow-xl shadow-gray-200/50 space-y-8">
-        
+
         {/* Language Selection */}
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-4 ml-1">
@@ -93,11 +93,10 @@ const StudyPlanSelector: React.FC<StudyPlanSelectorProps> = ({ preferences, onCh
               <button
                 key={l.code}
                 onClick={() => update('language', l.code)}
-                className={`relative p-3 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 ${
-                  preferences.language === l.code 
-                  ? 'border-amber-500 bg-amber-50/50 text-amber-900 shadow-md scale-[1.02]' 
-                  : 'border-transparent bg-gray-50 text-gray-500 hover:bg-gray-100'
-                }`}
+                className={`relative p-3 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 ${preferences.language === l.code
+                    ? 'border-amber-500 bg-amber-50/50 text-amber-900 shadow-md scale-[1.02]'
+                    : 'border-transparent bg-gray-50 text-gray-500 hover:bg-gray-100'
+                  }`}
               >
                 <span className="text-2xl drop-shadow-sm">{l.flag}</span>
                 <span className="text-[10px] sm:text-xs font-bold uppercase tracking-tight">{l.name}</span>
@@ -115,7 +114,7 @@ const StudyPlanSelector: React.FC<StudyPlanSelectorProps> = ({ preferences, onCh
             {t.generator.selectBookOptional}
           </label>
           <div className="relative group">
-            <select 
+            <select
               disabled={loadingBooks}
               value={preferences.selectedBookId || ""}
               onChange={(e) => {
@@ -151,11 +150,10 @@ const StudyPlanSelector: React.FC<StudyPlanSelectorProps> = ({ preferences, onCh
               <button
                 key={f}
                 onClick={() => update('focus', f)}
-                className={`p-4 rounded-2xl border-2 transition-all text-sm font-semibold flex items-center justify-center gap-2 ${
-                  preferences.focus === f 
-                  ? 'border-amber-500 bg-amber-50/50 text-amber-900 shadow-md' 
-                  : 'border-transparent bg-gray-50 text-gray-600 hover:bg-gray-100'
-                }`}
+                className={`p-4 rounded-2xl border-2 transition-all text-sm font-semibold flex items-center justify-center gap-2 ${preferences.focus === f
+                    ? 'border-amber-500 bg-amber-50/50 text-amber-900 shadow-md'
+                    : 'border-transparent bg-gray-50 text-gray-600 hover:bg-gray-100'
+                  }`}
               >
                 {t.focusOptions[f]}
               </button>
@@ -174,11 +172,10 @@ const StudyPlanSelector: React.FC<StudyPlanSelectorProps> = ({ preferences, onCh
                 <button
                   key={d}
                   onClick={() => update('duration', d)}
-                  className={`flex-1 p-3 sm:p-4 rounded-2xl border-2 transition-all text-sm font-bold ${
-                    preferences.duration === d 
-                    ? 'border-amber-500 bg-amber-50/50 text-amber-900 shadow-md transform scale-[1.02]' 
-                    : 'border-transparent bg-gray-50 text-gray-600 hover:bg-gray-100'
-                  }`}
+                  className={`flex-1 p-3 sm:p-4 rounded-2xl border-2 transition-all text-sm font-bold ${preferences.duration === d
+                      ? 'border-amber-500 bg-amber-50/50 text-amber-900 shadow-md transform scale-[1.02]'
+                      : 'border-transparent bg-gray-50 text-gray-600 hover:bg-gray-100'
+                    }`}
                 >
                   {t.durationOptions[d]}
                 </button>
@@ -194,11 +191,10 @@ const StudyPlanSelector: React.FC<StudyPlanSelectorProps> = ({ preferences, onCh
                 <button
                   key={tm}
                   onClick={() => update('time', tm)}
-                  className={`flex-1 p-3 sm:p-4 rounded-2xl border-2 transition-all text-sm font-bold ${
-                    preferences.time === tm 
-                    ? 'border-amber-500 bg-amber-50/50 text-amber-900 shadow-md transform scale-[1.02]' 
-                    : 'border-transparent bg-gray-50 text-gray-600 hover:bg-gray-100'
-                  }`}
+                  className={`flex-1 p-3 sm:p-4 rounded-2xl border-2 transition-all text-sm font-bold ${preferences.time === tm
+                      ? 'border-amber-500 bg-amber-50/50 text-amber-900 shadow-md transform scale-[1.02]'
+                      : 'border-transparent bg-gray-50 text-gray-600 hover:bg-gray-100'
+                    }`}
                 >
                   {t.timeOptions[tm]}
                 </button>
@@ -217,11 +213,10 @@ const StudyPlanSelector: React.FC<StudyPlanSelectorProps> = ({ preferences, onCh
               <button
                 key={l}
                 onClick={() => update('experience', l)}
-                className={`p-4 rounded-2xl border-2 transition-all text-sm font-bold uppercase tracking-wide ${
-                  preferences.experience === l 
-                  ? 'border-amber-500 bg-amber-50/50 text-amber-900 shadow-md' 
-                  : 'border-transparent bg-gray-50 text-gray-600 hover:bg-gray-100'
-                }`}
+                className={`p-4 rounded-2xl border-2 transition-all text-sm font-bold uppercase tracking-wide ${preferences.experience === l
+                    ? 'border-amber-500 bg-amber-50/50 text-amber-900 shadow-md'
+                    : 'border-transparent bg-gray-50 text-gray-600 hover:bg-gray-100'
+                  }`}
               >
                 {t.levelOptions[l]}
               </button>
@@ -231,14 +226,13 @@ const StudyPlanSelector: React.FC<StudyPlanSelectorProps> = ({ preferences, onCh
 
         {/* Generate Action */}
         <div className="sticky bottom-4 sm:static pt-4">
-          <button 
+          <button
             onClick={onGenerate}
             disabled={isGenerating}
-            className={`w-full py-5 rounded-3xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all transform hover:-translate-y-1 active:translate-y-0 ${
-              isGenerating 
-              ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none' 
-              : 'bg-gradient-to-r from-emerald-900 to-emerald-800 text-white shadow-emerald-900/20'
-            }`}
+            className={`w-full py-5 rounded-3xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all transform hover:-translate-y-1 active:translate-y-0 ${isGenerating
+                ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
+                : 'bg-gradient-to-r from-emerald-900 to-emerald-800 text-white shadow-emerald-900/20'
+              }`}
           >
             <div className="flex items-center justify-center gap-3">
               {isGenerating ? (

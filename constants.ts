@@ -1,4 +1,5 @@
 
+import React from 'react';
 import { Language, Focus, Duration, TimeAvailability, ExperienceLevel } from './types';
 
 export const TRANSLATIONS: Record<Language, any> = {
@@ -30,7 +31,19 @@ export const TRANSLATIONS: Record<Language, any> = {
       placeholder: "Ask about a verse or topic...",
       intro: "I'm here to help you understand the Scriptures. How can I pray for or guide you today?",
       subtitle: "Ask theological questions or request prayers with your digital spiritual mentor.",
-      action: "Talk now"
+      action: "Talk now",
+      welcomeQuestion: "How can I build up your life today?",
+      activeMentor: "Active Spiritual Mentor",
+      protection: "Under the Protection of the Most High",
+      wordOfLife: "Word of Life",
+      consulting: "Consulting the Scriptures",
+      footer: "Responses grounded on the Unshakable Rock",
+      actions: {
+        pray: "Pray for me",
+        verse: "Verse of the Day",
+        explain: "Explain a Verse",
+        help: "Help in Affliction"
+      }
     },
     bible: {
       title: "Holy Bible",
@@ -39,12 +52,19 @@ export const TRANSLATIONS: Record<Language, any> = {
       selectBook: "Select a book",
       backToBooks: "All Books",
       oldTestament: "Old Testament",
-      newTestament: "New Testament"
+      newTestament: "New Testament",
+      markAsRead: "Mark as Read",
+      completed: "Completed",
+      selectChapter: "Select Chapter",
+      fetchingManuscripts: "Fetching Manuscripts",
+      versionLabel: "Bible Version",
+      offlineFallback: "Using default offline version"
     },
     generator: {
       selectBookOptional: "Target Bible Book (Optional)",
       allBooks: "Any Book",
-      randomEssence: "Creating a unique plan based on your selection..."
+      randomEssence: "Creating a unique plan based on your selection...",
+      surpriseMe: "Surprise Me"
     },
     settings: {
       profile: "Profile",
@@ -168,7 +188,19 @@ export const TRANSLATIONS: Record<Language, any> = {
       placeholder: "Pergunte sobre um versículo...",
       intro: "Estou aqui para ajudar você a entender as Escrituras. Como posso te guiar hoje?",
       subtitle: "Tire dúvidas teológicas ou peça orações com seu mentor espiritual digital.",
-      action: "Falar agora"
+      action: "Falar agora",
+      welcomeQuestion: "Como posso edificar sua vida hoje?",
+      activeMentor: "Mentor Espiritual Ativo",
+      protection: "Sob a Proteção do Altíssimo",
+      wordOfLife: "Palavra de Vida",
+      consulting: "Consultando as Escrituras",
+      footer: "Respostas fundamentadas na Rocha Inabalável",
+      actions: {
+        pray: "Ore por mim",
+        verse: "Versículo do Dia",
+        explain: "Explicar Versículo",
+        help: "Socorro na Aflição"
+      }
     },
     bible: {
       title: "Bíblia Sagrada",
@@ -177,12 +209,19 @@ export const TRANSLATIONS: Record<Language, any> = {
       selectBook: "Selecione um livro",
       backToBooks: "Todos os Livros",
       oldTestament: "Antigo Testamento",
-      newTestament: "Novo Testamento"
+      newTestament: "Novo Testamento",
+      markAsRead: "Marcar como Lido",
+      completed: "Concluído",
+      selectChapter: "Selecione o Capítulo",
+      fetchingManuscripts: "Buscando Manuscritos",
+      versionLabel: "Versão da Bíblia",
+      offlineFallback: "Usando versão padrão offline"
     },
     generator: {
       selectBookOptional: "Livro da Bíblia Alvo (Opcional)",
       allBooks: "Qualquer Livro",
-      randomEssence: "Criando um plano único baseado na sua seleção..."
+      randomEssence: "Criando um plano único baseado na sua seleção...",
+      surpriseMe: "Surpreenda-me"
     },
     settings: {
       profile: "Perfil",
@@ -208,7 +247,7 @@ export const TRANSLATIONS: Record<Language, any> = {
       errorConnection: "Falha na conexão. ",
       errorPopup: "O navegador bloqueou o pop-up.",
       errorDomain: "Domínio não autorizado no Firebase Console.",
-       verses: [
+      verses: [
         { text: "Tudo posso naquele que me fortalece.", ref: "Filipenses 4:13" },
         { text: "O Senhor é o meu pastor, nada me faltará.", ref: "Salmo 23:1" },
         { text: "Porque para Deus nada é impossível.", ref: "Lucas 1:37" }
@@ -235,11 +274,11 @@ export const TRANSLATIONS: Record<Language, any> = {
       }
     },
     plans: {
-        conflictTitle: "Estudos em Andamento",
-        conflictMsg: "Você já possui estudos ativos. Deseja continuar com seus estudos atuais ou criar um novo plano?",
-        continue: "Continuar Existente",
-        createNew: "Criar Novo Plano",
-        or: "OU"
+      conflictTitle: "Estudos em Andamento",
+      conflictMsg: "Você já possui estudos ativos. Deseja continuar com seus estudos atuais ou criar um novo plano?",
+      continue: "Continuar Existente",
+      createNew: "Criar Novo Plano",
+      or: "OU"
     },
     startJourney: "Iniciar Jornada",
     resetPlan: "Reiniciar",
@@ -306,7 +345,19 @@ export const TRANSLATIONS: Record<Language, any> = {
       placeholder: "Pregunta sobre un verso...",
       intro: "¿Cómo puedo ayudarte a entender las Escrituras hoy?",
       subtitle: "Haz preguntas teológicas o pide oraciones a tu mentor espiritual digital.",
-      action: "Hablar ahora"
+      action: "Hablar ahora",
+      welcomeQuestion: "¿Cómo puedo edificar tu vida hoy?",
+      activeMentor: "Mentor Espiritual Activo",
+      protection: "Bajo la Protección del Altísimo",
+      wordOfLife: "Palabra de Vida",
+      consulting: "Consultando las Escrituras",
+      footer: "Respuestas fundamentadas en la Roca Inconmovible",
+      actions: {
+        pray: "Ora por mí",
+        verse: "Versículo del Día",
+        explain: "Explicar Versículo",
+        help: "Socorro en la Aflicción"
+      }
     },
     bible: {
       title: "Sagrada Biblia",
@@ -315,12 +366,19 @@ export const TRANSLATIONS: Record<Language, any> = {
       selectBook: "Selecciona um libro",
       backToBooks: "Todos los Libros",
       oldTestament: "Antiguo Testamento",
-      newTestament: "Nuevo Testamento"
+      newTestament: "Nuevo Testamento",
+      markAsRead: "Marcar como Leído",
+      completed: "Completado",
+      selectChapter: "Selecciona el Capítulo",
+      fetchingManuscripts: "Buscando Manuscritos",
+      versionLabel: "Versión de la Biblia",
+      offlineFallback: "Usando versión estándar sin conexión"
     },
     generator: {
       selectBookOptional: "Libro de la Biblia (Opcional)",
       allBooks: "Cualquier Libro",
-      randomEssence: "Creando un plan único basado en su selección..."
+      randomEssence: "Creando un plan único basado en su selección...",
+      surpriseMe: "Sorpréndeme"
     },
     settings: {
       profile: "Perfil",
@@ -373,11 +431,11 @@ export const TRANSLATIONS: Record<Language, any> = {
       }
     },
     plans: {
-        conflictTitle: "Estudios en Curso",
-        conflictMsg: "Ya tienes planes activos. ¿Deseas continuar con tus estudios actuales o crear un nuevo plan?",
-        continue: "Continuar Existente",
-        createNew: "Crear Nuevo Plan",
-        or: "O"
+      conflictTitle: "Estudios en Curso",
+      conflictMsg: "Ya tienes planes activos. ¿Deseas continuar con tus estudios actuales o crear un nuevo plan?",
+      continue: "Continuar Existente",
+      createNew: "Crear Nuevo Plan",
+      or: "O"
     },
     startJourney: "Iniciar",
     resetPlan: "Reiniciar",
@@ -401,17 +459,17 @@ export const TRANSLATIONS: Record<Language, any> = {
     errorGen: "Ocurrió un error al generar su plan. Por favor, intente de nuevo.",
     finishPlan: "¡Has terminado tu plan!",
     focusOptions: {
-      [Focus.FAITH]: "Fé", [Focus.PRAYER]: "Oración", [Focus.ANXIETY_PEACE]: "Paz",
+      [Focus.FAITH]: "Fe", [Focus.PRAYER]: "Oración", [Focus.ANXIETY_PEACE]: "Paz",
       [Focus.FAMILY]: "Familia", [Focus.PURPOSE]: "Propósito", [Focus.GRATITUDE]: "Gratitud",
       [Focus.LEADERSHIP]: "Liderazgo", [Focus.REPENTANCE]: "Arrepentimiento", [Focus.SPIRITUAL_GROWTH]: "Crecimiento"
     },
     durationOptions: { [7]: "7 Días", [20]: "20 Días", [30]: "30 Días" },
     timeOptions: { [5]: "5m", [10]: "10m", [20]: "20m" },
-    levelOptions: { [ExperienceLevel.BEGINNER]: "Principiante", [ExperienceLevel.INTERMEDIATE]: "Intermediário", [ExperienceLevel.ADVANCED]: "Avanzado" },
+    levelOptions: { [ExperienceLevel.BEGINNER]: "Principiante", [ExperienceLevel.INTERMEDIATE]: "Intermedio", [ExperienceLevel.ADVANCED]: "Avanzado" },
     featuredPlans: [
       { title: "Jornada de Paz", description: "Venciendo la ansiedad en 7 días." },
       { title: "Fe Inquebrantable", description: "20 días para fortalecer tu confianza." },
-      { title: "Corazón Agradecido", description: "Práctica diaria de gratitud profunda." }
+      { title: "Corazón Agradecido", description: "Prática diaria de gratitud profunda." }
     ],
     weekDays: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'],
     weekDaysShort: ['D', 'L', 'M', 'M', 'J', 'V', 'S']
