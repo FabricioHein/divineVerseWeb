@@ -1,19 +1,24 @@
 import { loadStripe, Stripe } from '@stripe/stripe-js';
+import { db } from './firebase';
+import { doc, getDoc } from 'firebase/firestore';
 
 // CONFIGURAÇÃO
-// Substitua pela sua chave pública do Stripe (começa com pk_test_ ou pk_live_)
-const STRIPE_PUBLIC_KEY = 'pk_test_YOUR_KEY_HERE'; // ⚠️ ALTERE AQUI
+// Usando variáveis de ambiente do Vite
+const STRIPE_PUBLIC_KEY = import.meta.env.VITE_STRIPE_PUBLIC_KEY || '';
 
-// IDs dos produtos/preços no Stripe (você vai criar no painel do Stripe)
+// IDs dos produtos/preços no Stripe
 const PRICE_IDS = {
-    monthly: 'price_monthly_id', // ⚠️ ALTERE AQUI
-    annual: 'price_annual_id'    // ⚠️ ALTERE AQUI
+    monthly: import.meta.env.VITE_STRIPE_PRICE_MONTHLY || '',
+    annual: import.meta.env.VITE_STRIPE_PRICE_ANNUAL || ''
 };
 
 let stripePromise: Promise<Stripe | null> | null = null;
 
 const getStripe = () => {
     if (!stripePromise) {
+        if (!STRIPE_PUBLIC_KEY) {
+            console.error('❌ Chave pública do Stripe não encontrada. Verifique o arquivo .env.local');
+        }
         stripePromise = loadStripe(STRIPE_PUBLIC_KEY);
     }
     return stripePromise;
@@ -70,13 +75,13 @@ export class StripeService {
         try {
             const stripe = await getStripe();
             if (!stripe) {
-                throw new Error('Stripe não carregado');
+                throw new Error('Stripe não carregado. Verifique a configuração.');
             }
 
-            // Em produção, você faria uma chamada para seu backend aqui
-            // para criar a sessão de checkout com segurança
-            // Por enquanto, vamos usar o modo de teste direto
-
+            // Client-side checkout creation
+            // Note: For extra security, create the session on the backend.
+            // Using client-side flow for simplicity as requested.
+            // @ts-ignore
             const { error } = await stripe.redirectToCheckout({
                 lineItems: [{ price: priceId, quantity: 1 }],
                 mode: 'subscription',
@@ -96,40 +101,46 @@ export class StripeService {
     }
 
     /**
-     * Verifica se o usuário tem assinatura ativa
-     * Em produção, isso seria verificado no backend via webhook
+     * Verifica se o usuário tem assinatura ativa consultando o Firebase
      */
     static async checkSubscription(userId: string): Promise<boolean> {
-        console.log('🔍 Stripe: Verificando assinatura para:', userId);
+        if (!userId) return false;
 
-        // Por enquanto, retorna false (não premium)
-        // Em produção, você consultaria seu banco de dados (Firebase)
-        // que seria atualizado via webhooks do Stripe
+        console.log('🔍 Stripe: Consultando status de assinatura no Firebase para:', userId);
 
-        return false;
-    }
+        try {
+            const userDocRef = doc(db, "users", userId);
+            const userSnap = await getDoc(userDocRef);
 
-    /**
-     * Cancela a assinatura
-     */
-    static async cancelSubscription(subscriptionId: string): Promise<void> {
-        console.log('🚫 Stripe: Cancelando assinatura:', subscriptionId);
+            if (userSnap.exists()) {
+                const userData = userSnap.data();
+                // Verifica se o status é active ou trialing
+                const isActive = ['active', 'trialing'].includes(userData.subscriptionStatus);
+                // Opcional: Verificar data de expiração se necessário
+                // const isNotExpired = userData.subscriptionCurrentPeriodEnd ? userData.subscriptionCurrentPeriodEnd.toMillis() > Date.now() : false;
 
-        // Isso seria feito via API do backend
-        // O backend chamaria a API do Stripe para cancelar
-
-        throw new Error('Implementar cancelamento via backend');
+                return isActive;
+            }
+            return false;
+        } catch (error) {
+            console.error("Erro ao verificar assinatura:", error);
+            return false;
+        }
     }
 
     /**
      * Abre o portal de gerenciamento de assinatura do Stripe
+     * Requer backend
      */
     static async openCustomerPortal(customerId: string): Promise<void> {
         console.log('🔧 Stripe: Abrindo portal do cliente:', customerId);
-
-        // Isso seria feito via API do backend
-        // O backend criaria uma sessão do portal e retornaria a URL
-
-        throw new Error('Implementar portal via backend');
+        // TODO: Chamar Cloud Function para obter link do portal
+        const portalUrl = import.meta.env.VITE_STRIPE_PORTAL_URL;
+        if (portalUrl) {
+            window.location.href = portalUrl;
+        } else {
+            alert('Portal de cliente não configurado. Contate o suporte.');
+        }
     }
 }
+

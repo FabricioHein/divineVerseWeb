@@ -16,12 +16,21 @@ export const TRANSLATIONS: Record<Language, any> = {
       welcome: "Welcome back",
       myPlan: "Current Study",
       explore: "Explore Topics",
-      noPlan: "No active plan yet"
+      noPlan: "No active plan yet",
+      today: "TODAY",
+      dailyJourney: "Your Daily Journey",
+      resume: "Resume Study",
+      featured: "Featured Plans",
+      faithDays: "Faith Days",
+      streak: "fire days",
+      month: "Month"
     },
     chat: {
       title: "Bible Assistant",
       placeholder: "Ask about a verse or topic...",
-      intro: "I'm here to help you understand the Scriptures. How can I pray for or guide you today?"
+      intro: "I'm here to help you understand the Scriptures. How can I pray for or guide you today?",
+      subtitle: "Ask theological questions or request prayers with your digital spiritual mentor.",
+      action: "Talk now"
     },
     bible: {
       title: "Holy Bible",
@@ -41,12 +50,64 @@ export const TRANSLATIONS: Record<Language, any> = {
       profile: "Profile",
       preferences: "Preferences",
       nameLabel: "Your Name",
-      save: "Save Settings"
+      save: "Save Settings",
+      readingVoice: "Reading Voice",
+      noVoice: "No voice found for this language",
+      subscription: "Subscription",
+      premiumActive: "Premium Active",
+      freePlan: "Free Plan",
+      fullAccess: "Full access unlocked",
+      limitedFeatures: "Limited features",
+      upgrade: "Upgrade",
+      manage: "Manage",
+      confirmLogout: "Do you really want to sign out?",
+      logout: "Sign Out"
+    },
+    login: {
+      signInGoogle: "Sign in with Google",
+      syncJourney: "Sync your journey across any device",
+      footer: "God's Glory in every step • GracePath 2025",
+      errorConnection: "Connection failed. ",
+      errorPopup: "The browser blocked the popup.",
+      errorDomain: "Domain not authorized.",
+      verses: [
+        { text: "I can do all things through Christ who strengthens me.", ref: "Philippians 4:13" },
+        { text: "The Lord is my shepherd; I shall not want.", ref: "Psalm 23:1" },
+        { text: "For with God nothing shall be impossible.", ref: "Luke 1:37" }
+      ]
+    },
+    paywall: {
+      title: "DivineVerse Premium",
+      subtitle: "Unlock the full power of divine wisdom. Unlimited access to stories, in-depth studies, and AI chat.",
+      securePayment: "Secure Payment via Stripe • Terms of Use • Privacy",
+      redirecting: "Redirecting to secure payment...",
+      features: [
+        "Unlimited access to +100 Bible Stories",
+        "Personalized AI Studies",
+        "Unlimited Chat with Bible Expert",
+        "Premium Neural Audio Narration"
+      ],
+      plans: {
+        monthly: "Premium Monthly",
+        annual: "Premium Annual",
+        month: "month",
+        year: "year",
+        save: "Save 45%",
+        cancel: "Cancel anytime"
+      }
+    },
+    plans: {
+      conflictTitle: "Active Plans",
+      conflictMsg: "You already have active plans. Do you want to continue with your current studies or create a new plan?",
+      continue: "Continue Existing",
+      createNew: "Create New Plan",
+      or: "OR"
     },
     startJourney: "Start Journey",
     resetPlan: "Reset Plan",
     generatePlan: "Generate Plan",
     generating: "Seeking wisdom...",
+    loadingMessage: "Weaving words of eternal life for you...",
     language: "Language",
     focus: "Focus",
     duration: "Duration",
@@ -66,11 +127,18 @@ export const TRANSLATIONS: Record<Language, any> = {
     focusOptions: {
       [Focus.FAITH]: "Faith", [Focus.PRAYER]: "Prayer", [Focus.ANXIETY_PEACE]: "Peace",
       [Focus.FAMILY]: "Family", [Focus.PURPOSE]: "Purpose", [Focus.GRATITUDE]: "Gratitude",
-      [Focus.LEADERSHIP]: "Leadership", [Focus.REPENTANCE]: "Arrepentimiento", [Focus.SPIRITUAL_GROWTH]: "Growth"
+      [Focus.LEADERSHIP]: "Leadership", [Focus.REPENTANCE]: "Repentance", [Focus.SPIRITUAL_GROWTH]: "Growth"
     },
     durationOptions: { [7]: "7 Days", [20]: "20 Days", [30]: "30 Days" },
     timeOptions: { [5]: "5m", [10]: "10m", [20]: "20m" },
-    levelOptions: { [ExperienceLevel.BEGINNER]: "Beginner", [ExperienceLevel.INTERMEDIATE]: "Intermediate", [ExperienceLevel.ADVANCED]: "Advanced" }
+    levelOptions: { [ExperienceLevel.BEGINNER]: "Beginner", [ExperienceLevel.INTERMEDIATE]: "Intermediate", [ExperienceLevel.ADVANCED]: "Advanced" },
+    featuredPlans: [
+      { title: "Journey of Peace", description: "Overcoming anxiety in 7 days." },
+      { title: "Unshakable Faith", description: "20 days to strengthen your trust." },
+      { title: "Grateful Heart", description: "Daily practice of deep gratitude." }
+    ],
+    weekDays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    weekDaysShort: ['S', 'M', 'T', 'W', 'T', 'F', 'S']
   },
   [Language.PT_BR]: {
     appTitle: "Caminho da Graça",
@@ -86,12 +154,21 @@ export const TRANSLATIONS: Record<Language, any> = {
       welcome: "Bem-vindo",
       myPlan: "Estudo Atual",
       explore: "Explorar Temas",
-      noPlan: "Nenhum plano ativo"
+      noPlan: "Nenhum plano ativo",
+      today: "HOJE",
+      dailyJourney: "Sua Jornada Diária",
+      resume: "Retomar Estudo",
+      featured: "Planos em Destaque",
+      faithDays: "Dias com Fé",
+      streak: "dias de fogo",
+      month: "Mês"
     },
     chat: {
       title: "Assistente Bíblico",
       placeholder: "Pergunte sobre um versículo...",
-      intro: "Estou aqui para ajudar você a entender as Escrituras. Como posso te guiar hoje?"
+      intro: "Estou aqui para ajudar você a entender as Escrituras. Como posso te guiar hoje?",
+      subtitle: "Tire dúvidas teológicas ou peça orações com seu mentor espiritual digital.",
+      action: "Falar agora"
     },
     bible: {
       title: "Bíblia Sagrada",
@@ -111,12 +188,64 @@ export const TRANSLATIONS: Record<Language, any> = {
       profile: "Perfil",
       preferences: "Preferências",
       nameLabel: "Seu Nome",
-      save: "Salvar Ajustes"
+      save: "Salvar Ajustes",
+      readingVoice: "Voz da Leitura",
+      noVoice: "Nenhuma voz encontrada para este idioma",
+      subscription: "Assinatura",
+      premiumActive: "Premium Ativo",
+      freePlan: "Plano Gratuito",
+      fullAccess: "Acesso total liberado",
+      limitedFeatures: "Funcionalidades limitadas",
+      upgrade: "Upgrade",
+      manage: "Gerenciar",
+      confirmLogout: "Deseja mesmo sair?",
+      logout: "Sair da Conta"
+    },
+    login: {
+      signInGoogle: "Entrar com Google",
+      syncJourney: "Sincronize sua jornada em qualquer dispositivo",
+      footer: "A Glória de Deus em cada passo • GracePath 2025",
+      errorConnection: "Falha na conexão. ",
+      errorPopup: "O navegador bloqueou o pop-up.",
+      errorDomain: "Domínio não autorizado no Firebase Console.",
+       verses: [
+        { text: "Tudo posso naquele que me fortalece.", ref: "Filipenses 4:13" },
+        { text: "O Senhor é o meu pastor, nada me faltará.", ref: "Salmo 23:1" },
+        { text: "Porque para Deus nada é impossível.", ref: "Lucas 1:37" }
+      ]
+    },
+    paywall: {
+      title: "DivineVerse Premium",
+      subtitle: "Desbloqueie todo o poder da sabedoria divina. Acesso ilimitado a histórias, estudos aprofundados e chat com IA.",
+      securePayment: "Pagamento Seguro via Stripe • Termos de Uso • Privacidade",
+      redirecting: "Redirecionando para pagamento seguro...",
+      features: [
+        "Acesso ilimitado a +100 Histórias Bíblicas",
+        "Estudos Personalizados com IA",
+        "Chat Ilimitado com Especialista Bíblico",
+        "Narrações em Áudio Neural Premium"
+      ],
+      plans: {
+        monthly: "Premium Mensal",
+        annual: "Premium Anual",
+        month: "mês",
+        year: "ano",
+        save: "Economize 45%",
+        cancel: "Cancele quando quiser"
+      }
+    },
+    plans: {
+        conflictTitle: "Estudos em Andamento",
+        conflictMsg: "Você já possui estudos ativos. Deseja continuar com seus estudos atuais ou criar um novo plano?",
+        continue: "Continuar Existente",
+        createNew: "Criar Novo Plano",
+        or: "OU"
     },
     startJourney: "Iniciar Jornada",
     resetPlan: "Reiniciar",
     generatePlan: "Gerar Plano",
     generating: "Buscando sabedoria...",
+    loadingMessage: "Tecendo palavras de vida eterna para você...",
     language: "Idioma",
     focus: "Foco",
     duration: "Duração",
@@ -140,7 +269,14 @@ export const TRANSLATIONS: Record<Language, any> = {
     },
     durationOptions: { [7]: "7 Dias", [20]: "20 Dias", [30]: "30 Dias" },
     timeOptions: { [5]: "5m", [10]: "10m", [20]: "20m" },
-    levelOptions: { [ExperienceLevel.BEGINNER]: "Iniciante", [ExperienceLevel.INTERMEDIATE]: "Intermediário", [ExperienceLevel.ADVANCED]: "Avançado" }
+    levelOptions: { [ExperienceLevel.BEGINNER]: "Iniciante", [ExperienceLevel.INTERMEDIATE]: "Intermediário", [ExperienceLevel.ADVANCED]: "Avançado" },
+    featuredPlans: [
+      { title: "Jornada da Paz", description: "Vencendo a ansiedade em 7 dias." },
+      { title: "Fé Inabalável", description: "20 dias para fortalecer sua confiança." },
+      { title: "Coração Grato", description: "Prática diária de gratidão profunda." }
+    ],
+    weekDays: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'],
+    weekDaysShort: ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
   },
   [Language.ES]: {
     appTitle: "GraciaCamino",
@@ -156,12 +292,21 @@ export const TRANSLATIONS: Record<Language, any> = {
       welcome: "Bienvenido",
       myPlan: "Estudio Actual",
       explore: "Explorar Temas",
-      noPlan: "Sin plan activo"
+      noPlan: "Sin plan activo",
+      today: "HOY",
+      dailyJourney: "Tu Jornada Diaria",
+      resume: "Reanudar Estudio",
+      featured: "Planes Destacados",
+      faithDays: "Días de Fe",
+      streak: "días de fuego",
+      month: "Mes"
     },
     chat: {
       title: "Asistente Bíblico",
       placeholder: "Pregunta sobre un verso...",
-      intro: "¿Cómo puedo ayudarte a entender las Escrituras hoy?"
+      intro: "¿Cómo puedo ayudarte a entender las Escrituras hoy?",
+      subtitle: "Haz preguntas teológicas o pide oraciones a tu mentor espiritual digital.",
+      action: "Hablar ahora"
     },
     bible: {
       title: "Sagrada Biblia",
@@ -181,12 +326,64 @@ export const TRANSLATIONS: Record<Language, any> = {
       profile: "Perfil",
       preferences: "Preferencias",
       nameLabel: "Tu Nombre",
-      save: "Guardar Ajustes"
+      save: "Guardar Ajustes",
+      readingVoice: "Voz de Lectura",
+      noVoice: "No se encontró voz para este idioma",
+      subscription: "Suscripción",
+      premiumActive: "Premium Activo",
+      freePlan: "Plan Gratuito",
+      fullAccess: "Acceso total desbloqueado",
+      limitedFeatures: "Funcionalidades limitadas",
+      upgrade: "Mejorar",
+      manage: "Gestionar",
+      confirmLogout: "¿Realmente deseas salir?",
+      logout: "Cerrar Sesión"
+    },
+    login: {
+      signInGoogle: "Entrar con Google",
+      syncJourney: "Sincroniza tu viaje en cualquier dispositivo",
+      footer: "La Gloria de Dios en cada paso • GracePath 2025",
+      errorConnection: "Error de conexión. ",
+      errorPopup: "El navegador bloqueó la ventana emergente.",
+      errorDomain: "Dominio no autorizado en Firebase.",
+      verses: [
+        { text: "Todo lo puedo en Cristo que me fortalece.", ref: "Filipenses 4:13" },
+        { text: "El Señor es mi pastor, nada me faltará.", ref: "Salmo 23:1" },
+        { text: "Porque para Dios nada es imposible.", ref: "Lucas 1:37" }
+      ]
+    },
+    paywall: {
+      title: "DivineVerse Premium",
+      subtitle: "Desbloquea todo el poder de la sabiduría divina. Acceso ilimitado a historias, estudios profundos y chat con IA.",
+      securePayment: "Pago Seguro vía Stripe • Términos de Uso • Privacidad",
+      redirecting: "Redirigiendo al pago seguro...",
+      features: [
+        "Acceso ilimitado a +100 Historias Bíblicas",
+        "Estudios Personalizados con IA",
+        "Chat Ilimitado con Experto Bíblico",
+        "Narraciones en Audio Neural Premium"
+      ],
+      plans: {
+        monthly: "Premium Mensual",
+        annual: "Premium Anual",
+        month: "mes",
+        year: "año",
+        save: "Ahorra 45%",
+        cancel: "Cancela cuando quieras"
+      }
+    },
+    plans: {
+        conflictTitle: "Estudios en Curso",
+        conflictMsg: "Ya tienes planes activos. ¿Deseas continuar con tus estudios actuales o crear un nuevo plan?",
+        continue: "Continuar Existente",
+        createNew: "Crear Nuevo Plan",
+        or: "O"
     },
     startJourney: "Iniciar",
     resetPlan: "Reiniciar",
     generatePlan: "Generar Plan",
     generating: "Buscando sabiduría...",
+    loadingMessage: "Tejiendo palabras de vida eterna para ti...",
     language: "Idioma",
     focus: "Enfoque",
     duration: "Duración",
@@ -199,17 +396,24 @@ export const TRANSLATIONS: Record<Language, any> = {
     devotional: "Devocional",
     reflection: "Reflexión",
     prayer: "Oración",
-    action: "Action",
+    action: "Ação",
     congrats: "¡Gloria a Dios!",
     errorGen: "Ocurrió un error al generar su plan. Por favor, intente de nuevo.",
     finishPlan: "¡Has terminado tu plan!",
     focusOptions: {
-      [Focus.FAITH]: "Fe", [Focus.PRAYER]: "Oración", [Focus.ANXIETY_PEACE]: "Paz",
+      [Focus.FAITH]: "Fé", [Focus.PRAYER]: "Oración", [Focus.ANXIETY_PEACE]: "Paz",
       [Focus.FAMILY]: "Familia", [Focus.PURPOSE]: "Propósito", [Focus.GRATITUDE]: "Gratitud",
       [Focus.LEADERSHIP]: "Liderazgo", [Focus.REPENTANCE]: "Arrepentimiento", [Focus.SPIRITUAL_GROWTH]: "Crecimiento"
     },
     durationOptions: { [7]: "7 Días", [20]: "20 Días", [30]: "30 Días" },
     timeOptions: { [5]: "5m", [10]: "10m", [20]: "20m" },
-    levelOptions: { [ExperienceLevel.BEGINNER]: "Principiante", [ExperienceLevel.INTERMEDIATE]: "Intermedio", [ExperienceLevel.ADVANCED]: "Avanzado" }
+    levelOptions: { [ExperienceLevel.BEGINNER]: "Principiante", [ExperienceLevel.INTERMEDIATE]: "Intermediário", [ExperienceLevel.ADVANCED]: "Avanzado" },
+    featuredPlans: [
+      { title: "Jornada de Paz", description: "Venciendo la ansiedad en 7 días." },
+      { title: "Fe Inquebrantable", description: "20 días para fortalecer tu confianza." },
+      { title: "Corazón Agradecido", description: "Práctica diaria de gratitud profunda." }
+    ],
+    weekDays: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'],
+    weekDaysShort: ['D', 'L', 'M', 'M', 'J', 'V', 'S']
   }
 };

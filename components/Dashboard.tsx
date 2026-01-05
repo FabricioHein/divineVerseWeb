@@ -16,10 +16,8 @@ const Dashboard: React.FC<DashboardProps> = ({ activePlan, plans, lang, activity
   const t = TRANSLATIONS[lang];
   const [isFullCalendarOpen, setIsFullCalendarOpen] = useState(false);
 
-  const featuredPlans = [
+  const featuredPlansData = [
     {
-      title: lang === Language.PT_BR ? "Jornada da Paz" : "Journey of Peace",
-      description: lang === Language.PT_BR ? "Vencendo a ansiedade em 7 dias." : "Overcoming anxiety in 7 days.",
       icon: "fa-dove",
       color: "bg-emerald-50 text-emerald-600",
       prefs: {
@@ -31,8 +29,6 @@ const Dashboard: React.FC<DashboardProps> = ({ activePlan, plans, lang, activity
       }
     },
     {
-      title: lang === Language.PT_BR ? "Fé Inabalável" : "Unshakable Faith",
-      description: lang === Language.PT_BR ? "20 dias para fortalecer sua confiança." : "20 days to strengthen your trust.",
       icon: "fa-cross",
       color: "bg-blue-50 text-blue-600",
       prefs: {
@@ -44,8 +40,6 @@ const Dashboard: React.FC<DashboardProps> = ({ activePlan, plans, lang, activity
       }
     },
     {
-      title: lang === Language.PT_BR ? "Coração Grato" : "Grateful Heart",
-      description: lang === Language.PT_BR ? "Prática diária de gratidão profunda." : "Daily practice of deep gratitude.",
       icon: "fa-hands-praying",
       color: "bg-amber-50 text-amber-600",
       prefs: {
@@ -58,11 +52,17 @@ const Dashboard: React.FC<DashboardProps> = ({ activePlan, plans, lang, activity
     }
   ];
 
+  const featuredPlans = featuredPlansData.map((data, idx) => ({
+    ...data,
+    title: t.featuredPlans[idx].title,
+    description: t.featuredPlans[idx].description
+  }));
+
   // Logic for Weekly Scrolling Calendar
   const renderWeeklyScroll = () => {
     const today = new Date();
     const days = [];
-    const weekDays = lang === Language.PT_BR ? ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const weekDays = t.weekDays;
 
     // Generate 7 days starting from 2 days ago
     for (let i = -2; i < 5; i++) {
@@ -89,7 +89,7 @@ const Dashboard: React.FC<DashboardProps> = ({ activePlan, plans, lang, activity
           >
             {isActive ? <i className="fa-solid fa-fire text-lg animate-pulse"></i> : dayNum}
             {isActive && isToday && (
-              <div className="absolute -bottom-2 text-[8px] bg-emerald-600 text-white px-1.5 py-0.5 rounded-full font-bold">HOJE</div>
+              <div className="absolute -bottom-2 text-[8px] bg-emerald-600 text-white px-1.5 py-0.5 rounded-full font-bold">{t.dashboard.today}</div>
             )}
           </div>
         </div>
@@ -114,7 +114,7 @@ const Dashboard: React.FC<DashboardProps> = ({ activePlan, plans, lang, activity
     const month = today.getMonth();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const firstDay = new Date(year, month, 1).getDay();
-    const weekDaysShort = lang === Language.PT_BR ? ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    const weekDaysShort = t.weekDaysShort;
     const monthName = today.toLocaleString(lang, { month: 'long' });
 
     const gridDays = [];
@@ -155,7 +155,7 @@ const Dashboard: React.FC<DashboardProps> = ({ activePlan, plans, lang, activity
           </div>
 
           <div className="grid grid-cols-7 gap-3">
-            {weekDaysShort.map(wd => (
+            {weekDaysShort.map((wd: string) => (
               <div key={wd} className="text-center text-[10px] font-black text-emerald-800/20 uppercase pb-2">{wd}</div>
             ))}
             {gridDays}
@@ -164,10 +164,10 @@ const Dashboard: React.FC<DashboardProps> = ({ activePlan, plans, lang, activity
           <div className="mt-10 pt-8 border-t border-emerald-50 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-4 h-4 rounded-lg bg-amber-500 flex items-center justify-center text-[8px] text-white"><i className="fa-solid fa-fire"></i></div>
-              <span className="text-[10px] font-black uppercase text-emerald-950/40 tracking-widest">Dias com Fé</span>
+              <span className="text-[10px] font-black uppercase text-emerald-950/40 tracking-widest">{t.dashboard.faithDays}</span>
             </div>
             <div className="text-[10px] font-black uppercase tracking-widest text-emerald-600 bg-emerald-50 px-4 py-2 rounded-full">
-              {activityDates.length} dias de fogo
+              {activityDates.length} {t.dashboard.streak}
             </div>
           </div>
         </div>
@@ -195,7 +195,7 @@ const Dashboard: React.FC<DashboardProps> = ({ activePlan, plans, lang, activity
       {/* WEEKLY SCROLLING CALENDAR */}
       <section className="animate-in fade-in duration-700 delay-200">
         <div className="flex items-center justify-between mb-4 px-2">
-          <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-800/40">Sua Jornada Diária</h3>
+          <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-800/40">{t.dashboard.dailyJourney}</h3>
           <div className="flex gap-1">
             <div className="w-4 h-1 bg-emerald-500 rounded-full"></div>
             <div className="w-1 h-1 bg-emerald-100 rounded-full"></div>
@@ -210,7 +210,7 @@ const Dashboard: React.FC<DashboardProps> = ({ activePlan, plans, lang, activity
           <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-800/40">{t.dashboard.myPlan}</h3>
           {activePlan && (
             <button onClick={() => onViewChange('study')} className="text-[10px] font-black uppercase tracking-widest text-emerald-600 hover:text-emerald-500 transition-colors">
-              Retomar Estudo
+              {t.dashboard.resume}
             </button>
           )}
         </div>
@@ -299,7 +299,7 @@ const Dashboard: React.FC<DashboardProps> = ({ activePlan, plans, lang, activity
       <section className="animate-in slide-in-from-bottom-8 duration-700 delay-400">
         <div className="flex items-center gap-4 mb-6 px-2">
           <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-800/40 whitespace-nowrap">
-            {lang === Language.PT_BR ? "Planos em Destaque" : "Featured Plans"}
+            {t.dashboard.featured}
           </h3>
           <div className="h-px w-full bg-emerald-100/30"></div>
         </div>
@@ -315,7 +315,7 @@ const Dashboard: React.FC<DashboardProps> = ({ activePlan, plans, lang, activity
               </div>
               <div className="flex-1">
                 <h4 className="font-black text-emerald-950 text-md serif italic leading-none">{featured.title}</h4>
-                <p className="text-[10px] font-black uppercase text-emerald-700/30 tracking-widest mt-2">{featured.prefs.duration} Dias</p>
+                <p className="text-[10px] font-black uppercase text-emerald-700/30 tracking-widest mt-2">{featured.prefs.duration} {t.day}s</p>
               </div>
               <div className="opacity-0 group-hover:opacity-100 transition-all text-emerald-300 pr-2">
                 <i className="fa-solid fa-arrow-right-long"></i>
@@ -338,10 +338,10 @@ const Dashboard: React.FC<DashboardProps> = ({ activePlan, plans, lang, activity
             <h3 className="text-2xl font-black serif italic tracking-tight">{t.chat.title}</h3>
           </div>
           <p className="text-emerald-200/50 text-xs md:text-sm leading-relaxed mb-6 font-medium">
-            Tire dúvidas teológicas ou peça orações com seu mentor espiritual digital.
+            {t.chat.subtitle}
           </p>
           <span className="inline-flex items-center gap-3 text-emerald-400 text-[9px] font-black uppercase tracking-[0.3em] group-hover:gap-5 transition-all">
-            Falar agora <i className="fa-solid fa-arrow-right"></i>
+            {t.chat.action} <i className="fa-solid fa-arrow-right"></i>
           </span>
         </div>
         <div className="absolute right-[-40px] top-[-40px] text-[200px] text-emerald-400 opacity-[0.03] rotate-12 group-hover:rotate-6 transition-transform duration-1000 select-none">

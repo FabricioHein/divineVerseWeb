@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Language } from '../types';
 import { TRANSLATIONS } from '../constants';
@@ -15,12 +14,6 @@ const BG_IMAGES = [
   "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?q=80&w=1920&auto=format&fit=crop"
 ];
 
-const VERSES = [
-  { en: "I can do all things through Christ who strengthens me.", pt: "Tudo posso naquele que me fortalece.", es: "Todo lo puedo en Cristo que me fortalece.", ref: "Filipenses 4:13" },
-  { en: "The Lord is my shepherd; I shall not want.", pt: "O Senhor é o meu pastor, nada me faltará.", es: "El Señor es mi pastor, nada me faltará.", ref: "Salmo 23:1" },
-  { en: "For with God nothing shall be impossible.", pt: "Porque para Deus nada é impossível.", es: "Porque para Dios nada es imposible.", ref: "Lucas 1:37" }
-];
-
 const Login: React.FC<LoginProps> = ({ lang }) => {
   const [currentImg, setCurrentImg] = useState(0);
   const [currentVerse, setCurrentVerse] = useState(0);
@@ -31,10 +24,10 @@ const Login: React.FC<LoginProps> = ({ lang }) => {
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentImg(prev => (prev + 1) % BG_IMAGES.length);
-      setCurrentVerse(prev => (prev + 1) % VERSES.length);
+      setCurrentVerse(prev => (prev + 1) % t.login.verses.length);
     }, 6000);
     return () => clearInterval(timer);
-  }, []);
+  }, [t.login.verses.length]);
 
   const handleGoogleLogin = async () => {
     setIsLoggingIn(true);
@@ -44,16 +37,16 @@ const Login: React.FC<LoginProps> = ({ lang }) => {
       // If successful, App.tsx onAuthStateChanged will handle the transition
     } catch (error: any) {
       console.error("Login failed:", error);
-      let message = lang === 'pt-BR' ? "Falha na conexão. " : "Login failed. ";
-      
+      let message = t.login.errorConnection;
+
       if (error.code === 'auth/popup-blocked') {
-        message += lang === 'pt-BR' ? "O navegador bloqueou o pop-up." : "The browser blocked the popup.";
+        message += t.login.errorPopup;
       } else if (error.code === 'auth/unauthorized-domain') {
-        message += lang === 'pt-BR' ? "Domínio não autorizado no Firebase Console." : "Domain not authorized in Firebase Console.";
+        message += t.login.errorDomain;
       } else {
         message += error.message || "";
       }
-      
+
       setErrorMsg(message);
       setIsLoggingIn(false);
     }
@@ -88,10 +81,10 @@ const Login: React.FC<LoginProps> = ({ lang }) => {
 
         <div className="min-h-[120px] flex flex-col justify-center px-4">
           <p className="text-emerald-50/80 italic text-xl serif leading-relaxed transition-all duration-1000">
-            "{lang === 'pt-BR' ? VERSES[currentVerse].pt : lang === 'es' ? VERSES[currentVerse].es : VERSES[currentVerse].en}"
+            "{t.login.verses[currentVerse].text}"
           </p>
           <p className="text-amber-500 font-black uppercase tracking-widest text-[9px] mt-4">
-            {VERSES[currentVerse].ref}
+            {t.login.verses[currentVerse].ref}
           </p>
         </div>
 
@@ -112,18 +105,18 @@ const Login: React.FC<LoginProps> = ({ lang }) => {
             ) : (
               <>
                 <i className="fa-brands fa-google text-lg"></i>
-                {lang === 'pt-BR' ? "Entrar com Google" : "Sign in with Google"}
+                {t.login.signInGoogle}
               </>
             )}
           </button>
-          
+
           <p className="text-[10px] text-white/30 font-bold uppercase tracking-widest">
-            {lang === 'pt-BR' ? "Sincronize sua jornada em qualquer dispositivo" : "Sync your journey across any device"}
+            {t.login.syncJourney}
           </p>
         </div>
 
         <footer className="text-[9px] text-emerald-100/20 font-bold uppercase tracking-widest pt-8">
-          A Glória de Deus em cada passo &bull; GracePath 2025
+          {t.login.footer}
         </footer>
       </div>
     </div>

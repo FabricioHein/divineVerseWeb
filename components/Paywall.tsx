@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Language } from '../types';
 import { StripeService, SUBSCRIPTION_PLANS } from '../services/stripeService';
 import { auth } from '../services/firebase';
+import { TRANSLATIONS } from '../constants';
 
 interface PaywallProps {
     onDismiss?: () => void;
@@ -11,6 +12,7 @@ interface PaywallProps {
 
 const Paywall: React.FC<PaywallProps> = ({ onDismiss, onPurchaseSuccess, lang }) => {
     const [loading, setLoading] = useState(false);
+    const t = TRANSLATIONS[lang];
 
     const handlePurchase = async (priceId: string, planName: string) => {
         console.log('💳 PAYWALL: Usuário selecionou plano:', planName);
@@ -44,9 +46,9 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, onPurchaseSuccess, lang })
                 <div className="absolute inset-0 bg-gradient-to-t from-[#061a14] to-transparent"></div>
 
                 <div className="absolute bottom-10 left-10 right-10">
-                    <h1 className="text-4xl md:text-6xl font-black serif italic mb-4 drop-shadow-lg">DivineVerse Premium</h1>
+                    <h1 className="text-4xl md:text-6xl font-black serif italic mb-4 drop-shadow-lg">{t.paywall.title}</h1>
                     <p className="text-emerald-200/80 text-lg font-medium leading-relaxed">
-                        Desbloqueie todo o poder da sabedoria divina. Acesso ilimitado a histórias, estudos aprofundados e chat com IA.
+                        {t.paywall.subtitle}
                     </p>
                 </div>
             </div>
@@ -60,7 +62,7 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, onPurchaseSuccess, lang })
                 )}
 
                 <div className="flex flex-col gap-6 mb-8">
-                    {SUBSCRIPTION_PLANS[0].features.slice(0, 4).map((feature, idx) => (
+                    {t.paywall.features.slice(0, 4).map((feature: string, idx: number) => (
                         <FeatureItem key={idx} icon={getFeatureIcon(idx)} text={feature} />
                     ))}
                 </div>
@@ -69,9 +71,9 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, onPurchaseSuccess, lang })
                     {SUBSCRIPTION_PLANS.map((plan, index) => (
                         <PlanCard
                             key={plan.id}
-                            title={plan.name}
+                            title={t.paywall.plans[plan.id as keyof typeof t.paywall.plans] || plan.name}
                             price={plan.price}
-                            subtext={plan.interval === 'year' ? 'Economize 45%' : 'Cancele quando quiser'}
+                            subtext={plan.interval === 'year' ? t.paywall.plans.save : t.paywall.plans.cancel}
                             highlighted={plan.interval === 'year'}
                             onClick={() => handlePurchase(plan.priceId, plan.name)}
                             disabled={loading}
@@ -80,14 +82,14 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, onPurchaseSuccess, lang })
                 </div>
 
                 <p className="text-center text-white/20 text-[10px] mt-8 uppercase tracking-widest">
-                    Pagamento Seguro via Stripe • Termos de Uso • Privacidade
+                    {t.paywall.securePayment}
                 </p>
 
                 {loading && (
                     <div className="absolute inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
                         <div className="text-center">
                             <i className="fa-solid fa-circle-notch fa-spin text-4xl text-emerald-500 mb-4"></i>
-                            <p className="text-white font-bold">Redirecionando para pagamento seguro...</p>
+                            <p className="text-white font-bold">{t.paywall.redirecting}</p>
                         </div>
                     </div>
                 )}
@@ -122,8 +124,8 @@ const PlanCard: React.FC<{
         onClick={onClick}
         disabled={disabled}
         className={`w-full p-5 rounded-2xl border transition-all duration-300 flex items-center justify-between group ${highlighted
-                ? 'bg-emerald-600 border-emerald-500 shadow-xl shadow-emerald-900/40 hover:bg-emerald-500'
-                : 'bg-white/5 border-white/10 hover:bg-white/10'
+            ? 'bg-emerald-600 border-emerald-500 shadow-xl shadow-emerald-900/40 hover:bg-emerald-500'
+            : 'bg-white/5 border-white/10 hover:bg-white/10'
             } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
     >
         <div className="text-left">

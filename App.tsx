@@ -54,6 +54,8 @@ const App: React.FC = () => {
   const [showPlanConflictModal, setShowPlanConflictModal] = useState(false);
   const [pendingAction, setPendingAction] = useState<{ type: 'quickStart', prefs: UserPreferences } | { type: 'navigate' } | null>(null);
 
+  const t = TRANSLATIONS[prefs.language];
+
   // 1. Auth Listener
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -215,7 +217,7 @@ const App: React.FC = () => {
         prefs: targetPrefs
       });
     } catch (e) {
-      setError(TRANSLATIONS[prefs.language].errorGen);
+      setError(t.errorGen);
     } finally {
       setIsGenerating(false);
     }
@@ -312,8 +314,8 @@ const App: React.FC = () => {
             </div>
           </div>
           <div>
-            <h2 className="text-3xl font-black text-emerald-950 serif italic leading-tight">{TRANSLATIONS[prefs.language].generating}</h2>
-            <p className="text-emerald-700/40 font-bold uppercase tracking-[0.3em] text-[10px] mt-4">Tecendo palavras de vida eterna para você...</p>
+            <h2 className="text-3xl font-black text-emerald-950 serif italic leading-tight">{t.generating}</h2>
+            <p className="text-emerald-700/40 font-bold uppercase tracking-[0.3em] text-[10px] mt-4">{t.loadingMessage}</p>
           </div>
         </div>
       );
@@ -342,8 +344,8 @@ const App: React.FC = () => {
         return (
           <div className="space-y-6">
             <header className="text-center mb-8">
-              <h2 className="text-4xl font-black text-emerald-950 serif italic">{TRANSLATIONS[prefs.language].nav.generator}</h2>
-              <p className="text-emerald-700/40 font-bold uppercase tracking-[0.3em] text-[10px] mt-2">{TRANSLATIONS[prefs.language].tagline}</p>
+              <h2 className="text-4xl font-black text-emerald-950 serif italic">{t.nav.generator}</h2>
+              <p className="text-emerald-700/40 font-bold uppercase tracking-[0.3em] text-[10px] mt-2">{t.tagline}</p>
             </header>
             <StudyPlanSelector
               preferences={prefs}
@@ -370,12 +372,12 @@ const App: React.FC = () => {
                 <div className="w-24 h-24 bg-emerald-100 text-emerald-600 rounded-[2.5rem] flex items-center justify-center mx-auto mb-8 text-4xl shadow-xl">
                   <i className="fa-solid fa-crown"></i>
                 </div>
-                <h3 className="text-3xl font-black serif italic text-emerald-950 mb-6">{TRANSLATIONS[prefs.language].finishPlan}</h3>
+                <h3 className="text-3xl font-black serif italic text-emerald-950 mb-6">{t.finishPlan}</h3>
                 <button
                   onClick={() => setCurrentView('dashboard')}
                   className="px-12 py-5 bg-emerald-950 text-white rounded-[1.5rem] font-black text-xs uppercase tracking-[0.3em] shadow-2xl shadow-emerald-950/20 hover:scale-105 active:scale-95 transition-all"
                 >
-                  {TRANSLATIONS[prefs.language].nav.dashboard}
+                  {t.nav.dashboard}
                 </button>
               </div>
             )}
@@ -395,21 +397,21 @@ const App: React.FC = () => {
         return (
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <header>
-              <h2 className="text-4xl font-black text-emerald-950 serif italic">{TRANSLATIONS[prefs.language].nav.settings}</h2>
+              <h2 className="text-4xl font-black text-emerald-950 serif italic">{t.nav.settings}</h2>
             </header>
             <section className="bg-white p-10 rounded-[3rem] space-y-8 shadow-xl shadow-emerald-900/5 border border-emerald-50">
               <div>
-                <label className="block text-xs font-black uppercase tracking-[0.2em] text-emerald-700/40 mb-3">{TRANSLATIONS[prefs.language].settings.nameLabel}</label>
+                <label className="block text-xs font-black uppercase tracking-[0.2em] text-emerald-700/40 mb-3">{t.settings.nameLabel}</label>
                 <input
                   type="text"
                   value={prefs.userName || user?.displayName || ''}
                   onChange={(e) => setPrefs({ ...prefs, userName: e.target.value })}
                   className="w-full bg-emerald-50/50 border border-emerald-50 p-5 rounded-[1.5rem] focus:ring-4 focus:ring-emerald-500/10 focus:outline-none font-bold"
-                  placeholder="Seu nome..."
+                  placeholder="Seu nome..." // Needs translation in placeholder? "Your name..."
                 />
               </div>
               <div>
-                <label className="block text-xs font-black uppercase tracking-[0.2em] text-emerald-700/40 mb-3">{TRANSLATIONS[prefs.language].language}</label>
+                <label className="block text-xs font-black uppercase tracking-[0.2em] text-emerald-700/40 mb-3">{t.language}</label>
                 <select
                   value={prefs.language}
                   onChange={(e) => setPrefs({ ...prefs, language: e.target.value as Language })}
@@ -422,7 +424,7 @@ const App: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-black uppercase tracking-[0.2em] text-emerald-700/40 mb-3">Voz da Leitura</label>
+                <label className="block text-xs font-black uppercase tracking-[0.2em] text-emerald-700/40 mb-3">{t.settings.readingVoice}</label>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
                   {availableVoices.filter(v => v.lang.startsWith(prefs.language.split('-')[0])).map(v => (
                     <button
@@ -440,27 +442,27 @@ const App: React.FC = () => {
                   ))}
                   {availableVoices.filter(v => v.lang.startsWith(prefs.language.split('-')[0])).length === 0 && (
                     <p className="text-xs text-emerald-800/50 p-2 col-span-2 text-center border-2 border-dashed border-emerald-100 rounded-xl">
-                      Nenhuma voz encontrada para este idioma ({prefs.language}).
+                      {t.settings.noVoice} ({prefs.language})
                     </p>
                   )}
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-black uppercase tracking-[0.2em] text-emerald-700/40 mb-3">Assinatura</label>
+                <label className="block text-xs font-black uppercase tracking-[0.2em] text-emerald-700/40 mb-3">{t.settings.subscription}</label>
                 <div className="bg-emerald-50/50 border border-emerald-50 p-5 rounded-[1.5rem] flex items-center justify-between">
                   <div>
-                    <span className="block font-bold text-emerald-950">{isPremium ? 'Premium Ativo' : 'Plano Gratuito'}</span>
-                    <span className="text-[10px] text-emerald-600">{isPremium ? 'Acesso total liberado' : 'Funcionalidades limitadas'}</span>
+                    <span className="block font-bold text-emerald-950">{isPremium ? t.settings.premiumActive : t.settings.freePlan}</span>
+                    <span className="text-[10px] text-emerald-600">{isPremium ? t.settings.fullAccess : t.settings.limitedFeatures}</span>
                   </div>
                   {!isPremium && (
                     <button onClick={() => setShowPaywall(true)} className="px-5 py-2 bg-emerald-500 text-white rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-emerald-600 transition-colors shadow-lg shadow-emerald-500/20">
-                      Upgrade
+                      {t.settings.upgrade}
                     </button>
                   )}
                   {isPremium && (
                     <button className="px-5 py-2 bg-emerald-900/10 text-emerald-900 rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-emerald-900/20 transition-colors">
-                      Gerenciar
+                      {t.settings.manage}
                     </button>
                   )}
                 </div>
@@ -470,15 +472,15 @@ const App: React.FC = () => {
                 onClick={() => { saveUserData({ prefs }); setCurrentView('dashboard'); }}
                 className="w-full py-5 bg-emerald-950 text-white rounded-[1.5rem] font-black text-xs uppercase tracking-[0.3em] hover:bg-emerald-900 transition-all shadow-2xl shadow-emerald-950/20"
               >
-                {TRANSLATIONS[prefs.language].settings.save}
+                {t.settings.save}
               </button>
             </section>
 
             <button
-              onClick={() => { if (confirm("Deseja mesmo sair?")) { auth.signOut(); } }}
+              onClick={() => { if (confirm(t.settings.confirmLogout)) { auth.signOut(); } }}
               className="w-full text-red-400 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-red-50 py-4 rounded-2xl transition-colors"
             >
-              <i className="fa-solid fa-right-from-bracket"></i> Sair da Conta
+              <i className="fa-solid fa-right-from-bracket"></i> {t.settings.logout}
             </button>
           </div>
         );
@@ -513,12 +515,10 @@ const App: React.FC = () => {
               <i className="fa-solid fa-triangle-exclamation"></i>
             </div>
             <h3 className="text-2xl font-black serif italic text-emerald-950 mb-3">
-              {prefs.language === Language.PT_BR ? "Estudos em Andamento" : "Active Plans"}
+              {t.plans.conflictTitle}
             </h3>
             <p className="text-xs font-bold text-emerald-800/50 mb-8 leading-relaxed">
-              {prefs.language === Language.PT_BR
-                ? "Você já possui estudos ativos. Deseja continuar com seus estudos atuais ou criar um novo plano?"
-                : "You already have active plans. Do you want to continue with your current studies or create a new plan?"}
+              {t.plans.conflictMsg}
             </p>
 
             <div className="space-y-3">
@@ -526,18 +526,18 @@ const App: React.FC = () => {
                 onClick={handleContinueExisting}
                 className="w-full py-4 bg-emerald-50 text-emerald-700 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] hover:bg-emerald-100 transition-colors"
               >
-                {prefs.language === Language.PT_BR ? "Continuar Existente" : "Continue Existing"}
+                {t.plans.continue}
               </button>
               <div className="relative flex items-center py-2">
                 <div className="flex-grow border-t border-emerald-100"></div>
-                <span className="flex-shrink-0 mx-4 text-[9px] font-black text-emerald-200 uppercase tracking-widest">OU</span>
+                <span className="flex-shrink-0 mx-4 text-[9px] font-black text-emerald-200 uppercase tracking-widest">{t.plans.or}</span>
                 <div className="flex-grow border-t border-emerald-100"></div>
               </div>
               <button
                 onClick={handleConfirmNewPlan}
                 className="w-full py-4 bg-emerald-950 text-white rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] hover:bg-emerald-900 shadow-xl shadow-emerald-900/10 transition-all hover:scale-[1.02]"
               >
-                {prefs.language === Language.PT_BR ? "Criar Novo Plano" : "Create New Plan"}
+                {t.plans.createNew}
               </button>
             </div>
           </div>
