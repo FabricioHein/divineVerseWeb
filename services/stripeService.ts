@@ -9,6 +9,7 @@ export interface SubscriptionPlan {
     price: string;
     interval: 'month' | 'year';
     features: string[];
+    trialDays?: number;
 }
 
 // Configuração de produtos e preços
@@ -27,6 +28,7 @@ interface ProductConfig {
         'es': string;
     };
     interval: 'month' | 'year';
+    trialDays?: number;
     prices: ProductPrice;
     features: {
         'pt-BR': string[];
@@ -64,22 +66,19 @@ const PRODUCTS_CONFIG: ProductConfig[] = [
         },
         features: {
             'pt-BR': [
-                'Acesso ilimitado a +100 Histórias Bíblicas',
-                'Estudos Personalizados com IA',
-                'Chat Ilimitado com Especialista Bíblico',
-                'Narrações em Áudio Neural Premium'
+                'Acesso a todas as histórias',
+                'Chat ilimitado',
+                'Sem anúncios'
             ],
             'en': [
-                'Unlimited access to +100 Bible Stories',
-                'AI-Powered Personalized Studies',
-                'Unlimited Chat with Bible Expert',
-                'Premium Neural Audio Narrations'
+                'Access to all stories',
+                'Unlimited chat',
+                'No ads'
             ],
             'es': [
-                'Acceso ilimitado a +100 Historias Bíblicas',
-                'Estudios Personalizados con IA',
-                'Chat Ilimitado con Experto Bíblico',
-                'Narraciones de Audio Neural Premium'
+                'Acceso a todas las historias',
+                'Chat ilimitado',
+                'Sin anuncios'
             ]
         }
     },
@@ -87,10 +86,11 @@ const PRODUCTS_CONFIG: ProductConfig[] = [
         id: 'annual',
         name: {
             'pt-BR': 'Premium Anual',
-            'en': 'Premium Annual',
+            'en': 'Premium Yearly',
             'es': 'Premium Anual'
         },
         interval: 'year',
+        trialDays: 7, // ✅ 7 Dias Grátis
         prices: {
             brl: {
                 priceId: 'price_ANUAL_BRL', // ← Substitua pelo seu Price ID
@@ -98,15 +98,16 @@ const PRODUCTS_CONFIG: ProductConfig[] = [
             },
             usd: {
                 priceId: 'price_ANUAL_USD', // ← Substitua pelo seu Price ID
-                amount: 9990 // $99.90 (em centavos)
+                amount: 5990 // $59.90 (em centavos)
             },
             eur: {
                 priceId: 'price_ANUAL_EUR', // ← Substitua pelo seu Price ID
-                amount: 8990 // €89.90 (em centavos)
+                amount: 5490 // €54.90 (em centavos)
             }
         },
         features: {
             'pt-BR': [
+                '7 DIAS GRÁTIS',
                 'Acesso ilimitado a +100 Histórias Bíblicas',
                 'Estudos Personalizados com IA',
                 'Chat Ilimitado com Especialista Bíblico',
@@ -114,6 +115,7 @@ const PRODUCTS_CONFIG: ProductConfig[] = [
                 '💰 Economize 45% no plano anual'
             ],
             'en': [
+                '7 DAYS FREE TRIAL',
                 'Unlimited access to +100 Bible Stories',
                 'AI-Powered Personalized Studies',
                 'Unlimited Chat with Bible Expert',
@@ -121,6 +123,7 @@ const PRODUCTS_CONFIG: ProductConfig[] = [
                 '💰 Save 45% on annual plan'
             ],
             'es': [
+                '7 DÍAS GRATIS',
                 'Acceso ilimitado a +100 Historias Bíblicas',
                 'Estudios Personalizados con IA',
                 'Chat Ilimitado con Experto Bíblico',
@@ -176,7 +179,8 @@ export class StripeService {
                     priceId: priceInfo.priceId,
                     price: this.formatPrice(priceInfo.amount, currency, locale),
                     interval: product.interval,
-                    features: product.features[language]
+                    features: product.features[language],
+                    trialDays: product.trialDays // ✅ Mapear trialDays
                 };
             });
 

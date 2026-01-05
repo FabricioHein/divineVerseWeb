@@ -7,7 +7,7 @@ import { auth } from '../../services/firebase';
 /**
  * PAYWALL 1: WELCOME PREMIUM
  * Otimizado para: Novos membros
- * Design: Gradient, vertical, acolhedor
+ * Design: Dark Premium (Emerald-950), Vertical
  */
 const PaywallWelcome: React.FC<PaywallComponentProps> = ({ config, userStage, lang, onDismiss, onPurchaseSuccess }) => {
     const [loading, setLoading] = useState(false);
@@ -72,38 +72,42 @@ const PaywallWelcome: React.FC<PaywallComponentProps> = ({ config, userStage, la
     };
 
     return (
-        <div className="fixed inset-0 z-[200] bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 text-white flex items-center justify-center p-4 animate-in fade-in duration-500">
-            <div className="max-w-2xl w-full bg-white/10 backdrop-blur-xl rounded-3xl p-8 md:p-12 shadow-2xl border border-white/20">
-                {/* Close Button */}
+        <div className="fixed inset-0 z-[200] bg-[#061a14] text-white flex items-center justify-center p-4 animate-in fade-in duration-500 overflow-y-auto">
+            <div className="max-w-md w-full bg-[#0a261d] rounded-[2.5rem] p-6 md:p-8 shadow-2xl border border-emerald-500/20 relative my-auto">
+
+                {/* Close Button - Mais visível e acessível */}
                 {onDismiss && (
                     <button
                         onClick={handleDismiss}
-                        className="absolute top-6 right-6 text-white/50 hover:text-white transition-colors"
+                        className="absolute top-4 right-4 z-50 w-10 h-10 bg-white/5 hover:bg-white/10 rounded-full flex items-center justify-center text-white/60 hover:text-white transition-all active:scale-95"
+                        aria-label="Fechar"
                     >
-                        <i className="fa-solid fa-xmark text-2xl"></i>
+                        <i className="fa-solid fa-xmark text-xl"></i>
                     </button>
                 )}
 
                 {/* Header */}
-                <div className="text-center mb-8">
-                    <div className="text-6xl mb-4">🎉</div>
-                    <h1 className="text-4xl md:text-5xl font-black mb-4 bg-gradient-to-r from-white to-emerald-200 bg-clip-text text-transparent">
+                <div className="text-center mb-8 pt-4">
+                    <div className="w-16 h-16 mx-auto bg-gradient-to-br from-amber-400 to-amber-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-lg shadow-amber-500/20 text-white">
+                        💎
+                    </div>
+                    <h1 className="text-3xl font-black mb-3 font-serif italic text-white">
                         {content.title}
                     </h1>
-                    <p className="text-xl text-emerald-100/90 font-medium">
+                    <p className="text-emerald-200/80 text-sm font-medium leading-relaxed px-4">
                         {content.subtitle}
                     </p>
                 </div>
 
                 {/* Features */}
-                <div className="space-y-4 mb-8">
+                <div className="space-y-3 mb-8">
                     {content.features.map((feature, idx) => (
                         <div
                             key={idx}
-                            className="flex items-start gap-3 bg-white/5 rounded-xl p-4 hover:bg-white/10 transition-all"
+                            className="flex items-center gap-3 bg-emerald-950/50 border border-emerald-500/10 rounded-xl p-3 hover:bg-emerald-900/30 transition-all"
                         >
-                            <div className="text-2xl">{feature.split(' ')[0]}</div>
-                            <span className="text-white/90 font-medium flex-1">
+                            <div className="text-xl text-emerald-400">{feature.split(' ')[0]}</div>
+                            <span className="text-emerald-100/90 text-sm font-bold flex-1">
                                 {feature.substring(feature.indexOf(' ') + 1)}
                             </span>
                         </div>
@@ -114,7 +118,7 @@ const PaywallWelcome: React.FC<PaywallComponentProps> = ({ config, userStage, la
                 <div className="space-y-3 mb-6">
                     {loadingPlans ? (
                         <div className="text-center py-8">
-                            <i className="fa-solid fa-circle-notch fa-spin text-3xl text-emerald-400"></i>
+                            <i className="fa-solid fa-circle-notch fa-spin text-3xl text-emerald-500"></i>
                         </div>
                     ) : (
                         plans.map((plan) => (
@@ -122,33 +126,62 @@ const PaywallWelcome: React.FC<PaywallComponentProps> = ({ config, userStage, la
                                 key={plan.id}
                                 onClick={() => handlePurchase(plan.priceId, plan.name)}
                                 disabled={loading}
-                                className={`w-full p-5 rounded-2xl border-2 transition-all duration-300 flex items-center justify-between group ${plan.interval === 'year'
-                                        ? 'bg-emerald-500 border-emerald-400 shadow-xl shadow-emerald-900/40 hover:bg-emerald-400'
-                                        : 'bg-white/10 border-white/20 hover:bg-white/20'
-                                    } ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                className={`w-full p-4 rounded-xl border transition-all duration-300 relative group overflow-hidden ${plan.interval === 'year'
+                                    ? 'bg-emerald-500 border-emerald-400 shadow-xl shadow-emerald-500/20 text-white'
+                                    : 'bg-emerald-950/30 border-emerald-500/20 text-emerald-100 hover:bg-emerald-950/50'
+                                    } ${loading ? 'opacity-50 cursor-not-allowed' : 'active:scale-[0.98]'}`}
                             >
-                                <div className="text-left">
-                                    <span className="block text-xs font-black uppercase tracking-widest mb-1 text-white/80">
-                                        {plan.name}
-                                    </span>
-                                    <span className="block text-2xl font-bold text-white">{plan.price}</span>
-                                    {plan.interval === 'year' && (
-                                        <span className="text-xs text-white/70">💰 Melhor valor</span>
-                                    )}
-                                </div>
-                                <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors">
-                                    <i className="fa-solid fa-arrow-right text-white"></i>
+                                {/* Badge de Trial Grátis - Ajustado */}
+                                {plan.trialDays && plan.trialDays > 0 && (
+                                    <div className="absolute top-0 right-0 bg-amber-400 text-emerald-950 text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded-bl-lg shadow-sm z-10 w-auto">
+                                        {plan.trialDays} Dias Grátis
+                                    </div>
+                                )}
+
+                                <div className="flex items-center justify-between w-full">
+                                    <div className="text-left flex-1">
+                                        <div className="flex items-center gap-2 mb-1">
+                                            <span className={`block text-[10px] font-black uppercase tracking-widest ${plan.interval === 'year' ? 'text-white/90' : 'text-emerald-400'}`}>
+                                                {plan.name}
+                                            </span>
+                                            {plan.interval === 'year' && (
+                                                <span className="bg-white/20 px-1.5 py-0.5 rounded text-[8px] font-black uppercase text-white">Melhor Valor</span>
+                                            )}
+                                        </div>
+
+                                        <div className="flex items-baseline gap-2">
+                                            <span className="block text-2xl font-black tracking-tight">{plan.price}</span>
+                                            {plan.interval === 'year' && (
+                                                <span className="text-xs text-emerald-100/60 line-through">R$ 29,90/mês</span>
+                                            )}
+                                        </div>
+
+                                        {plan.trialDays && plan.trialDays > 0 ? (
+                                            <span className="inline-block mt-2 text-[10px] font-bold bg-white/20 px-2 py-1 rounded text-white">
+                                                Testar grátis por {plan.trialDays} dias
+                                            </span>
+                                        ) : plan.interval === 'year' ? (
+                                            <span className="text-[10px] opacity-80 block mt-1">Economize 45%</span>
+                                        ) : null}
+                                    </div>
+
+                                    <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors shadow-lg ml-2 flex-shrink-0 ${plan.interval === 'year'
+                                            ? 'bg-white text-emerald-600 group-hover:scale-110'
+                                            : 'bg-emerald-900 border border-emerald-500/30 text-emerald-400 group-hover:border-emerald-500/60'
+                                        }`}>
+                                        <i className={`fa-solid ${plan.trialDays ? 'fa-unlock' : 'fa-arrow-right'} text-lg`}></i>
+                                    </div>
                                 </div>
                             </button>
                         ))
                     )}
                 </div>
 
-                {/* Dismiss Link */}
+                {/* Dismiss Link - Mais destacado */}
                 {content.dismissText && (
                     <button
                         onClick={handleDismiss}
-                        className="w-full text-center text-white/40 hover:text-white/60 text-sm transition-colors"
+                        className="w-full text-center py-3 text-emerald-500/50 hover:text-emerald-400 text-xs font-bold uppercase tracking-widest transition-colors"
                     >
                         {content.dismissText}
                     </button>
@@ -156,10 +189,10 @@ const PaywallWelcome: React.FC<PaywallComponentProps> = ({ config, userStage, la
 
                 {/* Loading Overlay */}
                 {loading && (
-                    <div className="absolute inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center rounded-3xl">
+                    <div className="absolute inset-0 bg-emerald-950/80 backdrop-blur-sm flex items-center justify-center rounded-[2.5rem] z-50">
                         <div className="text-center">
-                            <i className="fa-solid fa-circle-notch fa-spin text-4xl text-emerald-400 mb-4"></i>
-                            <p className="text-white font-bold">Redirecionando...</p>
+                            <i className="fa-solid fa-circle-notch fa-spin text-4xl text-emerald-500 mb-4"></i>
+                            <p className="text-white font-bold animate-pulse">Redirecionando...</p>
                         </div>
                     </div>
                 )}

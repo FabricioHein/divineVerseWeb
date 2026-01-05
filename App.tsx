@@ -301,7 +301,7 @@ const App: React.FC = () => {
   }
 
   if (!user) {
-    return <Login lang={prefs.language} />;
+    return <Login lang={Language.EN} />; // 🔒 Login sempre em inglês
   }
 
   // Mostrar onboarding para novos usuários

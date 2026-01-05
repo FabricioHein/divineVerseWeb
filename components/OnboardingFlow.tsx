@@ -12,6 +12,17 @@ interface OnboardingFlowProps {
     onComplete: (data: UserOnboardingData) => void;
 }
 
+// Background Theme - Dark Premium with subtle green accent
+const BG_THEME = "bg-[#040f0b] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-900/40 via-[#061a14] to-black";
+// Card Style - Glassmorphism refinado com borda brilhante sutil
+const CARD_STYLE = "bg-[#0a261d]/80 backdrop-blur-xl rounded-[2.5rem] border border-emerald-500/30 shadow-[0_0_50px_-12px_rgba(16,185,129,0.25)] p-6 md:p-8 w-full max-w-md mx-auto relative overflow-hidden ring-1 ring-white/10";
+// Typography
+const TITLE_STYLE = "text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-br from-white via-emerald-50 to-emerald-200 mb-3 font-serif italic text-center drop-shadow-sm";
+const SUBTITLE_STYLE = "text-emerald-100/60 text-center mb-8 text-sm md:text-base font-medium tracking-wide uppercase px-4";
+
+// Icon Wrapper Style - Container brilhante para emojis/ícones
+const ICON_WRAPPER = "w-20 h-20 mx-auto bg-gradient-to-br from-[#0f392b] to-[#061a14] rounded-3xl flex items-center justify-center text-4xl mb-6 shadow-lg shadow-emerald-500/20 border border-emerald-500/20 ring-4 ring-emerald-500/5";
+
 const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ userId, onComplete }) => {
     const [currentStep, setCurrentStep] = useState<OnboardingStep>('language');
     const [onboardingData, setOnboardingData] = useState<Partial<UserOnboardingData>>({
@@ -36,10 +47,6 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ userId, onComplete }) =
     const nextStep = () => {
         const steps: OnboardingStep[] = ['language', 'age', 'interests', 'religion', 'features', 'paywall'];
         const currentIndex = steps.indexOf(currentStep);
-        const nextStepName = steps[currentIndex + 1];
-
-        console.log(`➡️ ONBOARDING - Avançando de "${currentStep}" para "${nextStepName}"`);
-
         if (currentIndex < steps.length - 1) {
             setCurrentStep(steps[currentIndex + 1]);
         }
@@ -56,13 +63,21 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ userId, onComplete }) =
         }
     };
 
+    const handleLanguageSelect = (langCode: string) => {
+        console.log(`🌍 ONBOARDING - Idioma selecionado: ${langCode}`);
+        // Atualiza idioma e avança para o próximo step atomicamente
+        setOnboardingData(prev => ({ ...prev, language: langCode }));
+        setCurrentStep('age');
+    };
+
     // Renderizar step atual
     const renderStep = () => {
         console.log('🎨 ONBOARDING - Renderizando step:', currentStep);
+        console.log('🗣️ ONBOARDING - Idioma atual no render:', onboardingData.language);
 
         switch (currentStep) {
             case 'language':
-                return <LanguageStep data={onboardingData} updateData={updateData} onNext={nextStep} />;
+                return <LanguageStep onSelect={handleLanguageSelect} />;
             case 'age':
                 return <AgeStep data={onboardingData} updateData={updateData} onNext={nextStep} lang={onboardingData.language!} />;
             case 'interests':
@@ -95,44 +110,54 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ userId, onComplete }) =
         }
     };
 
-    return <div className="onboarding-flow">{renderStep()}</div>;
+    return <div className={`onboarding-flow fixed inset-0 z-[100] ${BG_THEME} overflow-y-auto`}>
+        <div className="min-h-screen w-full flex items-center justify-center p-4 py-8 md:p-6 lg:p-8">
+            {renderStep()}
+        </div>
+    </div>;
 };
 
 // ============================================
-// STEP 1: LANGUAGE
+// STEP 1: LANGUAGE - Initial in English
 // ============================================
-const LanguageStep: React.FC<any> = ({ data, updateData, onNext }) => {
+const LanguageStep: React.FC<{ onSelect: (lang: string) => void }> = ({ onSelect }) => {
     const languages = [
-        { code: 'pt-BR', flag: '🇧🇷', name: 'Português' },
-        { code: 'en', flag: '🇺🇸', name: 'English' },
-        { code: 'es', flag: '🇪🇸', name: 'Español' }
+        { code: 'en', flag: '🇺🇸', name: 'English', sub: 'Default' },
+        { code: 'pt-BR', flag: '🇧🇷', name: 'Português', sub: 'Brasil' },
+        { code: 'es', flag: '🇪🇸', name: 'Español', sub: 'Español' }
     ];
 
     return (
-        <div className="fixed inset-0 z-[300] bg-gradient-to-br from-emerald-900 via-teal-800 to-cyan-900 flex items-center justify-center p-4">
-            <div className="max-w-md w-full bg-white/10 backdrop-blur-xl rounded-3xl p-8 text-white">
-                <div className="text-center mb-8">
-                    <div className="text-6xl mb-4">🌍</div>
-                    <h1 className="text-3xl font-black mb-2">Choose your language</h1>
-                    <p className="text-emerald-200">Escolha seu idioma | Elige tu idioma</p>
-                </div>
+        <div className={CARD_STYLE}>
+            {/* Efeitos de Luz de Fundo */}
+            <div className="absolute -top-20 -right-20 w-48 h-48 bg-emerald-500/20 rounded-full blur-[80px] animate-pulse"></div>
+            <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-amber-500/10 rounded-full blur-[80px]"></div>
 
-                <div className="space-y-3">
-                    {languages.map(lang => (
-                        <button
-                            key={lang.code}
-                            onClick={() => {
-                                updateData('language', lang.code);
-                                setTimeout(onNext, 300);
-                            }}
-                            className="w-full p-5 rounded-2xl bg-white/10 hover:bg-white/20 border-2 border-white/20 hover:border-white/40 transition-all flex items-center gap-4"
-                        >
-                            <span className="text-4xl">{lang.flag}</span>
-                            <span className="text-xl font-bold flex-1 text-left">{lang.name}</span>
-                            <i className="fa-solid fa-arrow-right"></i>
-                        </button>
-                    ))}
+            <div className="text-center mb-10 relative z-10">
+                <div className={`${ICON_WRAPPER} !w-24 !h-24`}>
+                    <span className="drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]">🌍</span>
                 </div>
+                <h1 className={TITLE_STYLE}>Welcome</h1>
+                <p className={SUBTITLE_STYLE}>Select your language to begin your spiritual journey</p>
+            </div>
+
+            <div className="space-y-4 relative z-10">
+                {languages.map(lang => (
+                    <button
+                        key={lang.code}
+                        onClick={() => onSelect(lang.code)}
+                        className="w-full p-4 rounded-2xl bg-gradient-to-r from-emerald-950/80 to-[#0a261d] hover:from-emerald-900 hover:to-emerald-800 border border-emerald-500/20 hover:border-emerald-500/60 transition-all flex items-center gap-5 group active:scale-[0.98] shadow-lg hover:shadow-emerald-900/50"
+                    >
+                        <span className="text-4xl filter drop-shadow-md grayscale-[0.3] group-hover:grayscale-0 transition-all duration-500">{lang.flag}</span>
+                        <div className="flex-1 text-left">
+                            <span className="block text-lg font-bold text-white group-hover:text-emerald-300 transition-colors">{lang.name}</span>
+                            <span className="block text-xs font-medium text-emerald-500/60 uppercase tracking-wider">{lang.sub}</span>
+                        </div>
+                        <div className="w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-white transition-all">
+                            <i className="fa-solid fa-chevron-right text-emerald-500 text-xs group-hover:text-white"></i>
+                        </div>
+                    </button>
+                ))}
             </div>
         </div>
     );
@@ -143,52 +168,48 @@ const LanguageStep: React.FC<any> = ({ data, updateData, onNext }) => {
 // ============================================
 const AgeStep: React.FC<any> = ({ data, updateData, onNext, lang }) => {
     const [age, setAge] = useState(data.age || 25);
-
     const texts = {
-        'pt-BR': { title: 'Qual é a sua idade?', subtitle: 'Isso nos ajuda a personalizar sua experiência', button: 'Continuar' },
-        'en': { title: 'What is your age?', subtitle: 'This helps us personalize your experience', button: 'Continue' },
-        'es': { title: '¿Cuál es tu edad?', subtitle: 'Esto nos ayuda a personalizar tu experiencia', button: 'Continuar' }
+        'pt-BR': { title: 'Sua Idade', subtitle: 'Para personalizar sua jornada', button: 'Continuar' },
+        'en': { title: 'Your Age', subtitle: 'To personalize your journey', button: 'Continue' },
+        'es': { title: 'Tu Edad', subtitle: 'Para personalizar tu viaje', button: 'Continuar' }
     };
-
-    const t = texts[lang as keyof typeof texts] || texts['pt-BR'];
+    const t = texts[lang as keyof typeof texts] || texts['en']; // Default to EN if undefined
 
     return (
-        <div className="fixed inset-0 z-[300] bg-gradient-to-br from-purple-900 via-indigo-800 to-blue-900 flex items-center justify-center p-4">
-            <div className="max-w-md w-full bg-white/10 backdrop-blur-xl rounded-3xl p-8 text-white">
-                <div className="text-center mb-8">
-                    <div className="text-6xl mb-4">🎂</div>
-                    <h1 className="text-3xl font-black mb-2">{t.title}</h1>
-                    <p className="text-purple-200">{t.subtitle}</p>
-                </div>
-
-                <div className="mb-8">
-                    <div className="text-center mb-4">
-                        <div className="text-6xl font-black text-white">{age}</div>
-                    </div>
-                    <input
-                        type="range"
-                        min="13"
-                        max="100"
-                        value={age}
-                        onChange={(e) => setAge(parseInt(e.target.value))}
-                        className="w-full h-3 bg-white/20 rounded-lg appearance-none cursor-pointer"
-                    />
-                    <div className="flex justify-between text-sm text-white/60 mt-2">
-                        <span>13</span>
-                        <span>100</span>
-                    </div>
-                </div>
-
-                <button
-                    onClick={() => {
-                        updateData('age', age);
-                        onNext();
-                    }}
-                    className="w-full bg-white text-purple-900 font-bold py-4 rounded-2xl hover:bg-purple-100 transition-colors"
-                >
-                    {t.button}
-                </button>
+        <div className={CARD_STYLE}>
+            <div className="text-center mb-8 relative z-10">
+                <div className={ICON_WRAPPER}>🎂</div>
+                <h1 className={TITLE_STYLE}>{t.title}</h1>
+                <p className={SUBTITLE_STYLE}>{t.subtitle}</p>
             </div>
+
+            <div className="mb-12 relative z-10 px-4">
+                <div className="text-center mb-8 relative">
+                    <span className="text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-emerald-400 drop-shadow-2xl font-serif italic">
+                        {age}
+                    </span>
+                </div>
+
+                <input
+                    type="range"
+                    min="13"
+                    max="100"
+                    value={age}
+                    onChange={(e) => setAge(parseInt(e.target.value))}
+                    className="w-full h-3 bg-emerald-950/80 rounded-full appearance-none cursor-pointer accent-emerald-500 hover:accent-emerald-400 ring-1 ring-emerald-500/30"
+                />
+                <div className="flex justify-between text-[10px] font-black text-emerald-600 mt-4 uppercase tracking-[0.2em]">
+                    <span>13</span>
+                    <span>100+</span>
+                </div>
+            </div>
+
+            <button
+                onClick={() => { updateData('age', age); onNext(); }}
+                className="w-full py-4 bg-gradient-to-r from-emerald-600 to-emerald-500 text-white rounded-xl font-black text-xs uppercase tracking-[0.2em] hover:from-emerald-500 hover:to-emerald-400 shadow-xl shadow-emerald-500/25 transition-all active:scale-[0.98] ring-1 ring-white/20"
+            >
+                {t.button}
+            </button>
         </div>
     );
 };
@@ -198,57 +219,52 @@ const AgeStep: React.FC<any> = ({ data, updateData, onNext, lang }) => {
 // ============================================
 const InterestsStep: React.FC<any> = ({ data, updateData, onNext, lang }) => {
     const [selected, setSelected] = useState<string[]>(data.interests || []);
-
     const texts = {
-        'pt-BR': { title: 'O que você busca?', subtitle: 'Selecione seus interesses (mínimo 2)', button: 'Continuar' },
-        'en': { title: 'What are you looking for?', subtitle: 'Select your interests (minimum 2)', button: 'Continue' },
-        'es': { title: '¿Qué buscas?', subtitle: 'Selecciona tus intereses (mínimo 2)', button: 'Continuar' }
+        'pt-BR': { title: 'Foco Principal', subtitle: 'O que você busca? (Mín. 2)', button: 'Continuar' },
+        'en': { title: 'Main Focus', subtitle: 'What are you looking for? (Min. 2)', button: 'Continue' },
+        'es': { title: 'Enfoque Principal', subtitle: '¿Qué buscas? (Mín. 2)', button: 'Continuar' }
     };
-
-    const t = texts[lang as keyof typeof texts] || texts['pt-BR'];
+    const t = texts[lang as keyof typeof texts] || texts['en'];
 
     const toggleInterest = (id: string) => {
-        setSelected(prev =>
-            prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
-        );
+        setSelected(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
     };
 
     return (
-        <div className="fixed inset-0 z-[300] bg-gradient-to-br from-pink-900 via-rose-800 to-orange-900 flex items-center justify-center p-4 overflow-y-auto">
-            <div className="max-w-2xl w-full bg-white/10 backdrop-blur-xl rounded-3xl p-8 text-white my-8">
-                <div className="text-center mb-8">
-                    <div className="text-6xl mb-4">✨</div>
-                    <h1 className="text-3xl font-black mb-2">{t.title}</h1>
-                    <p className="text-pink-200">{t.subtitle}</p>
-                </div>
-
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-8">
-                    {ONBOARDING_INTERESTS.map(interest => (
-                        <button
-                            key={interest.id}
-                            onClick={() => toggleInterest(interest.id)}
-                            className={`p-4 rounded-2xl border-2 transition-all ${selected.includes(interest.id)
-                                ? 'bg-white text-pink-900 border-white'
-                                : 'bg-white/10 border-white/20 hover:bg-white/20'
-                                }`}
-                        >
-                            <div className="text-3xl mb-2">{interest.icon}</div>
-                            <div className="text-sm font-bold">{interest.label[lang as keyof typeof interest.label]}</div>
-                        </button>
-                    ))}
-                </div>
-
-                <button
-                    onClick={() => {
-                        updateData('interests', selected);
-                        onNext();
-                    }}
-                    disabled={selected.length < 2}
-                    className="w-full bg-white text-pink-900 font-bold py-4 rounded-2xl hover:bg-pink-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                    {t.button} {selected.length >= 2 && `(${selected.length})`}
-                </button>
+        <div className="bg-[#0a261d]/90 backdrop-blur-xl rounded-[2.5rem] border border-emerald-500/20 shadow-2xl p-6 w-full max-w-2xl mx-auto flex flex-col h-[85vh] md:h-auto overflow-hidden">
+            <div className="text-center mb-6 flex-shrink-0 pt-4">
+                <h1 className={TITLE_STYLE}>{t.title}</h1>
+                <p className={SUBTITLE_STYLE}>{t.subtitle}</p>
             </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6 overflow-y-auto flex-grow custom-scrollbar pr-2 pb-2">
+                {ONBOARDING_INTERESTS.map(interest => (
+                    <button
+                        key={interest.id}
+                        onClick={() => toggleInterest(interest.id)}
+                        className={`p-4 rounded-3xl border transition-all flex flex-col items-center justify-center text-center gap-3 aspect-[4/3] group relative overflow-hidden ${selected.includes(interest.id)
+                            ? 'bg-gradient-to-br from-emerald-600 to-emerald-800 text-white border-emerald-400 shadow-lg shadow-emerald-500/30'
+                            : 'bg-emerald-950/40 border-emerald-500/10 text-emerald-100 hover:bg-emerald-900/60 hover:border-emerald-500/30'
+                            }`}
+                    >
+                        <div className={`text-3xl transition-transform duration-300 ${selected.includes(interest.id) ? 'scale-110' : 'group-hover:scale-110 opacity-70'}`}>
+                            {interest.icon}
+                        </div>
+                        <div className="text-xs md:text-sm font-bold leading-tight z-10">{interest.label[lang as keyof typeof interest.label]}</div>
+
+                        {/* Glow Effect on Selected */}
+                        {selected.includes(interest.id) && <div className="absolute inset-0 bg-emerald-400/20 blur-xl"></div>}
+                    </button>
+                ))}
+            </div>
+
+            <button
+                onClick={() => { updateData('interests', selected); onNext(); }}
+                disabled={selected.length < 2}
+                className="w-full py-5 bg-gradient-to-r from-emerald-600 to-emerald-500 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] hover:from-emerald-500 hover:to-emerald-400 shadow-xl shadow-emerald-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none flex-shrink-0 active:scale-[0.98]"
+            >
+                {t.button} {selected.length >= 2 && `(${selected.length})`}
+            </button>
         </div>
     );
 };
@@ -258,37 +274,33 @@ const InterestsStep: React.FC<any> = ({ data, updateData, onNext, lang }) => {
 // ============================================
 const ReligionStep: React.FC<any> = ({ data, updateData, onNext, lang }) => {
     const texts = {
-        'pt-BR': { title: 'Qual é a sua religião?', subtitle: 'Isso nos ajuda a personalizar o conteúdo' },
-        'en': { title: 'What is your religion?', subtitle: 'This helps us personalize the content' },
-        'es': { title: '¿Cuál es tu religión?', subtitle: 'Esto nos ayuda a personalizar el contenido' }
+        'pt-BR': { title: 'Sua Fé', subtitle: 'Para conteúdo mais relevante' },
+        'en': { title: 'Your Faith', subtitle: 'For more relevant content' },
+        'es': { title: 'Tu Fe', subtitle: 'Para contenido más relevante' }
     };
-
-    const t = texts[lang as keyof typeof texts] || texts['pt-BR'];
+    const t = texts[lang as keyof typeof texts] || texts['en'];
 
     return (
-        <div className="fixed inset-0 z-[300] bg-gradient-to-br from-amber-900 via-yellow-800 to-orange-900 flex items-center justify-center p-4 overflow-y-auto">
-            <div className="max-w-md w-full bg-white/10 backdrop-blur-xl rounded-3xl p-8 text-white my-8">
-                <div className="text-center mb-8">
-                    <div className="text-6xl mb-4">⛪</div>
-                    <h1 className="text-3xl font-black mb-2">{t.title}</h1>
-                    <p className="text-amber-200">{t.subtitle}</p>
-                </div>
+        <div className={CARD_STYLE}>
+            <div className="text-center mb-8 relative z-10">
+                <div className={ICON_WRAPPER}>⛪</div>
+                <h1 className={TITLE_STYLE}>{t.title}</h1>
+                <p className={SUBTITLE_STYLE}>{t.subtitle}</p>
+            </div>
 
-                <div className="space-y-3">
-                    {ONBOARDING_RELIGIONS.map(religion => (
-                        <button
-                            key={religion.id}
-                            onClick={() => {
-                                updateData('religion', religion.id);
-                                setTimeout(onNext, 300);
-                            }}
-                            className="w-full p-4 rounded-2xl bg-white/10 hover:bg-white/20 border-2 border-white/20 hover:border-white/40 transition-all text-left flex items-center justify-between"
-                        >
-                            <span className="font-bold">{religion.label[lang as keyof typeof religion.label]}</span>
-                            <i className="fa-solid fa-arrow-right"></i>
-                        </button>
-                    ))}
-                </div>
+            <div className="space-y-3 relative z-10 max-h-[50vh] overflow-y-auto custom-scrollbar pr-1">
+                {ONBOARDING_RELIGIONS.map(religion => (
+                    <button
+                        key={religion.id}
+                        onClick={() => { updateData('religion', religion.id); setTimeout(onNext, 300); }}
+                        className="w-full p-4 rounded-2xl bg-gradient-to-r from-emerald-950/50 to-[#0a261d] hover:from-emerald-900 hover:to-emerald-800 border border-emerald-500/10 hover:border-emerald-500/40 transition-all text-left flex items-center justify-between group active:scale-[0.98]"
+                    >
+                        <span className="font-bold text-white/90 group-hover:text-emerald-300 transition-colors pl-2">{religion.label[lang as keyof typeof religion.label]}</span>
+                        <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-emerald-500/20 transition-all">
+                            <i className="fa-solid fa-chevron-right text-emerald-500/40 group-hover:text-emerald-400"></i>
+                        </div>
+                    </button>
+                ))}
             </div>
         </div>
     );
@@ -299,51 +311,48 @@ const ReligionStep: React.FC<any> = ({ data, updateData, onNext, lang }) => {
 // ============================================
 const FeaturesStep: React.FC<any> = ({ onNext, lang }) => {
     const [currentFeature, setCurrentFeature] = useState(0);
-
     const texts = {
-        'pt-BR': { title: 'Conheça o DivineVerse', next: 'Próximo', finish: 'Começar' },
-        'en': { title: 'Meet DivineVerse', next: 'Next', finish: 'Get Started' },
-        'es': { title: 'Conoce DivineVerse', next: 'Siguiente', finish: 'Comenzar' }
+        'pt-BR': { title: 'Descubra', next: 'Próximo', finish: 'Começar Agora' },
+        'en': { title: 'Discover', next: 'Next', finish: 'Start Now' },
+        'es': { title: 'Descubre', next: 'Siguiente', finish: 'Empezar Ahora' }
     };
-
-    const t = texts[lang as keyof typeof texts] || texts['pt-BR'];
+    const t = texts[lang as keyof typeof texts] || texts['en'];
     const feature = APP_FEATURES[currentFeature];
 
     const handleNext = () => {
-        if (currentFeature < APP_FEATURES.length - 1) {
-            setCurrentFeature(prev => prev + 1);
-        } else {
-            onNext();
-        }
+        if (currentFeature < APP_FEATURES.length - 1) { setCurrentFeature(prev => prev + 1); } else { onNext(); }
     };
 
     return (
-        <div className="fixed inset-0 z-[300] bg-gradient-to-br from-cyan-900 via-blue-800 to-indigo-900 flex items-center justify-center p-4">
-            <div className="max-w-lg w-full bg-white/10 backdrop-blur-xl rounded-3xl p-8 text-white">
-                <div className="text-center mb-8">
-                    <h2 className="text-2xl font-black mb-6">{t.title}</h2>
-                    <div className="text-8xl mb-6">{feature.icon}</div>
-                    <h3 className="text-3xl font-black mb-4">{feature.title[lang as keyof typeof feature.title]}</h3>
-                    <p className="text-xl text-cyan-200">{feature.description[lang as keyof typeof feature.description]}</p>
+        <div className={CARD_STYLE}>
+            <div className="text-center mb-8 relative z-10">
+                <h2 className="text-amber-400 font-bold uppercase tracking-[0.3em] text-[10px] mb-6 animate-pulse">{t.title}</h2>
+
+                <div className="w-32 h-32 mx-auto bg-gradient-to-br from-emerald-500 to-teal-500 rounded-[2rem] flex items-center justify-center text-6xl mb-8 shadow-2xl shadow-emerald-500/40 text-white animate-in zoom-in duration-500 ring-4 ring-emerald-500/20" key={currentFeature}>
+                    <div className="drop-shadow-lg">{feature.icon}</div>
                 </div>
 
-                <div className="flex gap-2 justify-center mb-6">
-                    {APP_FEATURES.map((_, idx) => (
-                        <div
-                            key={idx}
-                            className={`h-2 rounded-full transition-all ${idx === currentFeature ? 'w-8 bg-white' : 'w-2 bg-white/30'
-                                }`}
-                        />
-                    ))}
-                </div>
+                <h3 className="text-3xl font-black text-white mb-4 min-h-[4rem] flex items-center justify-center font-serif italic leading-tight px-4">
+                    {feature.title[lang as keyof typeof feature.title]}
+                </h3>
 
-                <button
-                    onClick={handleNext}
-                    className="w-full bg-white text-cyan-900 font-bold py-4 rounded-2xl hover:bg-cyan-100 transition-colors"
-                >
-                    {currentFeature < APP_FEATURES.length - 1 ? t.next : t.finish}
-                </button>
+                <p className="text-emerald-200/70 text-sm min-h-[3rem] leading-relaxed px-4 font-medium">
+                    {feature.description[lang as keyof typeof feature.description]}
+                </p>
             </div>
+
+            <div className="flex gap-2 justify-center mb-8">
+                {APP_FEATURES.map((_, idx) => (
+                    <div key={idx} className={`h-1.5 rounded-full transition-all duration-500 ${idx === currentFeature ? 'w-8 bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.5)]' : 'w-2 bg-emerald-900/50'}`} />
+                ))}
+            </div>
+
+            <button
+                onClick={handleNext}
+                className="w-full py-4 bg-white text-emerald-950 rounded-2xl font-black text-xs uppercase tracking-[0.2em] hover:bg-emerald-50 shadow-xl shadow-white/10 transition-all active:scale-[0.98]"
+            >
+                {currentFeature < APP_FEATURES.length - 1 ? t.next : t.finish}
+            </button>
         </div>
     );
 };
