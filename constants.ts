@@ -58,7 +58,13 @@ export const TRANSLATIONS: Record<Language, any> = {
       selectChapter: "Select Chapter",
       fetchingManuscripts: "Fetching Manuscripts",
       versionLabel: "Bible Version",
-      offlineFallback: "Using default offline version"
+      offlineFallback: "Using default offline version",
+      textSize: "Text Size",
+      voiceVolume: "Voice Volume",
+      voiceLabel: "Voice",
+      nextChapter: "Next Chapter...",
+      completionQuote: "Thy word is a lamp unto my feet, and a light unto my path.",
+      completionReference: "Psalm 119:105"
     },
     generator: {
       selectBookOptional: "Target Bible Book (Optional)",
@@ -219,7 +225,13 @@ export const TRANSLATIONS: Record<Language, any> = {
       selectChapter: "Selecione o Capítulo",
       fetchingManuscripts: "Buscando Manuscritos",
       versionLabel: "Versão da Bíblia",
-      offlineFallback: "Usando versão padrão offline"
+      offlineFallback: "Usando versão padrão offline",
+      textSize: "Tamanho do Texto",
+      voiceVolume: "Volume da Narracão",
+      voiceLabel: "Voz",
+      nextChapter: "Próximo Capítulo...",
+      completionQuote: "Lâmpada para os meus pés é a tua palavra e luz para os meus caminhos.",
+      completionReference: "Salmos 119:105"
     },
     generator: {
       selectBookOptional: "Livro da Bíblia Alvo (Opcional)",
@@ -242,7 +254,8 @@ export const TRANSLATIONS: Record<Language, any> = {
       upgrade: "Upgrade",
       manage: "Gerenciar",
       confirmLogout: "Deseja mesmo sair?",
-      logout: "Sair da Conta"
+      logout: "Sair da Conta",
+      cancel: "Cancelar"
     },
     login: {
       signInGoogle: "Entrar com Google",
@@ -380,7 +393,13 @@ export const TRANSLATIONS: Record<Language, any> = {
       selectChapter: "Selecciona el Capítulo",
       fetchingManuscripts: "Buscando Manuscritos",
       versionLabel: "Versión de la Biblia",
-      offlineFallback: "Usando versión estándar sin conexión"
+      offlineFallback: "Usando versión estándar sin conexión",
+      textSize: "Tamaño del Texto",
+      voiceVolume: "Volumen de Narración",
+      voiceLabel: "Voz",
+      nextChapter: "Siguiente Capítulo...",
+      completionQuote: "Lámpara es a mis pies tu palabra, y lumbrera a mi camino.",
+      completionReference: "Salmos 119:105"
     },
     generator: {
       selectBookOptional: "Libro de la Biblia (Opcional)",

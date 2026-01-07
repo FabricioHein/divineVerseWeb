@@ -64,7 +64,7 @@ const Layout: React.FC<LayoutProps> = ({ children, lang, currentView, onViewChan
       )}
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col h-screen overflow-hidden relative">
+      <main className="flex-1 flex flex-col h-screen overflow-hidden relative bg-[#F2F4F7] selection:bg-[#C5A059] selection:text-[#1A4D8C]">
         {/* Mobile Header - Hidden on Chat View */}
         {!isChatView && (
           <header className="md:hidden bg-white/80 backdrop-blur-2xl border-b border-emerald-100/10 px-6 py-5 flex items-center justify-between z-40 shadow-sm shrink-0">
@@ -87,26 +87,30 @@ const Layout: React.FC<LayoutProps> = ({ children, lang, currentView, onViewChan
 
       {/* Mobile Bottom Nav - Hidden on Chat View */}
       {!isChatView && (
-        <div className="md:hidden fixed bottom-0 left-0 right-0 p-4 z-50 pointer-events-none">
-          <nav className="max-w-md mx-auto bg-[#061a14]/95 backdrop-blur-3xl rounded-[2.5rem] p-2 flex justify-between items-center shadow-[0_20px_50px_rgba(0,0,0,0.3)] border border-white/10 pointer-events-auto">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => onViewChange(item.id)}
-                className={`relative flex flex-col items-center gap-1 py-3 px-5 rounded-3xl transition-all duration-500 overflow-hidden ${currentView === item.id
-                  ? 'bg-emerald-500 text-white scale-105 shadow-lg shadow-emerald-500/20'
-                  : 'text-white/40 active:scale-95'
-                  }`}
-              >
-                <i className={`fa-solid ${item.icon} text-lg relative z-10`}></i>
-                <span className={`text-[8px] font-black uppercase tracking-tighter relative z-10 ${currentView === item.id ? 'opacity-100' : 'opacity-0 h-0 overflow-hidden'}`}>
-                  {item.label}
-                </span>
-                {currentView === item.id && (
-                  <div className="absolute inset-0 bg-gradient-to-tr from-emerald-600 to-emerald-400 opacity-50"></div>
-                )}
-              </button>
-            ))}
+        <div className="md:hidden fixed bottom-0 left-0 right-0 z-50">
+          <nav className="w-full bg-[#061a14] backdrop-blur-3xl border-t border-white/10 pb-[env(safe-area-inset-bottom)]">
+            <div className="flex justify-between items-center px-6 py-3">
+              {navItems.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => onViewChange(item.id)}
+                  className={`relative flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition-all duration-300 ${currentView === item.id
+                    ? 'text-emerald-400'
+                    : 'text-emerald-100/40'
+                    }`}
+                >
+                  <div className={`relative p-2 rounded-full transition-all duration-300 ${currentView === item.id ? 'bg-emerald-500/10' : ''}`}>
+                    <i className={`fa-solid ${item.icon} text-lg transition-transform duration-300 ${currentView === item.id ? '-translate-y-1' : ''}`}></i>
+                  </div>
+                  <span className={`text-[9px] font-bold uppercase tracking-tight transition-all duration-300 ${currentView === item.id ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 absolute bottom-0'}`}>
+                    {item.label}
+                  </span>
+                  {currentView === item.id && (
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-8 h-1 bg-emerald-500 rounded-b-full shadow-[0_0_10px_rgba(16,185,129,0.5)]"></div>
+                  )}
+                </button>
+              ))}
+            </div>
           </nav>
         </div>
       )}

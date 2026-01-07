@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    --color-primary: #1A4D8C;
+    --color-gold: #C5A059;
+    --color-paper: #ffffff;
+}
+
+body {
+    background-color: var(--color-paper);
+    color: #2D3748;
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: 'Playfair Display', serif;
+    color: var(--color-primary);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e0;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a0aec0;
+}
+
+.glass-panel {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.card-hover {
+    transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.text-gold {
+    color: var(--color-gold);
+}
+
+.bg-gold-subtle {
+    background-color: rgba(197, 160, 89, 0.1);
+}
+
+/* Bible Text Styling */
+.bible-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.125rem;
+    line-height: 1.8;
+}
+
+.verse-number {
+    font-size: 0.75em;
+    color: var(--color-gold);
+    vertical-align: super;
+    margin-right: 4px;
+    font-weight: bold;
+}

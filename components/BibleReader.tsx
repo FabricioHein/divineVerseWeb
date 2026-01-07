@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Language, BibleBook, BibleChapter, BibleContent, Verse, BibleVersion } from '../types';
 import { TRANSLATIONS } from '../constants';
 import { getBibleId, getBibleBooks, getBookChapters, getChapterContent, getTestament, getAvailableBibles } from '../services/bibleApiService';
-import { speakTTS, stopTTS } from '../services/ttsService';
+import { speakTTS, stopTTS, getBrowserVoices, TTSVoice } from '../services/ttsService';
 
 interface BibleReaderProps {
   lang: Language;
@@ -30,6 +30,31 @@ const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapter
   const [audioLoading, setAudioLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [volume, setVolume] = useState(0.8);
+  const [fontSize, setFontSize] = useState(1);
+
+  const [showSettings, setShowSettings] = useState(false);
+
+  const [showCompletionMessage, setShowCompletionMessage] = useState(false);
+  const [voices, setVoices] = useState<TTSVoice[]>([]);
+  const [selectedVoiceURI, setSelectedVoiceURI] = useState<string>('');
+
+  useEffect(() => {
+    const loadVoices = async () => {
+      const allVoices = await getBrowserVoices();
+      // Filter by language roughly
+      const langPrefix = lang === Language.PT_BR ? 'pt' : lang === Language.ES ? 'es' : 'en';
+      const filtered = allVoices.filter(v => v.lang.toLowerCase().startsWith(langPrefix));
+      setVoices(filtered);
+
+      // Select default if not set or invalid
+      if (filtered.length > 0 && (!selectedVoiceURI || !filtered.find(v => v.voiceURI === selectedVoiceURI))) {
+        setSelectedVoiceURI(filtered[0].voiceURI);
+      }
+    };
+
+    loadVoices();
+    // Some browsers need a little kick or wait for onvoiceschanged which handles internal logic
+  }, [lang, showSettings]);
 
   useEffect(() => {
     return () => stopTTS();
@@ -86,7 +111,17 @@ const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapter
   }, [selectedBibleVersion]);
 
   const toggleReadStatus = (chapterId: string) => {
+    const isCurrentlyRead = readChapters.includes(chapterId);
     onToggleRead(chapterId);
+
+    if (!isCurrentlyRead) {
+      // User just marked as read, show encouragement and advance
+      setShowCompletionMessage(true);
+      setTimeout(() => {
+        setShowCompletionMessage(false);
+        handleNextChapter();
+      }, 3000);
+    }
   };
 
   const parseVerses = (htmlContent: string): Verse[] => {
@@ -175,7 +210,7 @@ const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapter
     setAudioLoading(true);
 
     try {
-      await speakTTS(text, lang, voice);
+      await speakTTS(text, lang, selectedVoiceURI || voice);
     } catch (e) {
       console.error(e);
     } finally {
@@ -217,42 +252,15 @@ const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapter
               </div>
             </div>
 
+            {/* Minimal Header Controls */}
             <div className="flex items-center gap-2">
-              <button
-                onClick={playFullChapter}
-                disabled={audioLoading}
-                className="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center shadow-xl shadow-emerald-700/20 hover:bg-emerald-800 disabled:opacity-50 transition-all hover:scale-105"
-              >
-                {audioLoading ? <i className="fa-solid fa-circle-notch animate-spin"></i> : <i className="fa-solid fa-play"></i>}
-              </button>
-              <button
-                onClick={() => toggleReadStatus(selectedChapter.id)}
-                className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${isRead ? 'bg-emerald-100 text-emerald-900' : 'bg-white border border-emerald-200 text-emerald-900 hover:border-emerald-500'
-                  }`}
-              >
-                <i className={`fa-solid ${isRead ? 'fa-check-double' : 'fa-check'}`}></i>
-              </button>
+              {/* Title Only, buttons moved to bottom dock */}
             </div>
           </div>
         </header>
 
         <div className="max-w-7xl mx-auto w-full px-2 lg:px-0 pb-32 pt-8">
-          {/* Audio Controls */}
-          <div className="bg-white p-5 rounded-[2.5rem] border border-emerald-100 shadow-sm flex items-center gap-5 mb-8">
-            <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-800">
-              <i className="fa-solid fa-volume-low"></i>
-            </div>
-            <input
-              type="range" min="0" max="1" step="0.1" value={volume}
-              onChange={(e) => setVolume(parseFloat(e.target.value))}
-              className="flex-1 accent-emerald-800 h-1.5 bg-emerald-200 rounded-full cursor-pointer"
-            />
-            {audioLoading && (
-              <button onClick={stopAudio} className="w-10 h-10 rounded-full bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 transition-colors">
-                <i className="fa-solid fa-stop"></i>
-              </button>
-            )}
-          </div>
+          {/* Audio Controls Removed (moved to Settings) */}
 
           {/* Chapter Content - Full Width & Stronger Contrast */}
           <div className="bg-white rounded-3xl md:rounded-[2rem] p-3 md:p-12 space-y-4 md:space-y-6 shadow-sm border border-emerald-50">
@@ -262,7 +270,11 @@ const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapter
                 className="group p-2 md:p-5 rounded-2xl md:rounded-3xl hover:bg-white transition-all duration-300 flex gap-3 md:gap-6 border border-transparent hover:border-emerald-50 hover:shadow-xl hover:shadow-emerald-900/5 items-start"
               >
                 <span className="text-[10px] font-black text-emerald-600/50 w-6 md:w-8 pt-1.5 md:pt-2.5 text-right font-mono italic shrink-0">{verse.number}</span>
-                <p className="flex-1 text-[#1a2e28] leading-[1.6] md:leading-[1.8] text-lg md:text-xl serif tracking-wide group-hover:text-black selection:bg-emerald-100">
+                <p className={`flex-1 text-[#1a2e28] transition-all duration-300 serif tracking-wide group-hover:text-black selection:bg-emerald-100 ${fontSize === 0 ? 'text-base leading-relaxed' :
+                  fontSize === 1 ? 'text-lg leading-relaxed' :
+                    fontSize === 2 ? 'text-xl leading-loose' :
+                      'text-2xl leading-loose'
+                  }`}>
                   {verse.text}
                 </p>
                 <button
@@ -275,36 +287,131 @@ const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapter
             ))}
           </div>
 
-          {/* Bottom Navigation & Status */}
-          <div className="pt-12 flex flex-col items-center gap-10">
-            <div className="flex items-center gap-4">
-              <button
-                onClick={handlePrevChapter}
-                disabled={!hasPrev || isLoading}
-                className="w-14 h-14 rounded-3xl bg-white border border-emerald-100 text-emerald-800 flex items-center justify-center shadow-lg disabled:opacity-30 hover:bg-emerald-50 transition-all hover:-translate-x-1"
-              >
-                <i className="fa-solid fa-chevron-left"></i>
-              </button>
+        </div>
 
-              <button
-                onClick={() => toggleReadStatus(selectedChapter.id)}
-                className={`h-14 px-12 rounded-3xl font-black text-sm uppercase tracking-widest shadow-2xl transition-all hover:scale-105 active:scale-95 ${isRead ? 'bg-emerald-500 text-white shadow-emerald-500/20' : 'bg-emerald-950 text-emerald-50 shadow-emerald-950/20'
-                  }`}
-              >
-                {isRead ? t.bible.completed : t.bible.markAsRead}
-              </button>
-
-              <button
-                onClick={handleNextChapter}
-                disabled={!hasNext || isLoading}
-                className="w-14 h-14 rounded-3xl bg-white border border-emerald-100 text-emerald-800 flex items-center justify-center shadow-lg disabled:opacity-30 hover:bg-emerald-50 transition-all hover:translate-x-1"
-              >
-                <i className="fa-solid fa-chevron-right"></i>
-              </button>
+        {/* Completion Overlay */}
+        {showCompletionMessage && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-emerald-950/80 backdrop-blur-md animate-in fade-in duration-500">
+            <div className="bg-white rounded-[3rem] p-8 md:p-12 text-center max-w-sm w-full shadow-2xl animate-in zoom-in-95 duration-500 border-4 border-emerald-100">
+              <div className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6 text-emerald-600 text-3xl shadow-lg shadow-emerald-500/20">
+                <i className="fa-solid fa-check-double animate-bounce"></i>
+              </div>
+              <h3 className="text-2xl font-black serif italic text-emerald-950 mb-3">{t.bible.completed}</h3>
+              <p className="text-emerald-700/60 font-medium leading-relaxed mb-8">
+                "{t.bible.completionQuote}"
+                <br />
+                <span className="text-xs uppercase font-black tracking-widest mt-2 block opacity-50">- {t.bible.completionReference}</span>
+              </p>
+              <div className="w-full bg-emerald-50 h-1.5 rounded-full overflow-hidden">
+                <div className="h-full bg-emerald-500 animate-[width_3s_linear_forwards] w-0"></div>
+              </div>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-950/30 mt-4">
+                {t.bible.nextChapter}
+              </p>
             </div>
           </div>
+        )}
+
+        {/* Floating Action Dock */}
+        <div className="fixed bottom-[calc(90px+env(safe-area-inset-bottom))] left-4 right-4 z-40 md:w-auto md:left-1/2 md:-translate-x-1/2 md:bottom-10">
+          <div className="bg-[#061a14]/90 backdrop-blur-xl p-2 rounded-2xl flex items-center justify-between gap-2 shadow-2xl shadow-emerald-900/20 border border-white/10 md:px-4">
+
+            {/* Prev */}
+            <button
+              onClick={handlePrevChapter}
+              disabled={!hasPrev || isLoading}
+              className="w-12 h-12 rounded-xl flex items-center justify-center text-emerald-100 disabled:opacity-30 hover:bg-white/10 transition-all"
+            >
+              <i className="fa-solid fa-chevron-left"></i>
+            </button>
+
+            <div className="h-8 w-px bg-white/10 mx-1"></div>
+
+            {/* Play/Pause */}
+            <button
+              onClick={playFullChapter}
+              disabled={audioLoading}
+              className="w-12 h-12 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 transition-all"
+            >
+              {audioLoading ? <i className="fa-solid fa-stop"></i> : <i className="fa-solid fa-play"></i>}
+            </button>
+
+            {/* Settings Toggle */}
+            <button
+              onClick={() => setShowSettings(!showSettings)}
+              className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all ${showSettings ? 'bg-white text-emerald-900' : 'text-emerald-100 hover:bg-white/10'}`}
+            >
+              <i className="fa-solid fa-sliders"></i>
+            </button>
+
+            {/* Mark Read */}
+            <button
+              onClick={() => toggleReadStatus(selectedChapter.id)}
+              className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all ${isRead ? 'text-emerald-400 bg-emerald-500/20' : 'text-emerald-100/50 hover:bg-white/10'}`}
+            >
+              <i className={`fa-solid ${isRead ? 'fa-check-circle' : 'fa-circle-check'}`}></i>
+            </button>
+
+            <div className="h-8 w-px bg-white/10 mx-1"></div>
+
+            {/* Next */}
+            <button
+              onClick={handleNextChapter}
+              disabled={!hasNext || isLoading}
+              className="w-12 h-12 rounded-xl flex items-center justify-center text-emerald-100 disabled:opacity-30 hover:bg-white/10 transition-all"
+            >
+              <i className="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+
+          {/* Settings Popover */}
+          {showSettings && (
+            <div className="absolute bottom-full mb-4 left-0 right-0 p-4 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-emerald-100 animate-in slide-in-from-bottom-2 fade-in">
+              <div className="space-y-4">
+
+                {/* Font Size Control */}
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-black uppercase text-emerald-900/40 tracking-widest">{t.bible.textSize}</span>
+                  <div className="flex items-center gap-2 bg-emerald-50 rounded-lg p-1">
+                    <button onClick={() => setFontSize(Math.max(0, fontSize - 1))} className="w-8 h-8 rounded-md flex items-center justify-center hover:bg-white shadow-sm transition-all text-sm">A</button>
+                    <button onClick={() => setFontSize(Math.min(3, fontSize + 1))} className="w-8 h-8 rounded-md flex items-center justify-center hover:bg-white shadow-sm transition-all text-lg font-bold">A</button>
+                  </div>
+                </div>
+
+                {/* Voice Selection */}
+                {voices.length > 0 && (
+                  <div className="space-y-2">
+                    <span className="text-xs font-black uppercase text-emerald-900/40 tracking-widest block">{t.bible.voiceLabel}</span>
+                    <select
+                      value={selectedVoiceURI}
+                      onChange={(e) => setSelectedVoiceURI(e.target.value)}
+                      className="w-full bg-emerald-50 border border-emerald-100 rounded-xl p-2 text-xs font-bold text-emerald-900 focus:outline-none"
+                    >
+                      {voices.map(v => (
+                        <option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {/* Volume Control */}
+                <div className="space-y-2">
+                  <div className="flex justify-between text-xs font-black uppercase text-emerald-900/40 tracking-widest">
+                    <span>{t.bible.voiceVolume}</span>
+                    <span>{Math.round(volume * 100)}%</span>
+                  </div>
+                  <input
+                    type="range" min="0" max="1" step="0.1" value={volume}
+                    onChange={(e) => setVolume(parseFloat(e.target.value))}
+                    className="w-full h-2 bg-emerald-100 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-emerald-600"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
+
     );
   }
 

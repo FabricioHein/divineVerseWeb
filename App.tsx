@@ -23,6 +23,7 @@ import { PaywallSystemProvider, usePaywallSystem } from './contexts/PaywallSyste
 import { PaywallLogic } from './services/paywallLogic';
 import TimerWidget from './components/TimerWidget';
 import FeatureLockOverlay from './components/FeatureLockOverlay';
+import { captureUserDeviceData } from './services/trackingService';
 
 const AppContent: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -91,8 +92,8 @@ const AppContent: React.FC = () => {
     closeSystemPaywall();
   };
 
-  /* State for managing plan creation conflicts */
   const [showPlanConflictModal, setShowPlanConflictModal] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [pendingAction, setPendingAction] = useState<{ type: 'quickStart', prefs: UserPreferences } | { type: 'navigate' } | null>(null);
 
   const t = TRANSLATIONS[prefs.language];
@@ -102,6 +103,11 @@ const AppContent: React.FC = () => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setAuthLoading(false);
+
+      if (currentUser) {
+        // Capture device data on login
+        captureUserDeviceData(currentUser.uid);
+      }
     });
     return () => unsubscribe();
   }, []);
@@ -437,6 +443,10 @@ const AppContent: React.FC = () => {
                 isCompleted={activePlan.completedDays.includes(activeDay)}
                 onToggleComplete={() => handleToggleDay(activeDay)}
                 voice={prefs.voice}
+                onNext={() => setActiveDay(Math.min(activePlan.days.length, activeDay + 1))}
+                onPrev={() => setActiveDay(Math.max(1, activeDay - 1))}
+                hasNext={activeDay < activePlan.days.length}
+                hasPrev={activeDay > 1}
               />
             ) : (
               <div className="bg-emerald-50 p-12 rounded-[4rem] text-center border-2 border-dashed border-emerald-200 shadow-inner">
@@ -548,7 +558,7 @@ const AppContent: React.FC = () => {
             </section>
 
             <button
-              onClick={() => { if (confirm(t.settings.confirmLogout)) { auth.signOut(); } }}
+              onClick={() => setShowLogoutModal(true)}
               className="w-full text-red-400 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-red-50 py-4 rounded-2xl transition-colors"
             >
               <i className="fa-solid fa-right-from-bracket"></i> {t.settings.logout}
@@ -587,8 +597,43 @@ const AppContent: React.FC = () => {
         />
       )}
 
+      {showLogoutModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-divine-blue-900/60 backdrop-blur-sm animate-in fade-in duration-300">
+          <div className="bg-white w-full max-w-sm rounded-[2.5rem] p-8 shadow-2xl animate-in zoom-in slide-in-from-bottom-10 duration-500 text-center relative overflow-hidden ring-4 ring-white/10">
+            {/* Decorative background */}
+            <div className="absolute top-0 left-0 w-full h-32 bg-divine-blue-50/50 rounded-b-[2.5rem] -z-10"></div>
+
+            <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl text-red-500 shadow-lg shadow-red-500/10 border border-red-50">
+              <i className="fa-solid fa-right-from-bracket"></i>
+            </div>
+
+            <h3 className="text-2xl font-black serif italic text-divine-blue-900 mb-3">
+              {t.settings.logout}
+            </h3>
+            <p className="text-xs font-bold text-divine-blue-400/80 mb-8 leading-relaxed px-4">
+              {t.settings.confirmLogout}
+            </p>
+
+            <div className="grid grid-cols-2 gap-4">
+              <button
+                onClick={() => setShowLogoutModal(false)}
+                className="py-4 bg-divine-blue-50 text-divine-blue-700 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] hover:bg-divine-blue-100 transition-colors"
+              >
+                {t.settings.cancel || "Cancelar"}
+              </button>
+              <button
+                onClick={() => { setShowLogoutModal(false); auth.signOut(); }}
+                className="py-4 bg-red-50 text-red-500 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] hover:bg-red-100 transition-colors border border-red-100 shadow-sm"
+              >
+                {t.settings.logout}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {showPlanConflictModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-[#061a14]/80 backdrop-blur-sm animate-in fade-in duration-300">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-divine-blue-900/80 backdrop-blur-sm animate-in fade-in duration-300">
           <div className="bg-white w-full max-w-sm rounded-[2.5rem] p-8 shadow-2xl animate-in zoom-in slide-in-from-bottom-10 duration-500 text-center">
             <div className="w-16 h-16 bg-amber-50 rounded-[1.5rem] flex items-center justify-center mx-auto mb-6 text-2xl text-amber-500 shadow-sm">
               <i className="fa-solid fa-triangle-exclamation"></i>

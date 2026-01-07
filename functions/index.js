@@ -6,17 +6,30 @@ admin.initializeApp();
 const db = admin.firestore();
 
 // Initialize Stripe with the secret key from Environment Variables (preferred) or Firebase config
-const stripeSecret = process.env.STRIPE_SECRET_KEY || functions.config().stripe.secret;
-const stripe = new Stripe(stripeSecret, {
+const stripeConfig = functions.config().stripe || {};
+const stripeSecret = process.env.STRIPE_SECRET_KEY || stripeConfig.secret;
+
+if (!stripeSecret) {
+    console.error("❌ CRITICAL: Stripe Secret Key is missing!");
+    // We don't throw immediately so other functions might still load, but Stripe features will fail.
+}
+
+const stripe = stripeSecret ? new Stripe(stripeSecret, {
     apiVersion: "2023-10-16",
-});
+}) : null;
 
 /**
  * Webhook handler to process Stripe events
  */
 exports.stripeWebhook = functions.https.onRequest(async (req, res) => {
+    if (!stripe) {
+        console.error("❌ Stripe is not initialized.");
+        return res.status(500).send("Stripe not configured.");
+    }
+
     const sig = req.headers["stripe-signature"];
-    const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET || functions.config().stripe.webhook_secret;
+    const stripeConfig = functions.config().stripe || {};
+    const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET || stripeConfig.webhook_secret;
 
     let event;
 

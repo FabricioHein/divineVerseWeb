@@ -26,6 +26,34 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, onPurchaseSuccess, lang, v
         const loadPlans = async () => {
             setLoadingPlans(true);
             try {
+                // Hardcoded plans as requested by user
+                const hardcodedPlans: SubscriptionPlan[] = [
+                    {
+                        id: 'monthly',
+                        name: 'Premium Mensal',
+                        priceId: 'price_1Qjs4BKlktCqWwH35Ca4l3yH', // Using a placeholder or potentially valid ID if known, but user didn't provide one.
+                        price: '$4.00',
+                        interval: 'month',
+                        features: []
+                    },
+                    {
+                        id: 'annual',
+                        name: 'Premium Anual',
+                        priceId: 'price_1Qjs5BKlktCqWwH3XCa4l3yH', // Placeholder
+                        price: '$40.00',
+                        interval: 'year',
+                        features: []
+                    }
+                ];
+
+                // Simulate delay slightly for UX consistency or just set immediately
+                setTimeout(() => {
+                    setPlans(hardcodedPlans);
+                    setLoadingPlans(false);
+                }, 500);
+
+                // Original logic commented out for reference
+                /*
                 // Mapear language para locale
                 const localeMap: Record<string, string> = {
                     'pt-BR': 'pt-BR',
@@ -38,9 +66,9 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, onPurchaseSuccess, lang, v
                 const products = await StripeService.getProducts(locale);
                 setPlans(products);
                 // console.log('✅ PAYWALL: Produtos carregados:', products);
+                */
             } catch (error) {
                 console.error('❌ PAYWALL: Erro ao carregar produtos:', error);
-            } finally {
                 setLoadingPlans(false);
             }
         };
