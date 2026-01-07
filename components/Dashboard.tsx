@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { StudyPlan, Language, Focus, View, Duration, TimeAvailability, ExperienceLevel, UserPreferences } from '../types';
 import { TRANSLATIONS } from '../constants';
+import FeatureLockOverlay from './FeatureLockOverlay';
 
 interface DashboardProps {
   activePlan: StudyPlan | null;
@@ -10,9 +11,21 @@ interface DashboardProps {
   onViewChange: (view: View) => void;
   onQuickStart: (prefs: UserPreferences) => void;
   onSelectPlan: (planId: string) => void;
+  isFeatureLocked?: boolean;
+  onUnlockFeature?: () => void;
 }
 
-const Dashboard: React.FC<DashboardProps> = ({ activePlan, plans, lang, activityDates, onViewChange, onQuickStart, onSelectPlan }) => {
+const Dashboard: React.FC<DashboardProps> = ({
+  activePlan,
+  plans,
+  lang,
+  activityDates,
+  onViewChange,
+  onQuickStart,
+  onSelectPlan,
+  isFeatureLocked = false,
+  onUnlockFeature = () => { }
+}) => {
   const t = TRANSLATIONS[lang];
   const [isFullCalendarOpen, setIsFullCalendarOpen] = useState(false);
 
@@ -47,6 +60,39 @@ const Dashboard: React.FC<DashboardProps> = ({ activePlan, plans, lang, activity
         focus: Focus.GRATITUDE,
         duration: Duration.SEVEN_DAYS,
         time: TimeAvailability.FIVE_MIN,
+        experience: ExperienceLevel.BEGINNER
+      }
+    },
+    {
+      icon: "fa-book-bible",
+      color: "bg-purple-50 text-purple-600",
+      prefs: {
+        language: lang,
+        focus: Focus.SPIRITUAL_GROWTH,
+        duration: Duration.TWENTY_DAYS,
+        time: TimeAvailability.TEN_MIN,
+        experience: ExperienceLevel.INTERMEDIATE
+      }
+    },
+    {
+      icon: "fa-mountain-sun",
+      color: "bg-orange-50 text-orange-600",
+      prefs: {
+        language: lang,
+        focus: Focus.PURPOSE,
+        duration: Duration.THIRTY_DAYS,
+        time: TimeAvailability.TWENTY_MIN,
+        experience: ExperienceLevel.ADVANCED
+      }
+    },
+    {
+      icon: "fa-people-roof",
+      color: "bg-rose-50 text-rose-600",
+      prefs: {
+        language: lang,
+        focus: Focus.FAMILY,
+        duration: Duration.SEVEN_DAYS,
+        time: TimeAvailability.TEN_MIN,
         experience: ExperienceLevel.BEGINNER
       }
     }
@@ -180,7 +226,7 @@ const Dashboard: React.FC<DashboardProps> = ({ activePlan, plans, lang, activity
       <header className="flex justify-between items-center">
         <div>
           <h2 className="text-4xl font-black text-emerald-950 serif italic tracking-tight leading-none">{t.dashboard.welcome}</h2>
-          <p className="text-emerald-700/40 font-bold uppercase tracking-[0.25em] text-[10px] mt-3">{t.tagline}</p>
+          <p className="text-emerald-900 font-bold uppercase tracking-[0.25em] text-[10px] mt-3">{t.tagline}</p>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -195,7 +241,7 @@ const Dashboard: React.FC<DashboardProps> = ({ activePlan, plans, lang, activity
       {/* WEEKLY SCROLLING CALENDAR */}
       <section className="animate-in fade-in duration-700 delay-200">
         <div className="flex items-center justify-between mb-4 px-2">
-          <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-800/40">{t.dashboard.dailyJourney}</h3>
+          <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-900">{t.dashboard.dailyJourney}</h3>
           <div className="flex gap-1">
             <div className="w-4 h-1 bg-emerald-500 rounded-full"></div>
             <div className="w-1 h-1 bg-emerald-100 rounded-full"></div>
@@ -207,7 +253,7 @@ const Dashboard: React.FC<DashboardProps> = ({ activePlan, plans, lang, activity
       {/* Active Study Section */}
       <section className="animate-in slide-in-from-bottom-6 duration-700 delay-300">
         <div className="flex items-center justify-between mb-6 px-2">
-          <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-800/40">{t.dashboard.myPlan}</h3>
+          <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-900">{t.dashboard.myPlan}</h3>
           {activePlan && (
             <button onClick={() => onViewChange('study')} className="text-[10px] font-black uppercase tracking-widest text-emerald-600 hover:text-emerald-500 transition-colors">
               {t.dashboard.resume}
@@ -215,138 +261,145 @@ const Dashboard: React.FC<DashboardProps> = ({ activePlan, plans, lang, activity
           )}
         </div>
 
-        {/* Plans Carousel if multiple plans */}
-        {plans.length > 1 && (
-          <div className="flex gap-4 overflow-x-auto pb-6 mb-4 no-scrollbar px-2">
-            {plans.map((p) => (
-              <button
-                key={p.id}
-                onClick={() => onSelectPlan(p.id)}
-                className={`shrink-0 p-4 rounded-[2rem] border transition-all flex items-center gap-3 ${activePlan?.id === p.id
-                  ? 'bg-emerald-950 text-white border-emerald-950 shadow-xl'
-                  : 'bg-white border-emerald-50 text-emerald-900/40 hover:border-emerald-200'
-                  }`}
-              >
-                <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs ${activePlan?.id === p.id ? 'bg-emerald-800 text-emerald-400' : 'bg-emerald-50 text-emerald-600'}`}>
-                  <i className="fa-solid fa-book-open"></i>
-                </div>
-                <div className="text-left">
-                  <p className="text-xs font-black serif italic">{p.title}</p>
-                </div>
-              </button>
-            ))}
-
-            <button
-              onClick={() => onViewChange('generator')}
-              className="shrink-0 w-12 h-16 rounded-[1.5rem] border border-dashed border-emerald-200 bg-emerald-50/50 flex items-center justify-center text-emerald-400 hover:bg-emerald-100 hover:text-emerald-600 transition-colors"
-            >
-              <i className="fa-solid fa-plus"></i>
-            </button>
-          </div>
-        )}
-
-        {activePlan ? (
-          <div
-            onClick={() => onViewChange('study')}
-            className="group cursor-pointer bg-white border border-emerald-50 p-6 md:p-8 rounded-[3rem] shadow-xl shadow-emerald-900/5 hover:shadow-2xl hover:shadow-emerald-900/10 transition-all flex flex-col md:flex-row md:items-center justify-between gap-8 border-l-4 border-l-emerald-500"
-          >
-            <div className="flex items-start gap-6">
-              <div className="w-16 h-16 bg-emerald-950 text-emerald-400 rounded-3xl flex items-center justify-center text-2xl shrink-0 shadow-lg group-hover:scale-105 transition-transform">
-                <i className="fa-solid fa-book-open-reader"></i>
-              </div>
-              <div>
-                <h4 className="text-xl md:text-2xl font-black text-emerald-950 serif italic mb-1">{activePlan.title}</h4>
-                <p className="text-[10px] font-black text-emerald-700/40 uppercase tracking-[0.2em]">{activePlan.preferences.focus} • {activePlan.days.length} {t.day}s</p>
-                <div className="mt-5 flex items-center gap-6">
-                  <div className="flex-1 h-1.5 w-32 md:w-48 bg-emerald-50 rounded-full overflow-hidden">
+        <FeatureLockOverlay isLocked={isFeatureLocked} onUnlock={onUnlockFeature} blurStrength="md">
+          {plans.length > 0 ? (
+            <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-8 pt-2 px-1 [scrollbar-width:none] -mx-2 px-4 md:mx-0 md:px-0">
+              {plans.map(plan => {
+                const isActive = plan.id === activePlan?.id;
+                return (
+                  <div key={plan.id} className="min-w-[85%] md:min-w-[45%] snap-center">
                     <div
-                      className="h-full bg-emerald-500 transition-all duration-1000 shadow-[0_0_12px_rgba(16,185,129,0.4)]"
-                      style={{ width: `${(activePlan.completedDays.length / activePlan.days.length) * 100}%` }}
-                    />
+                      onClick={() => { onSelectPlan(plan.id); onViewChange('study'); }}
+                      className={`relative overflow-hidden rounded-[2.5rem] p-8 shadow-2xl shadow-emerald-900/20 cursor-pointer group transition-all h-full
+                        ${isActive
+                          ? 'bg-[#061a14] text-white ring-4 ring-emerald-500/10 scale-100'
+                          : 'bg-white text-emerald-900 border border-emerald-50 scale-95 opacity-90 hover:opacity-100'
+                        }`}
+                    >
+                      {/* Background decorations only for active */}
+                      {isActive && (
+                        <>
+                          <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
+                          <div className="absolute bottom-0 left-0 w-48 h-48 bg-emerald-900/50 rounded-full blur-2xl translate-y-1/3 -translate-x-1/4"></div>
+                        </>
+                      )}
+
+                      <div className="relative z-10 flex items-start justify-between">
+                        <div className={`px-4 py-2 backdrop-blur-md rounded-xl inline-flex items-center gap-2 ${isActive ? 'bg-white/10 border border-white/10' : 'bg-emerald-50 border border-emerald-100'}`}>
+                          <i className={`fa-solid fa-fire text-xs animation-pulse ${isActive ? 'text-amber-400' : 'text-amber-500'}`}></i>
+                          <span className="text-[10px] font-bold uppercase tracking-widest">{t.day} {plan.completedDays.length + 1}</span>
+                        </div>
+
+                        {isActive && (
+                          <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                        )}
+                      </div>
+
+                      <div className="mt-6">
+                        <h4 className={`text-xl font-black serif italic mb-1 leading-tight ${isActive ? 'text-emerald-50' : 'text-emerald-950'}`}>{plan.title}</h4>
+                        <p className={`text-[10px] font-black uppercase tracking-[0.2em] ${isActive ? 'text-emerald-800' : 'text-emerald-400'}`}>
+                          {plan.preferences.focus} • {plan.days.length} {t.day}s
+                        </p>
+
+                        <div className="mt-5 flex items-center gap-6">
+                          <div className={`flex-1 h-1.5 w-full rounded-full overflow-hidden ${isActive ? 'bg-emerald-50/10' : 'bg-emerald-100'}`}>
+                            <div
+                              className={`h-full rounded-full transition-all duration-1000 ${isActive ? 'bg-emerald-400' : 'bg-emerald-500'}`}
+                              style={{ width: `${(plan.completedDays.length / plan.days.length) * 100}%` }}
+                            ></div>
+                          </div>
+                          <span className={`text-xs font-bold ${isActive ? 'text-emerald-400' : 'text-emerald-600'}`}>
+                            {Math.round((plan.completedDays.length / plan.days.length) * 100)}%
+                          </span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <span className="text-[10px] font-black text-emerald-600 uppercase tracking-tighter">
-                    {activePlan.completedDays.length} / {activePlan.days.length}
-                  </span>
-                </div>
+                );
+              })}
+
+              {/* "Create New" Button at end of carousel */}
+              <div className="min-w-[15%] snap-center flex items-center justify-center">
+                <button onClick={() => onViewChange('generator')} className="w-14 h-14 rounded-full bg-white border-2 border-dashed border-emerald-200 text-emerald-400 flex items-center justify-center hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-600 transition-all shadow-sm hover:scale-110">
+                  <i className="fa-solid fa-plus text-xl"></i>
+                </button>
               </div>
             </div>
-            <div className="flex items-center gap-6 border-t md:border-t-0 pt-6 md:pt-0">
-              <div className="text-right">
-                <div className="text-3xl font-black text-emerald-950 italic">{Math.round((activePlan.completedDays.length / activePlan.days.length) * 100)}%</div>
+          ) : (
+            <div className="bg-white border-2 border-dashed border-emerald-100 p-12 rounded-[4rem] text-center shadow-inner">
+              <div className="w-20 h-20 bg-emerald-50 rounded-[2.5rem] flex items-center justify-center mx-auto mb-6 shadow-sm text-emerald-800 text-2xl">
+                <i className="fa-solid fa-seedling"></i>
               </div>
-              <div className="w-12 h-12 bg-emerald-50 text-emerald-900 rounded-2xl flex items-center justify-center group-hover:bg-emerald-950 group-hover:text-emerald-400 transition-all group-hover:scale-110">
-                <i className="fa-solid fa-chevron-right"></i>
-              </div>
+              <p className="text-emerald-900 font-bold mb-6 text-sm uppercase tracking-widest">{t.dashboard.noPlan}</p>
+              <button
+                onClick={() => onViewChange('generator')}
+                className="bg-emerald-950 text-emerald-50 px-10 py-4 rounded-3xl font-black text-xs uppercase tracking-[0.2em] shadow-2xl shadow-emerald-900/40 hover:bg-emerald-900 transition-all hover:scale-105 active:scale-95"
+              >
+                {t.plans.createNew}
+              </button>
             </div>
-          </div>
-        ) : (
-          <div className="bg-white border-2 border-dashed border-emerald-100 p-12 rounded-[4rem] text-center shadow-inner">
-            <div className="w-20 h-20 bg-emerald-50 rounded-[2.5rem] flex items-center justify-center mx-auto mb-6 shadow-sm text-emerald-600 text-2xl">
-              <i className="fa-solid fa-seedling"></i>
-            </div>
-            <p className="text-emerald-900/60 font-bold mb-6 text-sm uppercase tracking-widest">{t.dashboard.noPlan}</p>
-            <button
-              onClick={() => onViewChange('generator')}
-              className="bg-emerald-950 text-emerald-50 px-10 py-4 rounded-3xl font-black text-xs uppercase tracking-[0.2em] shadow-2xl shadow-emerald-900/40 hover:bg-emerald-900 transition-all hover:scale-105 active:scale-95"
-            >
-              {t.nav.generator}
-            </button>
-          </div>
-        )}
+          )}
+        </FeatureLockOverlay>
       </section>
 
-      {/* Recommended Section */}
+      {/* Recommended Section - Also Locked */}
       <section className="animate-in slide-in-from-bottom-8 duration-700 delay-400">
         <div className="flex items-center gap-4 mb-6 px-2">
-          <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-800/40 whitespace-nowrap">
+          <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-900 whitespace-nowrap">
             {t.dashboard.featured}
           </h3>
           <div className="h-px w-full bg-emerald-100/30"></div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {featuredPlans.map((featured, idx) => (
-            <button
-              key={idx}
-              onClick={() => onQuickStart(featured.prefs)}
-              className="flex items-center gap-5 p-5 bg-white border border-emerald-50 rounded-[2.5rem] hover:border-emerald-200 hover:shadow-2xl hover:shadow-emerald-900/5 transition-all text-left group"
-            >
-              <div className={`w-14 h-14 rounded-[1.25rem] ${featured.color} flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition-transform`}>
-                <i className={`fa-solid ${featured.icon}`}></i>
-              </div>
-              <div className="flex-1">
-                <h4 className="font-black text-emerald-950 text-md serif italic leading-none">{featured.title}</h4>
-                <p className="text-[10px] font-black uppercase text-emerald-700/30 tracking-widest mt-2">{featured.prefs.duration} {t.day}s</p>
-              </div>
-              <div className="opacity-0 group-hover:opacity-100 transition-all text-emerald-300 pr-2">
-                <i className="fa-solid fa-arrow-right-long"></i>
-              </div>
-            </button>
-          ))}
-        </div>
+        <FeatureLockOverlay isLocked={isFeatureLocked} onUnlock={onUnlockFeature} blurStrength="md">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {featuredPlans.map((featured, idx) => (
+              <button
+                key={idx}
+                onClick={() => onQuickStart(featured.prefs)}
+                className="flex items-center gap-5 p-5 bg-white border border-emerald-50 rounded-[2.5rem] hover:border-emerald-200 hover:shadow-2xl hover:shadow-emerald-900/5 transition-all text-left group w-full"
+              >
+                <div className={`w-14 h-14 rounded-[1.25rem] ${featured.color} flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition-transform`}>
+                  <i className={`fa-solid ${featured.icon}`}></i>
+                </div>
+                <div className="flex-1">
+                  <h4 className="font-black text-emerald-950 text-md serif italic leading-none">{featured.title}</h4>
+                  <p className="text-[10px] font-black uppercase text-emerald-800 tracking-widest mt-2">{featured.prefs.duration} {t.day}s</p>
+                </div>
+                <div className="opacity-0 group-hover:opacity-100 transition-all text-emerald-300 pr-2">
+                  <i className="fa-solid fa-arrow-right-long"></i>
+                </div>
+              </button>
+            ))}
+          </div>
+        </FeatureLockOverlay>
       </section>
 
       {/* Bible AI Section */}
-      <section
-        onClick={() => onViewChange('chat')}
-        className="bg-[#0c221a] text-emerald-50 p-8 md:p-10 rounded-[3.5rem] relative overflow-hidden group cursor-pointer shadow-2xl shadow-emerald-950/20 border border-emerald-900/30"
-      >
-        <div className="relative z-10 max-w-sm">
-          <div className="flex items-center gap-4 mb-5">
-            <div className="w-10 h-10 bg-emerald-500 text-white rounded-xl flex items-center justify-center text-lg shadow-lg">
-              <i className="fa-solid fa-sparkles"></i>
+      <section className="animate-in slide-in-from-bottom-10 duration-700 delay-500">
+        <FeatureLockOverlay isLocked={isFeatureLocked} onUnlock={onUnlockFeature} blurStrength="sm">
+          <div
+            onClick={() => onViewChange('chat')}
+            className="bg-[#0c221a] text-emerald-50 p-8 md:p-10 rounded-[3.5rem] relative overflow-hidden group cursor-pointer shadow-2xl shadow-emerald-950/20 border border-emerald-900/30 w-full text-left"
+          >
+            <div className="relative z-10 max-w-sm">
+              <div className="flex items-center gap-4 mb-5">
+                <div className="w-10 h-10 bg-emerald-500 text-white rounded-xl flex items-center justify-center text-lg shadow-lg">
+                  <i className="fa-solid fa-sparkles"></i>
+                </div>
+                <h3 className="text-2xl font-black serif italic tracking-tight">{t.chat.title}</h3>
+              </div>
+              <p className="text-emerald-200/50 text-xs md:text-sm leading-relaxed mb-6 font-medium">
+                {t.chat.subtitle}
+              </p>
+              <span className="inline-flex items-center gap-3 text-emerald-400 text-[9px] font-black uppercase tracking-[0.3em] group-hover:gap-5 transition-all">
+                {t.chat.action} <i className="fa-solid fa-arrow-right"></i>
+              </span>
             </div>
-            <h3 className="text-2xl font-black serif italic tracking-tight">{t.chat.title}</h3>
+            <div className="absolute right-[-40px] top-[-40px] text-[200px] text-emerald-400 opacity-[0.03] rotate-12 group-hover:rotate-6 transition-transform duration-1000 select-none">
+              <i className="fa-solid fa-scroll"></i>
+            </div>
           </div>
-          <p className="text-emerald-200/50 text-xs md:text-sm leading-relaxed mb-6 font-medium">
-            {t.chat.subtitle}
-          </p>
-          <span className="inline-flex items-center gap-3 text-emerald-400 text-[9px] font-black uppercase tracking-[0.3em] group-hover:gap-5 transition-all">
-            {t.chat.action} <i className="fa-solid fa-arrow-right"></i>
-          </span>
-        </div>
-        <div className="absolute right-[-40px] top-[-40px] text-[200px] text-emerald-400 opacity-[0.03] rotate-12 group-hover:rotate-6 transition-transform duration-1000 select-none">
-          <i className="fa-solid fa-scroll"></i>
-        </div>
+        </FeatureLockOverlay>
       </section>
 
       {/* Calendar Modal */}

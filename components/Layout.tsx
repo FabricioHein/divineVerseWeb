@@ -24,7 +24,7 @@ const Layout: React.FC<LayoutProps> = ({ children, lang, currentView, onViewChan
   const isChatView = currentView === 'chat';
 
   return (
-    <div className="h-screen bg-[#fcfaf7] flex flex-col md:flex-row overflow-hidden">
+    <div className="h-screen bg-[#dddddd] flex flex-col md:flex-row overflow-hidden">
       {/* Desktop Sidebar - Hidden on Chat View */}
       {!isChatView && (
         <aside className="hidden md:flex flex-col w-72 bg-[#061a14] text-emerald-50 h-screen sticky top-0 p-8 shadow-2xl z-50 transition-all duration-500">

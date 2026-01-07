@@ -19,8 +19,12 @@ import { doc, getDoc, setDoc, onSnapshot } from "firebase/firestore";
 import { getBrowserVoices, TTSVoice } from './services/ttsService';
 import { StripeService } from './services/stripeService';
 import { useOnboarding } from './hooks/useOnboarding';
+import { PaywallSystemProvider, usePaywallSystem } from './contexts/PaywallSystemContext';
+import { PaywallLogic } from './services/paywallLogic';
+import TimerWidget from './components/TimerWidget';
+import FeatureLockOverlay from './components/FeatureLockOverlay';
 
-const App: React.FC = () => {
+const AppContent: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [currentView, setCurrentView] = useState<View>('dashboard');
@@ -54,6 +58,38 @@ const App: React.FC = () => {
   useEffect(() => {
     getBrowserVoices().then(voices => setAvailableVoices(voices));
   }, []);
+
+  // Paywall System Hook - MOVED TO TOP to fix Hook Rules
+  const {
+    showPaywall: systemShowPaywall,
+    currentVariant,
+    closePaywall: closeSystemPaywall,
+    eventId,
+    setPremiumStatus,
+    setTrialStartDate,
+    isFeatureLocked,
+    triggerLockPaywall
+  } = usePaywallSystem();
+
+  // Sync Paywall Context with App State
+  useEffect(() => {
+    setPremiumStatus(isPremium);
+  }, [isPremium, setPremiumStatus]);
+
+  useEffect(() => {
+    if (user && user.metadata.creationTime) {
+      setTrialStartDate(user.metadata.creationTime);
+    }
+  }, [user, setTrialStartDate]);
+
+  // Combine manual and system paywall states
+  const isPaywallVisible = showPaywall || systemShowPaywall;
+  const activeReviewContent = systemShowPaywall ? PaywallLogic.getVariantContent(currentVariant) : undefined;
+
+  const handleClosePaywall = () => {
+    setShowPaywall(false);
+    closeSystemPaywall();
+  };
 
   /* State for managing plan creation conflicts */
   const [showPlanConflictModal, setShowPlanConflictModal] = useState(false);
@@ -230,13 +266,19 @@ const App: React.FC = () => {
   };
 
   const handleQuickStart = (selectedPrefs: UserPreferences) => {
-    if (plans.length > 0) {
-      setPendingAction({ type: 'quickStart', prefs: selectedPrefs });
-      setShowPlanConflictModal(true);
-    } else {
-      setPrefs(selectedPrefs);
-      handleGenerate(selectedPrefs);
+    // Check if equivalent plan exists
+    const existingPlan = plans.find(p => p.preferences.focus === selectedPrefs.focus);
+
+    if (existingPlan) {
+      setActivePlanId(existingPlan.id);
+      saveUserData({ activePlanId: existingPlan.id });
+      setCurrentView('study');
+      return;
     }
+
+    // Force creation directly (Skip conflict modal for QuickStart as requested)
+    setPrefs(selectedPrefs);
+    handleGenerate(selectedPrefs);
   };
 
   const handleNavigationRequest = (view: View) => {
@@ -518,25 +560,33 @@ const App: React.FC = () => {
     }
   };
 
+
+
   return (
     <Layout lang={prefs.language} currentView={currentView} onViewChange={handleNavigationRequest}>
       {renderView()}
 
-      {/* Existing Plans Conflict Modal */}
-      {showPaywall && (
+      {/* Timer Widget (only shows if free user) */}
+      <TimerWidget />
+
+      {/* Paywall Modal (System or Manual) */}
+      {isPaywallVisible && (
         <Paywall
           lang={prefs.language}
-          onDismiss={() => setShowPaywall(false)}
+          onDismiss={handleClosePaywall}
+          variantContent={activeReviewContent}
           onPurchaseSuccess={() => {
             console.log('🎊 APP: Callback de sucesso recebido do Paywall');
             console.log('🔓 APP: Ativando status Premium...');
             setIsPremium(true);
             console.log('🚪 APP: Fechando Paywall...');
-            setShowPaywall(false);
+            handleClosePaywall();
+            if (eventId) PaywallLogic.logClick(eventId);
             console.log('✅ APP: Assinatura finalizada com sucesso! Usuário agora tem acesso Premium');
           }}
         />
       )}
+
       {showPlanConflictModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-[#061a14]/80 backdrop-blur-sm animate-in fade-in duration-300">
           <div className="bg-white w-full max-w-sm rounded-[2.5rem] p-8 shadow-2xl animate-in zoom-in slide-in-from-bottom-10 duration-500 text-center">
@@ -575,5 +625,13 @@ const App: React.FC = () => {
     </Layout>
   );
 };
+
+const App: React.FC = () => {
+  return (
+    <PaywallSystemProvider>
+      <AppContent />
+    </PaywallSystemProvider>
+  );
+}
 
 export default App;

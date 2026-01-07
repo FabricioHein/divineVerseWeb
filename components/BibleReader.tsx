@@ -198,105 +198,110 @@ const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapter
   if (selectedChapter && verses.length > 0) {
     const isRead = readChapters.includes(selectedChapter.id);
     return (
-      <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-32">
-        <header className="flex items-center justify-between sticky top-[72px] md:top-0 bg-[#fcfaf7]/90 backdrop-blur-xl py-4 z-30 border-b border-emerald-100/30 px-2">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => { stopAudio(); setSelectedChapter(null); setVerses([]); }}
-              className="w-10 h-10 rounded-2xl bg-white border border-emerald-50 flex items-center justify-center text-emerald-800 shadow-sm hover:bg-emerald-50 transition-colors"
-            >
-              <i className="fa-solid fa-arrow-left"></i>
-            </button>
-            <div>
-              <h2 className="text-xl font-black serif italic text-emerald-950 leading-tight">
-                {selectedBook?.name} <span className="text-emerald-600 ml-1">{selectedChapter.number}</span>
-              </h2>
-              <p className="text-[9px] uppercase font-black text-emerald-800/40 tracking-[0.2em]">{selectedChapter.reference}</p>
+      <div className="flex flex-col h-full animate-in fade-in slide-in-from-bottom-4 duration-700">
+        {/* Fixed Header */}
+        <header className="sticky top-0 bg-[#dddddd]/95 backdrop-blur-xl py-4 z-40 px-2 lg:px-0 border-b border-emerald-900/10 shadow-sm transition-all">
+          <div className="flex items-center justify-between max-w-5xl mx-auto w-full">
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => { stopAudio(); setSelectedChapter(null); setVerses([]); }}
+                className="w-10 h-10 rounded-2xl bg-white border border-emerald-50 flex items-center justify-center text-emerald-900 shadow-sm hover:bg-emerald-100 transition-colors"
+              >
+                <i className="fa-solid fa-arrow-left"></i>
+              </button>
+              <div>
+                <h2 className="text-xl font-black serif italic text-emerald-950 leading-tight">
+                  {selectedBook?.name} <span className="text-emerald-700 ml-1">{selectedChapter.number}</span>
+                </h2>
+                <p className="text-[10px] uppercase font-black text-emerald-900 tracking-[0.2em]">{selectedChapter.reference}</p>
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={playFullChapter}
-              disabled={audioLoading}
-              className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-xl shadow-emerald-600/20 hover:bg-emerald-500 disabled:opacity-50 transition-all hover:scale-105"
-            >
-              {audioLoading ? <i className="fa-solid fa-circle-notch animate-spin"></i> : <i className="fa-solid fa-play"></i>}
-            </button>
-            <button
-              onClick={() => toggleReadStatus(selectedChapter.id)}
-              className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${isRead ? 'bg-emerald-100 text-emerald-700' : 'bg-white border border-emerald-50 text-emerald-200 hover:border-emerald-200 hover:text-emerald-400'
-                }`}
-            >
-              <i className={`fa-solid ${isRead ? 'fa-check-double' : 'fa-check'}`}></i>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={playFullChapter}
+                disabled={audioLoading}
+                className="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center shadow-xl shadow-emerald-700/20 hover:bg-emerald-800 disabled:opacity-50 transition-all hover:scale-105"
+              >
+                {audioLoading ? <i className="fa-solid fa-circle-notch animate-spin"></i> : <i className="fa-solid fa-play"></i>}
+              </button>
+              <button
+                onClick={() => toggleReadStatus(selectedChapter.id)}
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${isRead ? 'bg-emerald-100 text-emerald-900' : 'bg-white border border-emerald-200 text-emerald-900 hover:border-emerald-500'
+                  }`}
+              >
+                <i className={`fa-solid ${isRead ? 'fa-check-double' : 'fa-check'}`}></i>
+              </button>
+            </div>
           </div>
         </header>
 
-        {/* Improved Audio Controls */}
-        <div className="bg-white/60 p-5 rounded-[2.5rem] border border-emerald-50 shadow-sm flex items-center gap-5 backdrop-blur-sm">
-          <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-700">
-            <i className="fa-solid fa-volume-low"></i>
+        <div className="max-w-7xl mx-auto w-full px-2 lg:px-0 pb-32 pt-8">
+          {/* Audio Controls */}
+          <div className="bg-white p-5 rounded-[2.5rem] border border-emerald-100 shadow-sm flex items-center gap-5 mb-8">
+            <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-800">
+              <i className="fa-solid fa-volume-low"></i>
+            </div>
+            <input
+              type="range" min="0" max="1" step="0.1" value={volume}
+              onChange={(e) => setVolume(parseFloat(e.target.value))}
+              className="flex-1 accent-emerald-800 h-1.5 bg-emerald-200 rounded-full cursor-pointer"
+            />
+            {audioLoading && (
+              <button onClick={stopAudio} className="w-10 h-10 rounded-full bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 transition-colors">
+                <i className="fa-solid fa-stop"></i>
+              </button>
+            )}
           </div>
-          <input
-            type="range" min="0" max="1" step="0.1" value={volume}
-            onChange={(e) => setVolume(parseFloat(e.target.value))}
-            className="flex-1 accent-emerald-600 h-1.5 bg-emerald-100 rounded-full cursor-pointer"
-          />
-          {audioLoading && (
-            <button onClick={stopAudio} className="w-10 h-10 rounded-full bg-red-50 text-red-500 flex items-center justify-center hover:bg-red-100 transition-colors">
-              <i className="fa-solid fa-stop"></i>
-            </button>
-          )}
-        </div>
 
-        {/* Chapter Content */}
-        <div className="bg-white/40 rounded-[3rem] p-4 md:p-8 space-y-6">
-          {verses.map((verse) => (
-            <div
-              key={verse.number}
-              className="group p-5 rounded-3xl hover:bg-white transition-all duration-300 flex gap-6 border border-transparent hover:border-emerald-50 hover:shadow-xl hover:shadow-emerald-900/5"
-            >
-              <span className="text-[10px] font-black text-emerald-600/30 w-8 pt-2.5 text-right font-mono italic">{verse.number}</span>
-              <p className="flex-1 text-[#1a2e28] leading-[1.8] text-xl serif tracking-wide group-hover:text-black selection:bg-emerald-100">
-                {verse.text}
-              </p>
-              <button
-                onClick={() => playAudio(verse.text)}
-                className="opacity-0 group-hover:opacity-100 transition-all w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center hover:bg-emerald-600 hover:text-white"
+          {/* Chapter Content - Full Width & Stronger Contrast */}
+          <div className="bg-white rounded-3xl md:rounded-[2rem] p-3 md:p-12 space-y-4 md:space-y-6 shadow-sm border border-emerald-50">
+            {verses.map((verse) => (
+              <div
+                key={verse.number}
+                className="group p-2 md:p-5 rounded-2xl md:rounded-3xl hover:bg-white transition-all duration-300 flex gap-3 md:gap-6 border border-transparent hover:border-emerald-50 hover:shadow-xl hover:shadow-emerald-900/5 items-start"
               >
-                <i className="fa-solid fa-headphones-simple text-xs"></i>
+                <span className="text-[10px] font-black text-emerald-600/50 w-6 md:w-8 pt-1.5 md:pt-2.5 text-right font-mono italic shrink-0">{verse.number}</span>
+                <p className="flex-1 text-[#1a2e28] leading-[1.6] md:leading-[1.8] text-lg md:text-xl serif tracking-wide group-hover:text-black selection:bg-emerald-100">
+                  {verse.text}
+                </p>
+                <button
+                  onClick={() => playAudio(verse.text)}
+                  className="opacity-0 group-hover:opacity-100 transition-all w-8 h-8 md:w-10 md:h-10 rounded-xl md:rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center hover:bg-emerald-600 hover:text-white shrink-0"
+                >
+                  <i className="fa-solid fa-headphones-simple text-[10px] md:text-xs"></i>
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {/* Bottom Navigation & Status */}
+          <div className="pt-12 flex flex-col items-center gap-10">
+            <div className="flex items-center gap-4">
+              <button
+                onClick={handlePrevChapter}
+                disabled={!hasPrev || isLoading}
+                className="w-14 h-14 rounded-3xl bg-white border border-emerald-100 text-emerald-800 flex items-center justify-center shadow-lg disabled:opacity-30 hover:bg-emerald-50 transition-all hover:-translate-x-1"
+              >
+                <i className="fa-solid fa-chevron-left"></i>
+              </button>
+
+              <button
+                onClick={() => toggleReadStatus(selectedChapter.id)}
+                className={`h-14 px-12 rounded-3xl font-black text-sm uppercase tracking-widest shadow-2xl transition-all hover:scale-105 active:scale-95 ${isRead ? 'bg-emerald-500 text-white shadow-emerald-500/20' : 'bg-emerald-950 text-emerald-50 shadow-emerald-950/20'
+                  }`}
+              >
+                {isRead ? t.bible.completed : t.bible.markAsRead}
+              </button>
+
+              <button
+                onClick={handleNextChapter}
+                disabled={!hasNext || isLoading}
+                className="w-14 h-14 rounded-3xl bg-white border border-emerald-100 text-emerald-800 flex items-center justify-center shadow-lg disabled:opacity-30 hover:bg-emerald-50 transition-all hover:translate-x-1"
+              >
+                <i className="fa-solid fa-chevron-right"></i>
               </button>
             </div>
-          ))}
-        </div>
-
-        {/* Bottom Navigation & Status */}
-        <div className="pt-12 flex flex-col items-center gap-10">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={handlePrevChapter}
-              disabled={!hasPrev || isLoading}
-              className="w-14 h-14 rounded-3xl bg-white border border-emerald-100 text-emerald-800 flex items-center justify-center shadow-lg disabled:opacity-30 hover:bg-emerald-50 transition-all hover:-translate-x-1"
-            >
-              <i className="fa-solid fa-chevron-left"></i>
-            </button>
-
-            <button
-              onClick={() => toggleReadStatus(selectedChapter.id)}
-              className={`h-14 px-12 rounded-3xl font-black text-sm uppercase tracking-widest shadow-2xl transition-all hover:scale-105 active:scale-95 ${isRead ? 'bg-emerald-500 text-white shadow-emerald-500/20' : 'bg-emerald-950 text-emerald-50 shadow-emerald-950/20'
-                }`}
-            >
-              {isRead ? t.bible.completed : t.bible.markAsRead}
-            </button>
-
-            <button
-              onClick={handleNextChapter}
-              disabled={!hasNext || isLoading}
-              className="w-14 h-14 rounded-3xl bg-white border border-emerald-100 text-emerald-800 flex items-center justify-center shadow-lg disabled:opacity-30 hover:bg-emerald-50 transition-all hover:translate-x-1"
-            >
-              <i className="fa-solid fa-chevron-right"></i>
-            </button>
           </div>
         </div>
       </div>

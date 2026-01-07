@@ -113,7 +113,8 @@ export const TRANSLATIONS: Record<Language, any> = {
         month: "month",
         year: "year",
         save: "Save 45%",
-        cancel: "Cancel anytime"
+        cancel: "Cancel anytime",
+        lifetime: "One-time payment"
       }
     },
     plans: {
@@ -155,7 +156,10 @@ export const TRANSLATIONS: Record<Language, any> = {
     featuredPlans: [
       { title: "Journey of Peace", description: "Overcoming anxiety in 7 days." },
       { title: "Unshakable Faith", description: "20 days to strengthen your trust." },
-      { title: "Grateful Heart", description: "Daily practice of deep gratitude." }
+      { title: "Grateful Heart", description: "Daily practice of deep gratitude." },
+      { title: "Wisdom of Proverbs", description: "Dive deep into divine wisdom." },
+      { title: "Discovering Purpose", description: "30 days to find your calling." },
+      { title: "Family Harmony", description: "Restoring love at home." }
     ],
     weekDays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     weekDaysShort: ['S', 'M', 'T', 'W', 'T', 'F', 'S']
@@ -270,7 +274,8 @@ export const TRANSLATIONS: Record<Language, any> = {
         month: "mês",
         year: "ano",
         save: "Economize 45%",
-        cancel: "Cancele quando quiser"
+        cancel: "Cancele quando quiser",
+        lifetime: "Pagamento único"
       }
     },
     plans: {
@@ -312,7 +317,10 @@ export const TRANSLATIONS: Record<Language, any> = {
     featuredPlans: [
       { title: "Jornada da Paz", description: "Vencendo a ansiedade em 7 dias." },
       { title: "Fé Inabalável", description: "20 dias para fortalecer sua confiança." },
-      { title: "Coração Grato", description: "Prática diária de gratidão profunda." }
+      { title: "Coração Grato", description: "Prática diária de gratidão profunda." },
+      { title: "Sabedoria de Provérbios", description: "Mergulhe na sabedoria divina." },
+      { title: "Descobrindo Propósito", description: "30 dias para achar seu chamado." },
+      { title: "Harmonia Familiar", description: "Restaurando o amor no lar." }
     ],
     weekDays: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'],
     weekDaysShort: ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
@@ -427,7 +435,8 @@ export const TRANSLATIONS: Record<Language, any> = {
         month: "mes",
         year: "año",
         save: "Ahorra 45%",
-        cancel: "Cancela cuando quieras"
+        cancel: "Cancela cuando quieras",
+        lifetime: "Pago único"
       }
     },
     plans: {
@@ -469,7 +478,10 @@ export const TRANSLATIONS: Record<Language, any> = {
     featuredPlans: [
       { title: "Jornada de Paz", description: "Venciendo la ansiedad en 7 días." },
       { title: "Fe Inquebrantable", description: "20 días para fortalecer tu confianza." },
-      { title: "Corazón Agradecido", description: "Prática diaria de gratitud profunda." }
+      { title: "Corazón Agradecido", description: "Prática diaria de gratitud profunda." },
+      { title: "Sabiduría de Proverbios", description: "Sumérgete en la sabiduría divina." },
+      { title: "Descubriendo Propósito", description: "30 días para hallar tu llamado." },
+      { title: "Armonía Familiar", description: "Restaurando el amor en el hogar." }
     ],
     weekDays: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'],
     weekDaysShort: ['D', 'L', 'M', 'M', 'J', 'V', 'S']

@@ -7,7 +7,7 @@ export interface SubscriptionPlan {
     name: string;
     priceId: string;
     price: string;
-    interval: 'month' | 'year';
+    interval: 'month' | 'year' | '3_month' | 'one_time';
     features: string[];
     trialDays?: number;
 }
@@ -27,7 +27,7 @@ interface ProductConfig {
         'en': string;
         'es': string;
     };
-    interval: 'month' | 'year';
+    interval: 'month' | 'year' | '3_month' | 'one_time';
     trialDays?: number;
     prices: ProductPrice;
     features: {
@@ -130,6 +130,44 @@ const PRODUCTS_CONFIG: ProductConfig[] = [
                 'Narraciones de Audio Neural Premium',
                 '💰 Ahorra 45% en el plan anual'
             ]
+        }
+    },
+    {
+        id: 'quarterly',
+        name: {
+            'pt-BR': 'Premium Trimestral',
+            'en': 'Premium Quarterly',
+            'es': 'Premium Trimestral'
+        },
+        interval: '3_month',
+        prices: {
+            brl: { priceId: 'price_TRIMESTRAL_BRL', amount: 6990 },
+            usd: { priceId: 'price_TRIMESTRAL_USD', amount: 2490 },
+            eur: { priceId: 'price_TRIMESTRAL_EUR', amount: 2290 }
+        },
+        features: {
+            'pt-BR': ['Economize 20%', 'Acesso Total', 'Chat Ilimitado'],
+            'en': ['Save 20%', 'Full Access', 'Unlimited Chat'],
+            'es': ['Ahorra 20%', 'Acceso Total', 'Chat Ilimitado']
+        }
+    },
+    {
+        id: 'lifetime',
+        name: {
+            'pt-BR': 'Acesso Vitalício',
+            'en': 'Lifetime Access',
+            'es': 'Acceso De Por Vida'
+        },
+        interval: 'one_time',
+        prices: {
+            brl: { priceId: 'price_LIFETIME_BRL', amount: 49700 },
+            usd: { priceId: 'price_LIFETIME_USD', amount: 14900 },
+            eur: { priceId: 'price_LIFETIME_EUR', amount: 13900 }
+        },
+        features: {
+            'pt-BR': ['Pague uma vez, use para sempre', 'Todos os benefícios Premium', 'Sem mensalidades'],
+            'en': ['Pay once, enjoy forever', 'All Premium benefits', 'No monthly fees'],
+            'es': ['Paga una vez, disfruta siempre', 'Beneficios Premium', 'Sin cuotas mensuales']
         }
     }
 ];
