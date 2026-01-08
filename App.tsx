@@ -12,6 +12,7 @@ import ContentHub from './components/ContentHub';
 import Login from './components/Login';
 import Paywall from './components/Paywall';
 import OnboardingFlow from './components/OnboardingFlow';
+import PrayerStories from './components/PrayerStories';
 import { generateStudyPlan } from './services/geminiService';
 import { TRANSLATIONS } from './constants';
 import { auth, db, onAuthStateChanged, User } from './services/firebase';
@@ -107,6 +108,7 @@ const AppContent: React.FC = () => {
       if (currentUser) {
         // Capture device data on login
         captureUserDeviceData(currentUser.uid);
+        setCurrentView('dashboard');
       }
     });
     return () => unsubscribe();
@@ -417,6 +419,8 @@ const AppContent: React.FC = () => {
         return <BibleReader lang={prefs.language} onActivity={logActivity} readChapters={readChapters} onToggleRead={handleToggleReadChapter} voice={prefs.voice} />;
       case 'content':
         return <ContentHub lang={prefs.language} voice={prefs.voice} />;
+      case 'prayers':
+        return user ? <PrayerStories lang={prefs.language} user={user} /> : null;
       case 'generator':
         return (
           <div className="space-y-6">

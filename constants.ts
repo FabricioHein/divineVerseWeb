@@ -10,8 +10,56 @@ export const TRANSLATIONS: Record<Language, any> = {
       dashboard: "Home",
       chat: "Bible AI",
       settings: "Settings",
-      generator: "New Plan",
+      prayers: "Prayers",
       bible: "Read Bible"
+    },
+    prayers: {
+      title: "Prayer Circle",
+      subtitle: "Share burdens, pray together",
+      newRequest: "New Prayer Request",
+      prayButton: "Pray for this",
+      prayed: "You prayed for this 🙏",
+      prayedCount: "prayed",
+      loading: "Loading Prayers...",
+      emptyCategory: "No prayers in this category yet.",
+      beFirst: "Be the first to share a request.",
+      shareRequest: "Share Request",
+      deleteConfirm: "Delete this prayer request?",
+      categories: {
+        All: "All",
+        Family: "Family",
+        Health: "Health",
+        Finance: "Finance",
+        Spiritual: "Spiritual",
+        Gratitude: "Gratitude",
+        Other: "Other"
+      },
+      actions: {
+        updateSuccess: "Prayer updated successfully.",
+        deleteSuccess: "Prayer deleted.",
+        createSuccess: "Prayer request shared."
+      },
+      deleteModal: {
+        title: "Delete Prayer?",
+        message: "Are you sure you want to delete this prayer request? This cannot be undone.",
+        confirm: "Delete",
+        cancel: "Cancel"
+      },
+      create: {
+        placeholder: "Share your prayer request...",
+        anonymous: "Post anonymously",
+        selectCategory: "Select Category",
+        submit: "Share Request",
+        preview: "Preview",
+        next: "Next",
+        anonymousLabel: "Anonymous",
+        editTitle: "Edit Prayer",
+        save: "Save Changes",
+        colorLabel: "Theme"
+      },
+      yours: "Your Request",
+      recent: "Just now",
+      userFallback: "User"
     },
     dashboard: {
       welcome: "Welcome back",
@@ -177,8 +225,56 @@ export const TRANSLATIONS: Record<Language, any> = {
       dashboard: "Início",
       chat: "Bíblia AI",
       settings: "Ajustes",
-      generator: "Novo Plano",
+      prayers: "Orações",
       bible: "Bíblia"
+    },
+    prayers: {
+      title: "Círculo de Oração",
+      subtitle: "Compartilhe cargas, ore junto",
+      newRequest: "Novo Pedido",
+      prayButton: "Orar por este",
+      prayed: "Você orou por este pedido 🙏",
+      prayedCount: "oraram",
+      loading: "Carregando Orações...",
+      emptyCategory: "Sem orações nesta categoria.",
+      beFirst: "Seja o primeiro a compartilhar.",
+      shareRequest: "Compartilhar Pedido",
+      deleteConfirm: "Apagar este pedido de oração?",
+      categories: {
+        All: "Todos",
+        Family: "Família",
+        Health: "Saúde",
+        Finance: "Financeiro",
+        Spiritual: "Espiritual",
+        Gratitude: "Gratidão",
+        Other: "Outro"
+      },
+      actions: {
+        updateSuccess: "Oração atualizada com sucesso.",
+        deleteSuccess: "Oração excluída.",
+        createSuccess: "Pedido de oração compartilhado."
+      },
+      deleteModal: {
+        title: "Excluir Oração?",
+        message: "Tem certeza que deseja excluir este pedido? Isso não pode ser desfeito.",
+        confirm: "Excluir",
+        cancel: "Cancelar"
+      },
+      create: {
+        placeholder: "Compartilhe seu pedido de oração...",
+        anonymous: "Postar como anônimo",
+        selectCategory: "Selecione a Categoria",
+        submit: "Compartilhar",
+        preview: "Pré-visualizar",
+        next: "Próximo",
+        anonymousLabel: "Anônimo",
+        editTitle: "Editar Oração",
+        save: "Salvar Alterações",
+        colorLabel: "Tema"
+      },
+      yours: "Seu Pedido",
+      recent: "Agora mesmo",
+      userFallback: "Usuário"
     },
     dashboard: {
       welcome: "Bem-vindo",
@@ -345,8 +441,56 @@ export const TRANSLATIONS: Record<Language, any> = {
       dashboard: "Inicio",
       chat: "Biblia AI",
       settings: "Ajustes",
-      generator: "Nuevo Plan",
+      prayers: "Oraciones",
       bible: "Leer Biblia"
+    },
+    prayers: {
+      title: "Círculo de Oración",
+      subtitle: "Comparte cargas, oren juntos",
+      newRequest: "Nuevo Pedido",
+      prayButton: "Orar por esto",
+      prayed: "Oraste por este pedido 🙏",
+      prayedCount: "oraron",
+      loading: "Cargando Oraciones...",
+      emptyCategory: "No hay oraciones en esta categoría.",
+      beFirst: "Sé el primero en compartir.",
+      shareRequest: "Compartir Pedido",
+      deleteConfirm: "¿Borrar este pedido de oración?",
+      categories: {
+        All: "Todos",
+        Family: "Familia",
+        Health: "Salud",
+        Finance: "Finanzas",
+        Spiritual: "Espiritual",
+        Gratitude: "Gratitud",
+        Other: "Otro"
+      },
+      actions: {
+        updateSuccess: "Oración actualizada con éxito.",
+        deleteSuccess: "Oración eliminada.",
+        createSuccess: "Pedido de oración compartido."
+      },
+      deleteModal: {
+        title: "¿Eliminar Oración?",
+        message: "¿Estás seguro de que deseas eliminar este pedido? Esto no se puede deshacer.",
+        confirm: "Eliminar",
+        cancel: "Cancelar"
+      },
+      create: {
+        placeholder: "Comparte tu petición de oración...",
+        anonymous: "Publicar como anónimo",
+        selectCategory: "Seleccionar Categoría",
+        submit: "Compartir",
+        preview: "Vista previa",
+        next: "Siguiente",
+        anonymousLabel: "Anónimo",
+        editTitle: "Editar Oración",
+        save: "Guardar Cambios",
+        colorLabel: "Tema"
+      },
+      yours: "Tu Pedido",
+      recent: "Ahora mismo",
+      userFallback: "Usuario"
     },
     dashboard: {
       welcome: "Bienvenido",

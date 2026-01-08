@@ -17,7 +17,7 @@ const Layout: React.FC<LayoutProps> = ({ children, lang, currentView, onViewChan
     { id: 'dashboard', icon: 'fa-house-chimney', label: t.nav.dashboard },
     { id: 'bible', icon: 'fa-book-bible', label: t.nav.bible },
     { id: 'chat', icon: 'fa-dove', label: t.nav.chat },
-    { id: 'generator', icon: 'fa-wand-magic-sparkles', label: t.nav.generator },
+    { id: 'prayers', icon: 'fa-hands-praying', label: t.nav.prayers },
     { id: 'settings', icon: 'fa-sliders', label: t.nav.settings },
   ];
 

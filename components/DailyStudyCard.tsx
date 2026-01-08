@@ -105,8 +105,8 @@ const DailyStudyCard: React.FC<DailyStudyCardProps> = ({ study, lang, isComplete
     <div className="pb-32 relative">
       <div className="bg-white rounded-[3rem] overflow-hidden border border-emerald-50 shadow-xl shadow-emerald-900/5 transition-all animate-in fade-in slide-in-from-bottom-4 duration-500">
 
-        {/* Updated Header with Amber Theme */}
-        <div className="bg-amber-900 text-amber-50 p-6 shadow-xl shadow-amber-900/20 relative overflow-hidden">
+        {/* Updated Header with Emerald Theme */}
+        <div className="bg-[#061a14] text-emerald-50 p-6 shadow-xl shadow-emerald-900/20 relative overflow-hidden">
           {/* Decorative background element */}
           <div className="absolute top-0 right-0 p-4 opacity-10 text-6xl transform rotate-12 pointer-events-none">
             <i className="fa-solid fa-book-open"></i>
@@ -114,13 +114,13 @@ const DailyStudyCard: React.FC<DailyStudyCardProps> = ({ study, lang, isComplete
 
           <div className="flex items-center justify-between relative z-10">
             <div className="flex items-center gap-5">
-              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-xl font-black italic serif shadow-lg border-2 ${isCompleted ? 'bg-emerald-500 border-white text-white' : 'bg-amber-800 border-amber-700 text-amber-200'}`}>
+              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-xl font-black italic serif shadow-lg border-2 ${isCompleted ? 'bg-emerald-500 border-white text-white' : 'bg-emerald-800 border-emerald-700 text-emerald-200'}`}>
                 {isCompleted && <div className="absolute -top-1 -right-1 bg-white text-emerald-600 w-5 h-5 rounded-full flex items-center justify-center text-[10px] shadow-sm"><i className="fa-solid fa-check"></i></div>}
                 {study.day}
               </div>
               <div>
                 <h3 className="font-black text-xl md:text-2xl text-white serif italic leading-tight mb-1">{study.title}</h3>
-                <p className="text-[10px] uppercase font-bold text-amber-200/60 tracking-[0.2em]">{t.day} {study.day}</p>
+                <p className="text-[10px] uppercase font-bold text-emerald-200/60 tracking-[0.2em]">{t.day} {study.day}</p>
               </div>
             </div>
           </div>

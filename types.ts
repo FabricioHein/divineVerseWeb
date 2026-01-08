@@ -35,7 +35,7 @@ export enum ExperienceLevel {
   ADVANCED = 'Advanced'
 }
 
-export type View = 'dashboard' | 'study' | 'chat' | 'settings' | 'generator' | 'bible' | 'content';
+
 
 export interface Message {
   role: 'user' | 'model';
@@ -128,3 +128,25 @@ export interface Verse {
   number: string;
   text: string;
 }
+
+export type View = 'dashboard' | 'study' | 'chat' | 'settings' | 'generator' | 'bible' | 'content' | 'prayers';
+
+export interface PrayerRequest {
+  id: string;
+  userId: string;
+  userName: string;
+  userAvatar?: string;
+  isAnonymous: boolean;
+  content: string;
+  category: PrayerCategory;
+  prayerCount: number;
+  createdAt: string; // ISO string 
+  colorTheme: string; // gradient CSS class
+  reactions: {
+    amen: number;
+    love: number;
+    support: number;
+  };
+}
+
+export type PrayerCategory = 'Family' | 'Health' | 'Finance' | 'Spiritual' | 'Gratitude' | 'Other';
