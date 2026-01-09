@@ -50,36 +50,25 @@ const PRODUCTS_CONFIG: ProductConfig[] = [
             'es': 'Premium Mensual'
         },
         interval: 'month',
+        trialDays: 7, // ✅ Trial now on Monthly
         prices: {
             brl: {
-                priceId: 'price_MENSAL_BRL', // ← Substitua pelo seu Price ID
-                amount: 2990 // R$ 29,90 (em centavos)
+                priceId: 'price_MENSAL_BRL',
+                amount: 1990 // R$ 19,90
             },
             usd: {
-                priceId: 'price_MENSAL_USD', // ← Substitua pelo seu Price ID
-                amount: 990 // $9.90 (em centavos)
+                priceId: 'price_MENSAL_USD',
+                amount: 400 // $4.00
             },
             eur: {
-                priceId: 'price_MENSAL_EUR', // ← Substitua pelo seu Price ID
-                amount: 890 // €8.90 (em centavos)
+                priceId: 'price_MENSAL_EUR',
+                amount: 390 // €3.90
             }
         },
         features: {
-            'pt-BR': [
-                'Acesso a todas as histórias',
-                'Chat ilimitado',
-                'Sem anúncios'
-            ],
-            'en': [
-                'Access to all stories',
-                'Unlimited chat',
-                'No ads'
-            ],
-            'es': [
-                'Acceso a todas las historias',
-                'Chat ilimitado',
-                'Sin anuncios'
-            ]
+            'pt-BR': ['7 DIAS GRÁTIS', 'Acesso Total', 'Cancele quando quiser'],
+            'en': ['7 DAYS FREE', 'Full Access', 'Cancel anytime'],
+            'es': ['7 DÍAS GRATIS', 'Acceso Total', 'Cancela cuando quieras']
         }
     },
     {
@@ -90,84 +79,24 @@ const PRODUCTS_CONFIG: ProductConfig[] = [
             'es': 'Premium Anual'
         },
         interval: 'year',
-        trialDays: 7, // ✅ 7 Dias Grátis
         prices: {
             brl: {
-                priceId: 'price_ANUAL_BRL', // ← Substitua pelo seu Price ID
-                amount: 19990 // R$ 199,90 (em centavos)
+                priceId: 'price_ANUAL_BRL',
+                amount: 19990 // R$ 199,90
             },
             usd: {
-                priceId: 'price_ANUAL_USD', // ← Substitua pelo seu Price ID
-                amount: 5990 // $59.90 (em centavos)
+                priceId: 'price_ANUAL_USD',
+                amount: 4000 // $40.00
             },
             eur: {
-                priceId: 'price_ANUAL_EUR', // ← Substitua pelo seu Price ID
-                amount: 5490 // €54.90 (em centavos)
+                priceId: 'price_ANUAL_EUR',
+                amount: 3800 // €38.00
             }
         },
         features: {
-            'pt-BR': [
-                '7 DIAS GRÁTIS',
-                'Acesso ilimitado a +100 Histórias Bíblicas',
-                'Estudos Personalizados com IA',
-                'Chat Ilimitado com Especialista Bíblico',
-                'Narrações em Áudio Neural Premium',
-                '💰 Economize 45% no plano anual'
-            ],
-            'en': [
-                '7 DAYS FREE TRIAL',
-                'Unlimited access to +100 Bible Stories',
-                'AI-Powered Personalized Studies',
-                'Unlimited Chat with Bible Expert',
-                'Premium Neural Audio Narrations',
-                '💰 Save 45% on annual plan'
-            ],
-            'es': [
-                '7 DÍAS GRATIS',
-                'Acceso ilimitado a +100 Historias Bíblicas',
-                'Estudios Personalizados con IA',
-                'Chat Ilimitado con Experto Bíblico',
-                'Narraciones de Audio Neural Premium',
-                '💰 Ahorra 45% en el plan anual'
-            ]
-        }
-    },
-    {
-        id: 'quarterly',
-        name: {
-            'pt-BR': 'Premium Trimestral',
-            'en': 'Premium Quarterly',
-            'es': 'Premium Trimestral'
-        },
-        interval: '3_month',
-        prices: {
-            brl: { priceId: 'price_TRIMESTRAL_BRL', amount: 6990 },
-            usd: { priceId: 'price_TRIMESTRAL_USD', amount: 2490 },
-            eur: { priceId: 'price_TRIMESTRAL_EUR', amount: 2290 }
-        },
-        features: {
-            'pt-BR': ['Economize 20%', 'Acesso Total', 'Chat Ilimitado'],
-            'en': ['Save 20%', 'Full Access', 'Unlimited Chat'],
-            'es': ['Ahorra 20%', 'Acceso Total', 'Chat Ilimitado']
-        }
-    },
-    {
-        id: 'lifetime',
-        name: {
-            'pt-BR': 'Acesso Vitalício',
-            'en': 'Lifetime Access',
-            'es': 'Acceso De Por Vida'
-        },
-        interval: 'one_time',
-        prices: {
-            brl: { priceId: 'price_LIFETIME_BRL', amount: 49700 },
-            usd: { priceId: 'price_LIFETIME_USD', amount: 14900 },
-            eur: { priceId: 'price_LIFETIME_EUR', amount: 13900 }
-        },
-        features: {
-            'pt-BR': ['Pague uma vez, use para sempre', 'Todos os benefícios Premium', 'Sem mensalidades'],
-            'en': ['Pay once, enjoy forever', 'All Premium benefits', 'No monthly fees'],
-            'es': ['Paga una vez, disfruta siempre', 'Beneficios Premium', 'Sin cuotas mensuales']
+            'pt-BR': ['Acesso ilimitado a +100 Histórias', 'Estudos Personalizados com IA', 'Chat Ilimitado com Especialista', '💰 Economize no plano anual'],
+            'en': ['Unlimited access to +100 Stories', 'AI-Powered Personalized Studies', 'Unlimited Chat with Expert', '💰 Best value annual plan'],
+            'es': ['Acceso ilimitado a +100 Historias', 'Estudios Personalizados con IA', 'Chat Ilimitado con Experto', '💰 Ahorra en el plan anual']
         }
     }
 ];

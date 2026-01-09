@@ -26,34 +26,6 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, onPurchaseSuccess, lang, v
         const loadPlans = async () => {
             setLoadingPlans(true);
             try {
-                // Hardcoded plans as requested by user
-                const hardcodedPlans: SubscriptionPlan[] = [
-                    {
-                        id: 'monthly',
-                        name: 'Premium Mensal',
-                        priceId: 'price_1Qjs4BKlktCqWwH35Ca4l3yH', // Using a placeholder or potentially valid ID if known, but user didn't provide one.
-                        price: '$4.00',
-                        interval: 'month',
-                        features: []
-                    },
-                    {
-                        id: 'annual',
-                        name: 'Premium Anual',
-                        priceId: 'price_1Qjs5BKlktCqWwH3XCa4l3yH', // Placeholder
-                        price: '$40.00',
-                        interval: 'year',
-                        features: []
-                    }
-                ];
-
-                // Simulate delay slightly for UX consistency or just set immediately
-                setTimeout(() => {
-                    setPlans(hardcodedPlans);
-                    setLoadingPlans(false);
-                }, 500);
-
-                // Original logic commented out for reference
-                /*
                 // Mapear language para locale
                 const localeMap: Record<string, string> = {
                     'pt-BR': 'pt-BR',
@@ -62,11 +34,9 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, onPurchaseSuccess, lang, v
                 };
                 const locale = localeMap[lang] || 'pt-BR';
 
-                // console.log(`🌍 PAYWALL: Carregando produtos para locale: ${locale}`);
                 const products = await StripeService.getProducts(locale);
                 setPlans(products);
-                // console.log('✅ PAYWALL: Produtos carregados:', products);
-                */
+                setLoadingPlans(false);
             } catch (error) {
                 console.error('❌ PAYWALL: Erro ao carregar produtos:', error);
                 setLoadingPlans(false);
@@ -148,15 +118,16 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, onPurchaseSuccess, lang, v
                                 title={t.paywall.plans[plan.id as keyof typeof t.paywall.plans] || plan.name}
                                 price={plan.price}
                                 subtext={
-                                    plan.interval === 'year' ? t.paywall.plans.save :
-                                        plan.interval === 'one_time' ? t.paywall.plans.lifetime :
-                                            plan.interval === '3_month' ? '-20% OFF' :
+                                    plan.trialDays ? `${plan.trialDays} ${t.day}s Free` :
+                                        plan.interval === 'year' ? t.paywall.plans.save :
+                                            plan.interval === 'one_time' ? t.paywall.plans.lifetime :
                                                 t.paywall.plans.cancel
                                 }
-                                highlighted={plan.interval === 'year'}
+                                highlighted={plan.id === 'trial' || plan.interval === 'year'}
                                 onClick={() => handlePurchase(plan.priceId, plan.name)}
                                 disabled={loading}
-                                buttonLabel={variantContent?.cta}
+                                buttonLabel={plan.trialDays ? 'Try Free' : variantContent?.cta}
+                                trialDays={plan.trialDays}
                             />
                         ))
                     )}
@@ -200,22 +171,28 @@ const PlanCard: React.FC<{
     highlighted: boolean,
     onClick: () => void,
     disabled: boolean,
-    buttonLabel?: string
-}> = ({ title, price, subtext, highlighted, onClick, disabled, buttonLabel }) => (
+    buttonLabel?: string,
+    trialDays?: number
+}> = ({ title, price, subtext, highlighted, onClick, disabled, buttonLabel, trialDays }) => (
     <button
         onClick={onClick}
         disabled={disabled}
-        className={`w-full p-5 rounded-2xl border transition-all duration-300 flex items-center justify-between group ${highlighted
+        className={`w-full p-5 rounded-3xl border transition-all duration-300 flex items-center justify-between group relative overflow-hidden ${highlighted
             ? 'bg-emerald-600 border-emerald-500 shadow-xl shadow-emerald-900/40 hover:bg-emerald-500'
             : 'bg-white/5 border-white/10 hover:bg-white/10'
             } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
     >
+        {trialDays && (
+            <div className="absolute top-0 right-0 bg-amber-400 text-emerald-950 text-[9px] font-black uppercase tracking-widest px-3 py-1 rounded-bl-xl shadow-lg">
+                TRIAL
+            </div>
+        )}
         <div className="text-left">
             <span className={`block text-xs font-black uppercase tracking-widest mb-1 ${highlighted ? 'text-emerald-100' : 'text-emerald-500'}`}>{title}</span>
             <span className="block text-xl font-bold text-white">{price}</span>
             <span className="text-[10px] opacity-60">{subtext}</span>
         </div>
-        <div className={`h-8 px-4 rounded-full flex items-center justify-center font-bold text-xs uppercase tracking-wider ${highlighted ? 'bg-white text-emerald-600' : 'bg-emerald-500/20 text-emerald-400'}`}>
+        <div className={`h-10 px-6 rounded-full flex items-center justify-center font-bold text-xs uppercase tracking-wider ${highlighted ? 'bg-white text-emerald-600' : 'bg-emerald-500/20 text-emerald-400'}`}>
             {buttonLabel || <i className="fa-solid fa-chevron-right"></i>}
         </div>
     </button>

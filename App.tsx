@@ -53,6 +53,7 @@ const AppContent: React.FC = () => {
   const [availableVoices, setAvailableVoices] = useState<TTSVoice[]>([]);
 
   const [isPremium, setIsPremium] = useState(false);
+  const [isCheckingSubscription, setIsCheckingSubscription] = useState(true);
   const [showPaywall, setShowPaywall] = useState(false);
 
   // Hook de onboarding
@@ -85,21 +86,30 @@ const AppContent: React.FC = () => {
     }
   }, [user, setTrialStartDate]);
 
-  // Combine manual and system paywall states
-  const isPaywallVisible = showPaywall || systemShowPaywall;
-  const activeReviewContent = systemShowPaywall ? PaywallLogic.getVariantContent(currentVariant) : undefined;
+  const t = TRANSLATIONS[prefs.language];
 
-  const handleClosePaywall = () => {
-    setShowPaywall(false);
-    closeSystemPaywall();
-  };
+  // Combine manual and system paywall states
+  const isTrialExpired = user && !isPremium && !isCheckingSubscription && user.metadata.creationTime && (
+    (Date.now() - new Date(user.metadata.creationTime).getTime()) > 7 * 24 * 60 * 60 * 1000
+  );
+
+  const isPaywallVisible = showPaywall || systemShowPaywall || isTrialExpired;
+  const activeReviewContent = isTrialExpired ? {
+    title: t.paywall.trialEndedTitle,
+    subtitle: t.paywall.trialEndedSubtitle,
+    cta: t.paywall.plans.monthly
+  } : (systemShowPaywall ? PaywallLogic.getVariantContent(currentVariant) : undefined);
 
   const [showPlanConflictModal, setShowPlanConflictModal] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showJourneyModal, setShowJourneyModal] = useState(false);
   const [pendingAction, setPendingAction] = useState<{ type: 'quickStart', prefs: UserPreferences } | { type: 'navigate' } | null>(null);
 
-  const t = TRANSLATIONS[prefs.language];
+  const handleClosePaywall = () => {
+    if (isTrialExpired) return; // Block closing if trial ended
+    setShowPaywall(false);
+    closeSystemPaywall();
+  };
 
   // 1. Auth Listener
   useEffect(() => {
@@ -138,10 +148,12 @@ const AppContent: React.FC = () => {
     }
 
     if (user) {
+      setIsCheckingSubscription(true);
       // Check if user has active subscription
       StripeService.checkSubscription(user.uid).then(hasSubscription => {
         console.log('👤 APP: Status Premium:', hasSubscription ? 'ATIVO ✅' : 'INATIVO ❌');
         setIsPremium(hasSubscription);
+        setIsCheckingSubscription(false);
 
         // NÃO mostrar paywall aqui - deixar o onboarding controlar
         if (!hasSubscription) {
@@ -150,10 +162,11 @@ const AppContent: React.FC = () => {
         } else {
           console.log('✨ APP: Usuário já é Premium - Acesso liberado');
         }
-      });
+      }).catch(() => setIsCheckingSubscription(false));
     } else {
       // Not logged in
       setIsPremium(false);
+      setIsCheckingSubscription(false);
     }
   }, [user]);
 
@@ -592,14 +605,11 @@ const AppContent: React.FC = () => {
     <Layout lang={prefs.language} currentView={currentView} onViewChange={handleNavigationRequest}>
       {renderView()}
 
-      {/* Timer Widget (only shows if free user) */}
-      <TimerWidget />
-
       {/* Paywall Modal (System or Manual) */}
       {isPaywallVisible && (
         <Paywall
           lang={prefs.language}
-          onDismiss={handleClosePaywall}
+          onDismiss={isTrialExpired ? undefined : handleClosePaywall}
           variantContent={activeReviewContent}
           onPurchaseSuccess={() => {
             console.log('🎊 APP: Callback de sucesso recebido do Paywall');

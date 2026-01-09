@@ -434,7 +434,7 @@ const Dashboard: React.FC<DashboardProps> = ({
             <div className="relative z-10 max-w-sm">
               <div className="flex items-center gap-4 mb-5">
                 <div className="w-10 h-10 bg-emerald-500 text-white rounded-xl flex items-center justify-center text-lg shadow-lg">
-                  <i className="fa-solid fa-sparkles"></i>
+                  <i className="fa-solid fa-dove"></i>
                 </div>
                 <h3 className="text-2xl font-black serif italic tracking-tight">{t.chat.title}</h3>
               </div>

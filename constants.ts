@@ -163,6 +163,8 @@ export const TRANSLATIONS: Record<Language, any> = {
       subtitle: "Unlock the full power of divine wisdom. Unlimited access to stories, in-depth studies, and AI chat.",
       securePayment: "Secure Payment via Stripe • Terms of Use • Privacy",
       redirecting: "Redirecting to secure payment...",
+      trialEndedTitle: "Trial Period Ended",
+      trialEndedSubtitle: "Your 7-day free trial has expired. Subscribe now to continue your spiritual growth without limits.",
       features: [
         "Unlimited access to +100 Bible Stories",
         "Personalized AI Studies",
@@ -170,13 +172,13 @@ export const TRANSLATIONS: Record<Language, any> = {
         "Premium Neural Audio Narration"
       ],
       plans: {
+        trial: "7 Days Free Trial",
         monthly: "Premium Monthly",
         annual: "Premium Annual",
         month: "month",
         year: "year",
         save: "Save 45%",
-        cancel: "Cancel anytime",
-        lifetime: "One-time payment"
+        cancel: "Cancel anytime"
       }
     },
     plans: {
@@ -399,6 +401,8 @@ export const TRANSLATIONS: Record<Language, any> = {
       subtitle: "Desbloqueie todo o poder da sabedoria divina. Acesso ilimitado a histórias, estudos aprofundados e chat com IA.",
       securePayment: "Pagamento Seguro via Stripe • Termos de Uso • Privacidade",
       redirecting: "Redirecionando para pagamento seguro...",
+      trialEndedTitle: "Período de Teste Encerrado",
+      trialEndedSubtitle: "Seus 7 dias de teste grátis terminaram. Assine agora para continuar sua jornada espiritual com acesso ilimitado.",
       features: [
         "Acesso ilimitado a +100 Histórias Bíblicas",
         "Estudos Personalizados com IA",
@@ -406,13 +410,13 @@ export const TRANSLATIONS: Record<Language, any> = {
         "Narrações em Áudio Neural Premium"
       ],
       plans: {
+        trial: "Teste Grátis 7 Dias",
         monthly: "Premium Mensal",
         annual: "Premium Anual",
         month: "mês",
         year: "ano",
         save: "Economize 45%",
-        cancel: "Cancele quando quiser",
-        lifetime: "Pagamento único"
+        cancel: "Cancele quando quiser"
       }
     },
     plans: {
@@ -634,6 +638,8 @@ export const TRANSLATIONS: Record<Language, any> = {
       subtitle: "Desbloquea todo el poder de la sabiduría divina. Acceso ilimitado a historias, estudios profundos y chat con IA.",
       securePayment: "Pago Seguro vía Stripe • Términos de Uso • Privacidad",
       redirecting: "Redirigiendo al pago seguro...",
+      trialEndedTitle: "Periodo de Prueba Finalizado",
+      trialEndedSubtitle: "Tus 7 días de prueba gratuita han terminado. Suscríbete ahora para continuar tu crecimiento espiritual sin límites.",
       features: [
         "Acceso ilimitado a +100 Historias Bíblicas",
         "Estudios Personalizados con IA",
@@ -641,13 +647,13 @@ export const TRANSLATIONS: Record<Language, any> = {
         "Narraciones en Audio Neural Premium"
       ],
       plans: {
+        trial: "Prueba 7 Días Gratis",
         monthly: "Premium Mensal",
         annual: "Premium Anual",
         month: "mes",
         year: "año",
         save: "Ahorra 45%",
-        cancel: "Cancela cuando quieras",
-        lifetime: "Pago único"
+        cancel: "Cancela cuando quieras"
       }
     },
     plans: {
