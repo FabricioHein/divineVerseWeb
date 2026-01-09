@@ -428,6 +428,7 @@ const AppContent: React.FC = () => {
             plans={plans}
             lang={prefs.language}
             activityDates={activityDates}
+            readChapters={readChapters}
             onViewChange={handleNavigationRequest}
             onQuickStart={handleQuickStart}
             onSelectPlan={handleSetActivePlan}

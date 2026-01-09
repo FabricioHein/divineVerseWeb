@@ -71,8 +71,9 @@ export const TRANSLATIONS: Record<Language, any> = {
       resume: "Resume Study",
       featured: "Featured Plans",
       faithDays: "Faith Days",
-      streak: "fire days",
-      month: "Month"
+      streak: "streak",
+      month: "Month",
+      bibleStudy: "Word Study"
     },
     chat: {
       title: "Bible Assistant",
@@ -309,7 +310,8 @@ export const TRANSLATIONS: Record<Language, any> = {
       featured: "Planos em Destaque",
       faithDays: "Dias com Fé",
       streak: "dias de fogo",
-      month: "Mês"
+      month: "Mês",
+      bibleStudy: "Estudo da Palavra"
     },
     chat: {
       title: "Assistente Bíblico",
@@ -546,8 +548,9 @@ export const TRANSLATIONS: Record<Language, any> = {
       resume: "Reanudar Estudio",
       featured: "Planes Destacados",
       faithDays: "Días de Fe",
-      streak: "dias de fuego",
-      month: "Mes"
+      streak: "dias de racha",
+      month: "Mes",
+      bibleStudy: "Estudio de la Palabra"
     },
     chat: {
       title: "Asistente Bíblico",

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { StudyPlan, Language, Focus, View, Duration, TimeAvailability, ExperienceLevel, UserPreferences } from '../types';
 import { TRANSLATIONS } from '../constants';
 import FeatureLockOverlay from './FeatureLockOverlay';
+import BibleHook from './BibleHook';
 
 interface DashboardProps {
   activePlan: StudyPlan | null;
@@ -14,6 +15,7 @@ interface DashboardProps {
   isFeatureLocked?: boolean;
   onUnlockFeature?: () => void;
   onShowJourney: () => void;
+  readChapters: string[];
 }
 
 const Dashboard: React.FC<DashboardProps> = ({
@@ -26,7 +28,8 @@ const Dashboard: React.FC<DashboardProps> = ({
   onSelectPlan,
   isFeatureLocked = false,
   onUnlockFeature = () => { },
-  onShowJourney
+  onShowJourney,
+  readChapters
 }) => {
   const t = TRANSLATIONS[lang];
   const [isFullCalendarOpen, setIsFullCalendarOpen] = useState(false);
@@ -421,6 +424,19 @@ const Dashboard: React.FC<DashboardProps> = ({
               </button>
             ))}
           </div>
+        </FeatureLockOverlay>
+      </section>
+
+      {/* Bible Study Progress Hook */}
+      <section className="animate-in slide-in-from-bottom-8 duration-700 delay-400">
+        <div className="flex items-center gap-4 mb-6 px-2">
+          <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-900 whitespace-nowrap">
+            {t.dashboard.bibleStudy}
+          </h3>
+          <div className="h-px w-full bg-emerald-100/30"></div>
+        </div>
+        <FeatureLockOverlay isLocked={isFeatureLocked} onUnlock={onUnlockFeature} blurStrength="sm">
+          <BibleHook readChapters={readChapters} lang={lang} />
         </FeatureLockOverlay>
       </section>
 
