@@ -112,8 +112,7 @@ const AppContent: React.FC = () => {
         captureUserDeviceData(currentUser.uid);
         setCurrentView('dashboard');
 
-        // Show Journey Map on Login
-        requestAnimationFrame(() => setShowJourneyModal(true));
+        // Show Journey Map removed from here to follow manual/post-plan flow
       }
     });
     return () => unsubscribe();
@@ -265,6 +264,9 @@ const AppContent: React.FC = () => {
       setPlans(updatedPlans);
       setActivePlanId(newPlan.id);
       setCurrentView('study');
+
+      // Post-plan creation: Show Journey to encourage the user
+      setShowJourneyModal(true);
 
       saveUserData({
         plans: updatedPlans,

@@ -54,7 +54,7 @@ const PrayerCreator: React.FC<PrayerCreatorProps> = ({ lang, onClose, onSubmit, 
     const isEditing = !!initialData;
 
     return (
-        <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-end md:items-center justify-center p-0 md:p-4 animate-in fade-in duration-300">
+        <div className="fixed inset-0 z-[500] bg-black/80 backdrop-blur-md flex items-end md:items-center justify-center p-0 md:p-4 animate-in fade-in duration-300">
             <div className="bg-white w-full md:w-[400px] h-[90vh] md:h-[700px] md:max-h-[90vh] md:rounded-[2.5rem] rounded-t-[2rem] flex flex-col shadow-2xl overflow-hidden animate-in slide-in-from-bottom-10 duration-500">
 
                 {/* Header */}
