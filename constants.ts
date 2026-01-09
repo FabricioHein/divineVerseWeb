@@ -4,7 +4,7 @@ import { Language, Focus, Duration, TimeAvailability, ExperienceLevel } from './
 
 export const TRANSLATIONS: Record<Language, any> = {
   [Language.EN]: {
-    appTitle: "GracePath",
+    appTitle: "DivineVerse",
     tagline: "Your spiritual companion",
     nav: {
       dashboard: "Home",
@@ -140,7 +140,7 @@ export const TRANSLATIONS: Record<Language, any> = {
     login: {
       signInGoogle: "Sign in with Google",
       syncJourney: "Sync your journey across any device",
-      footer: "God's Glory in every step • GracePath 2025",
+      footer: "God's Glory in every step • DivineVerse 2025",
       errorConnection: "Connection failed. ",
       errorPopup: "The browser blocked the popup.",
       errorDomain: "Domain not authorized.",
@@ -216,10 +216,22 @@ export const TRANSLATIONS: Record<Language, any> = {
       { title: "Family Harmony", description: "Restoring love at home." }
     ],
     weekDays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-    weekDaysShort: ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+    weekDaysShort: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+    journey: {
+      title: "Your Spiritual Journey",
+      subtitle: "A path deep into God's heart.",
+      current: "Current Stage",
+      continue: "Continue Journey",
+      day1: { title: "The Seed", desc: "Commitment establishes the start." },
+      day7: { title: "The Root", desc: "First habit roots your faith." },
+      day30: { title: "The Stem", desc: "Consistency strengthens your core." },
+      day90: { title: "The Fruit", desc: "Maturity bears fruit for others." },
+      day180: { title: "The Branch", desc: "Your faith reaches and supports those around you." },
+      day365: { title: "The Harvest", desc: "A year of walking with God, a life transformed." }
+    }
   },
   [Language.PT_BR]: {
-    appTitle: "Caminho da Graça",
+    appTitle: "DivineVerse",
     tagline: "Seu companheiro espiritual",
     nav: {
       dashboard: "Início",
@@ -337,7 +349,7 @@ export const TRANSLATIONS: Record<Language, any> = {
     },
     settings: {
       profile: "Perfil",
-      preferences: "Preferências",
+      preferences: "Preferencias",
       nameLabel: "Seu Nome",
       save: "Salvar Ajustes",
       readingVoice: "Voz da Leitura",
@@ -356,7 +368,7 @@ export const TRANSLATIONS: Record<Language, any> = {
     login: {
       signInGoogle: "Entrar com Google",
       syncJourney: "Sincronize sua jornada em qualquer dispositivo",
-      footer: "A Glória de Deus em cada passo • GracePath 2025",
+      footer: "A Glória de Deus em cada passo • DivineVerse 2025",
       errorConnection: "Falha na conexão. ",
       errorPopup: "O navegador bloqueou o pop-up.",
       errorDomain: "Domínio não autorizado no Firebase Console.",
@@ -432,10 +444,22 @@ export const TRANSLATIONS: Record<Language, any> = {
       { title: "Harmonia Familiar", description: "Restaurando o amor no lar." }
     ],
     weekDays: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'],
-    weekDaysShort: ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
+    weekDaysShort: ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'],
+    journey: {
+      title: "Sua Jornada Espiritual",
+      subtitle: "Um caminho para o coração de Deus.",
+      current: "Fase Atual",
+      continue: "Continuar Jornada",
+      day1: { title: "A Semente", desc: "O compromisso estabelece o início." },
+      day7: { title: "A Raiz", desc: "O primeiro hábito enraíza a fé." },
+      day30: { title: "O Caule", desc: "Constância fortalece seu interior." },
+      day90: { title: "O Fruto", desc: "Maturidade gera frutos para outros." },
+      day180: { title: "O Ramo", desc: "Sua fé alcança e apoia aqueles ao seu redor." },
+      day365: { title: "A Colheita", desc: "Um ano caminhando com Deus, uma vida transformada." }
+    }
   },
   [Language.ES]: {
-    appTitle: "GraciaCamino",
+    appTitle: "DivineVerse",
     tagline: "Tu compañero espiritual",
     nav: {
       dashboard: "Inicio",
@@ -502,7 +526,7 @@ export const TRANSLATIONS: Record<Language, any> = {
       resume: "Reanudar Estudio",
       featured: "Planes Destacados",
       faithDays: "Días de Fe",
-      streak: "días de fuego",
+      streak: "dias de fuego",
       month: "Mes"
     },
     chat: {
@@ -571,7 +595,7 @@ export const TRANSLATIONS: Record<Language, any> = {
     login: {
       signInGoogle: "Entrar con Google",
       syncJourney: "Sincroniza tu viaje en cualquier dispositivo",
-      footer: "La Gloria de Dios en cada paso • GracePath 2025",
+      footer: "La Gloria de Dios en cada paso • DivineVerse 2025",
       errorConnection: "Error de conexión. ",
       errorPopup: "El navegador bloqueó la ventana emergente.",
       errorDomain: "Dominio no autorizado en Firebase.",
@@ -593,7 +617,7 @@ export const TRANSLATIONS: Record<Language, any> = {
         "Narraciones en Audio Neural Premium"
       ],
       plans: {
-        monthly: "Premium Mensual",
+        monthly: "Premium Mensal",
         annual: "Premium Anual",
         month: "mes",
         year: "año",
@@ -647,6 +671,18 @@ export const TRANSLATIONS: Record<Language, any> = {
       { title: "Armonía Familiar", description: "Restaurando el amor en el hogar." }
     ],
     weekDays: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'],
-    weekDaysShort: ['D', 'L', 'M', 'M', 'J', 'V', 'S']
+    weekDaysShort: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
+    journey: {
+      title: "Tu Jornada Espiritual",
+      subtitle: "Un camino hacia el corazón de Dios.",
+      current: "Etapa Actual",
+      continue: "Continuar Jornada",
+      day1: { title: "La Semilla", desc: "El compromiso establece el comienzo." },
+      day7: { title: "La Raíz", desc: "El primer hábito enraíza la fe." },
+      day30: { title: "El Tallo", desc: "La constancia fortalece tu interior." },
+      day90: { title: "El Fruto", desc: "La madurez da fruto para otros." },
+      day180: { title: "La Rama", desc: "Tu fe alcanza y apoya a quienes te rodean." },
+      day365: { title: "La Cosecha", desc: "Un año caminando con Dios, una vida transformada." }
+    }
   }
 };

@@ -13,6 +13,7 @@ interface DashboardProps {
   onSelectPlan: (planId: string) => void;
   isFeatureLocked?: boolean;
   onUnlockFeature?: () => void;
+  onShowJourney: () => void;
 }
 
 const Dashboard: React.FC<DashboardProps> = ({
@@ -24,7 +25,8 @@ const Dashboard: React.FC<DashboardProps> = ({
   onQuickStart,
   onSelectPlan,
   isFeatureLocked = false,
-  onUnlockFeature = () => { }
+  onUnlockFeature = () => { },
+  onShowJourney
 }) => {
   const t = TRANSLATIONS[lang];
   const [isFullCalendarOpen, setIsFullCalendarOpen] = useState(false);
@@ -240,6 +242,31 @@ const Dashboard: React.FC<DashboardProps> = ({
 
       {/* WEEKLY SCROLLING CALENDAR */}
       <section className="animate-in fade-in duration-700 delay-200">
+
+        {/* JOURNEY BUTTON - PROMINENT */}
+        <button
+          onClick={onShowJourney}
+          className="w-full mb-8 bg-gradient-to-r from-emerald-900 to-emerald-950 text-white p-5 rounded-[2.5rem] shadow-xl shadow-emerald-900/10 flex items-center justify-between group hover:scale-[1.02] transition-all relative overflow-hidden"
+        >
+          <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/3"></div>
+
+          <div className="flex items-center gap-4 relative z-10">
+            <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-amber-400 backdrop-blur-md border border-white/10">
+              <i className="fa-solid fa-map-location-dot text-xl"></i>
+            </div>
+            <div className="text-left">
+              <h4 className="font-bold text-base text-emerald-50 leading-tight">{t.journey.title}</h4>
+              <p className="text-[10px] font-black uppercase tracking-widest text-emerald-400/80 mt-1">
+                {t.journey.current}: <span className="text-amber-400">{activityDates.length} {t.day}s</span>
+              </p>
+            </div>
+          </div>
+
+          <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-emerald-200 group-hover:bg-white group-hover:text-emerald-900 transition-all">
+            <i className="fa-solid fa-arrow-right text-xs"></i>
+          </div>
+        </button>
+
         <div className="flex items-center justify-between mb-4 px-2">
           <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-900">{t.dashboard.dailyJourney}</h3>
           <div className="flex gap-1">
@@ -247,6 +274,29 @@ const Dashboard: React.FC<DashboardProps> = ({
             <div className="w-1 h-1 bg-emerald-100 rounded-full"></div>
           </div>
         </div>
+
+        {/* METRICS GRID - NEW ADDITION */}
+        <div className="grid grid-cols-2 gap-3 mb-6 px-2">
+          <div className="bg-emerald-50/50 border border-emerald-100 p-4 rounded-2xl flex items-center justify-between">
+            <div>
+              <p className="text-[9px] font-black uppercase tracking-widest text-emerald-900/40 mb-1">{t.dashboard.streak}</p>
+              <span className="text-2xl font-black text-amber-500">{activityDates.length}</span>
+            </div>
+            <div className="w-10 h-10 bg-amber-100 text-amber-500 rounded-full flex items-center justify-center text-sm">
+              <i className="fa-solid fa-fire"></i>
+            </div>
+          </div>
+          <div className="bg-emerald-50/50 border border-emerald-100 p-4 rounded-2xl flex items-center justify-between">
+            <div>
+              <p className="text-[9px] font-black uppercase tracking-widest text-emerald-900/40 mb-1">{t.prayers.prayedCount}</p>
+              <span className="text-2xl font-black text-emerald-600">12</span> {/* Mocked for now until connected to context */}
+            </div>
+            <div className="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-sm">
+              <i className="fa-solid fa-hands-praying"></i>
+            </div>
+          </div>
+        </div>
+
         {renderWeeklyScroll()}
       </section>
 

@@ -58,7 +58,7 @@ const Layout: React.FC<LayoutProps> = ({ children, lang, currentView, onViewChan
           </nav>
 
           <div className="mt-auto pt-8 border-t border-white/5 opacity-30 text-[9px] uppercase font-bold tracking-widest text-center">
-            &copy; GracePath MMXXV
+            &copy; DivineVerse MMXXV
           </div>
         </aside>
       )}

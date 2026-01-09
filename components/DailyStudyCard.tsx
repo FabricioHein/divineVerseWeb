@@ -26,6 +26,8 @@ const DailyStudyCard: React.FC<DailyStudyCardProps> = ({ study, lang, isComplete
   const [fontSize, setFontSize] = useState(1);
   const [volume, setVolume] = useState(0.8);
 
+  const [showCompletionMessage, setShowCompletionMessage] = useState(false);
+
   useEffect(() => {
     return () => stopTTS();
   }, []);
@@ -34,6 +36,18 @@ const DailyStudyCard: React.FC<DailyStudyCardProps> = ({ study, lang, isComplete
     stopTTS();
     setPlayingSection(null);
     setAudioLoading(false);
+  };
+
+  const handleToggleCompleteStudy = () => {
+    onToggleComplete();
+
+    if (!isCompleted) {
+      setShowCompletionMessage(true);
+      setTimeout(() => {
+        setShowCompletionMessage(false);
+        if (onNext) onNext();
+      }, 3000);
+    }
   };
 
   const playAudio = async (section: string, text: string) => {
@@ -190,6 +204,29 @@ const DailyStudyCard: React.FC<DailyStudyCardProps> = ({ study, lang, isComplete
         </div>
       </div>
 
+      {/* Completion Overlay */}
+      {showCompletionMessage && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-emerald-950/80 backdrop-blur-md animate-in fade-in duration-500">
+          <div className="bg-white rounded-[3rem] p-8 md:p-12 text-center max-w-sm w-full shadow-2xl animate-in zoom-in-95 duration-500 border-4 border-emerald-100">
+            <div className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6 text-emerald-600 text-3xl shadow-lg shadow-emerald-500/20">
+              <i className="fa-solid fa-check-double animate-bounce"></i>
+            </div>
+            <h3 className="text-2xl font-black serif italic text-emerald-950 mb-3">{t.bible.completed}</h3>
+            <p className="text-emerald-700/60 font-medium leading-relaxed mb-8">
+              "{t.bible.completionQuote}"
+              <br />
+              <span className="text-xs uppercase font-black tracking-widest mt-2 block opacity-50">- {t.bible.completionReference}</span>
+            </p>
+            <div className="w-full bg-emerald-50 h-1.5 rounded-full overflow-hidden">
+              <div className="h-full bg-emerald-500 animate-[width_3s_linear_forwards] w-0"></div>
+            </div>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-950/30 mt-4">
+              {onNext ? t.bible.nextChapter : t.finishPlan}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Floating Action Dock (Same as BibleReader) */}
       <div className="fixed bottom-[calc(90px+env(safe-area-inset-bottom))] left-4 right-4 z-40 md:w-auto md:left-1/2 md:-translate-x-1/2 md:bottom-10">
         <div className="bg-[#061a14]/90 backdrop-blur-xl p-2 rounded-2xl flex items-center justify-between gap-2 shadow-2xl shadow-emerald-900/20 border border-white/10 md:px-4">
@@ -224,7 +261,7 @@ const DailyStudyCard: React.FC<DailyStudyCardProps> = ({ study, lang, isComplete
 
           {/* Mark Read/Complete */}
           <button
-            onClick={onToggleComplete}
+            onClick={handleToggleCompleteStudy}
             className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all ${isCompleted ? 'text-emerald-400 bg-emerald-500/20' : 'text-emerald-100/50 hover:bg-white/10'}`}
           >
             <i className={`fa-solid ${isCompleted ? 'fa-check-circle' : 'fa-circle-check'}`}></i>

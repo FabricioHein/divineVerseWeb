@@ -12,7 +12,7 @@ interface BibleReaderProps {
   voice?: string;
 }
 
-const READ_CHAPTERS_KEY = 'gracepath_read_chapters'; // We can remove this later or ignore it
+const READ_CHAPTERS_KEY = 'DivineVerse_read_chapters'; // We can remove this later or ignore it
 
 const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapters, onToggleRead, voice }) => {
   const t = TRANSLATIONS[lang];

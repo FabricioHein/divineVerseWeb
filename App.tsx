@@ -24,6 +24,7 @@ import { PaywallSystemProvider, usePaywallSystem } from './contexts/PaywallSyste
 import { PaywallLogic } from './services/paywallLogic';
 import TimerWidget from './components/TimerWidget';
 import FeatureLockOverlay from './components/FeatureLockOverlay';
+import SpiritualJourneyModal from './components/SpiritualJourneyModal';
 import { captureUserDeviceData } from './services/trackingService';
 
 const AppContent: React.FC = () => {
@@ -95,6 +96,7 @@ const AppContent: React.FC = () => {
 
   const [showPlanConflictModal, setShowPlanConflictModal] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [showJourneyModal, setShowJourneyModal] = useState(false);
   const [pendingAction, setPendingAction] = useState<{ type: 'quickStart', prefs: UserPreferences } | { type: 'navigate' } | null>(null);
 
   const t = TRANSLATIONS[prefs.language];
@@ -109,6 +111,9 @@ const AppContent: React.FC = () => {
         // Capture device data on login
         captureUserDeviceData(currentUser.uid);
         setCurrentView('dashboard');
+
+        // Show Journey Map on Login
+        requestAnimationFrame(() => setShowJourneyModal(true));
       }
     });
     return () => unsubscribe();
@@ -411,6 +416,7 @@ const AppContent: React.FC = () => {
             onViewChange={handleNavigationRequest}
             onQuickStart={handleQuickStart}
             onSelectPlan={handleSetActivePlan}
+            onShowJourney={() => setShowJourneyModal(true)}
           />
         );
       case 'chat':
@@ -476,6 +482,7 @@ const AppContent: React.FC = () => {
             onViewChange={handleNavigationRequest}
             onQuickStart={handleQuickStart}
             onSelectPlan={handleSetActivePlan}
+            onShowJourney={() => setShowJourneyModal(true)}
           />
         );
       case 'settings':
@@ -484,6 +491,9 @@ const AppContent: React.FC = () => {
             <header>
               <h2 className="text-4xl font-black text-emerald-950 serif italic">{t.nav.settings}</h2>
             </header>
+
+            {/* JOURNEY BUTTON REMOVED (Moved to Dashboard) */}
+
             <section className="bg-white p-10 rounded-[3rem] space-y-8 shadow-xl shadow-emerald-900/5 border border-emerald-50">
               <div>
                 <label className="block text-xs font-black uppercase tracking-[0.2em] text-emerald-700/40 mb-3">{t.settings.nameLabel}</label>
@@ -598,6 +608,15 @@ const AppContent: React.FC = () => {
             if (eventId) PaywallLogic.logClick(eventId);
             console.log('✅ APP: Assinatura finalizada com sucesso! Usuário agora tem acesso Premium');
           }}
+        />
+      )}
+
+      {/* Spiritual Journey Modal */}
+      {showJourneyModal && (
+        <SpiritualJourneyModal
+          lang={prefs.language}
+          activityDays={activityDates.length}
+          onClose={() => setShowJourneyModal(false)}
         />
       )}
 
