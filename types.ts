@@ -42,6 +42,13 @@ export interface Message {
   text: string;
 }
 
+export interface Conversation {
+  id: string;
+  title: string;
+  messages: Message[];
+  lastMessageAt: number;
+}
+
 export interface UserPreferences {
   language: Language;
   focus: Focus;

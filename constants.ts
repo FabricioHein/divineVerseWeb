@@ -87,6 +87,8 @@ export const TRANSLATIONS: Record<Language, any> = {
       wordOfLife: "Word of Life",
       consulting: "Consulting the Scriptures",
       footer: "Responses grounded on the Unshakable Rock",
+      history: "History",
+      newChat: "New Conversation",
       actions: {
         pray: "Pray for me",
         verse: "Verse of the Day",
@@ -112,6 +114,7 @@ export const TRANSLATIONS: Record<Language, any> = {
       voiceVolume: "Voice Volume",
       voiceLabel: "Voice",
       nextChapter: "Next Chapter...",
+      resumeReading: "Continue Reading",
       completionQuote: "Thy word is a lamp unto my feet, and a light unto my path.",
       completionReference: "Psalm 119:105"
     },
@@ -325,6 +328,8 @@ export const TRANSLATIONS: Record<Language, any> = {
       wordOfLife: "Palavra de Vida",
       consulting: "Consultando as Escrituras",
       footer: "Respostas fundamentadas na Rocha Inabalável",
+      history: "Histórico",
+      newChat: "Nova Conversa",
       actions: {
         pray: "Ore por mim",
         verse: "Versículo do Dia",
@@ -350,6 +355,7 @@ export const TRANSLATIONS: Record<Language, any> = {
       voiceVolume: "Volume da Narracão",
       voiceLabel: "Voz",
       nextChapter: "Próximo Capítulo...",
+      resumeReading: "Continuar Lendo",
       completionQuote: "Lâmpada para os meus pés é a tua palavra e luz para os meus caminhos.",
       completionReference: "Salmos 119:105"
     },
@@ -564,6 +570,8 @@ export const TRANSLATIONS: Record<Language, any> = {
       wordOfLife: "Palabra de Vida",
       consulting: "Consultando las Escrituras",
       footer: "Respuestas fundamentadas en la Roca Inconmovible",
+      history: "Historial",
+      newChat: "Nueva Conversación",
       actions: {
         pray: "Ora por mí",
         verse: "Versículo del Día",
@@ -589,6 +597,7 @@ export const TRANSLATIONS: Record<Language, any> = {
       voiceVolume: "Volumen de Narración",
       voiceLabel: "Voz",
       nextChapter: "Siguiente Capítulo...",
+      resumeReading: "Continuar Leyendo",
       completionQuote: "Lámpara es a mis pies tu palabra, y lumbrera a mi camino.",
       completionReference: "Salmos 119:105"
     },

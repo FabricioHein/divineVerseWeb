@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { UserPreferences, StudyPlan, Language, Focus, Duration, TimeAvailability, ExperienceLevel, View } from './types';
+import { UserPreferences, StudyPlan, Language, Focus, Duration, TimeAvailability, ExperienceLevel, View, BibleBook, BibleChapter, Conversation, Message } from './types';
 import Layout from './components/Layout';
 import Dashboard from './components/Dashboard';
 import StudyPlanSelector from './components/StudyPlanSelector';
@@ -51,6 +51,9 @@ const AppContent: React.FC = () => {
 
   const [chatHistory, setChatHistory] = useState<any[]>([]);
   const [availableVoices, setAvailableVoices] = useState<TTSVoice[]>([]);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
+  const [lastRead, setLastRead] = useState<{ book: BibleBook; chapter: BibleChapter } | null>(null);
 
   const [isPremium, setIsPremium] = useState(false);
   const [isCheckingSubscription, setIsCheckingSubscription] = useState(true);
@@ -195,6 +198,23 @@ const AppContent: React.FC = () => {
         if (data.activityDates) setActivityDates(data.activityDates);
         if (data.readChapters) setReadChapters(data.readChapters);
         if (data.chatHistory) setChatHistory(data.chatHistory);
+        if (data.lastRead) setLastRead(data.lastRead);
+
+        if (data.conversations) {
+          setConversations(data.conversations);
+          if (data.activeConversationId) setActiveConversationId(data.activeConversationId);
+          else if (data.conversations.length > 0) setActiveConversationId(data.conversations[0].id);
+        } else if (data.chatHistory && data.chatHistory.length > 0) {
+          // Migrate chatHistory to first conversation
+          const migratedConv: Conversation = {
+            id: 'legacy-chat',
+            title: 'Conversa Anterior',
+            messages: data.chatHistory,
+            lastMessageAt: Date.now()
+          };
+          setConversations([migratedConv]);
+          setActiveConversationId(migratedConv.id);
+        }
       }
     });
 
@@ -211,11 +231,22 @@ const AppContent: React.FC = () => {
         }
         if (data.activityDates) setActivityDates(data.activityDates);
         if (data.readChapters) setReadChapters(data.readChapters);
+        if (data.lastRead) setLastRead(data.lastRead);
+        if (data.conversations) setConversations(data.conversations);
       }
     });
 
     return () => unsubSnap();
   }, [user]);
+
+  // Effect to ensure an active conversation exists when entering chat
+  useEffect(() => {
+    if (currentView === 'chat' && conversations.length === 0) {
+      handleNewConversation();
+    } else if (currentView === 'chat' && !activeConversationId && conversations.length > 0) {
+      setActiveConversationId(conversations[0].id);
+    }
+  }, [currentView, conversations.length, activeConversationId]);
 
   // Effect to set active day when active plan changes
   useEffect(() => {
@@ -264,6 +295,51 @@ const AppContent: React.FC = () => {
   const handleUpdateChat = (newMessages: any[]) => {
     setChatHistory(newMessages);
     saveUserData({ chatHistory: newMessages });
+
+    // Also update current conversation if exists
+    if (activeConversationId) {
+      handleUpdateConversation(activeConversationId, newMessages);
+    }
+  };
+
+  const handleUpdateConversation = (id: string, messages: Message[]) => {
+    const updated = conversations.map(c => {
+      if (c.id === id) {
+        let title = c.title;
+        // If it's the first real user message, update the title
+        if (c.messages.length === 0 && messages.length > 0) {
+          title = messages[0].text.substring(0, 30) + (messages[0].text.length > 30 ? '...' : '');
+        }
+        return { ...c, messages, title, lastMessageAt: Date.now() };
+      }
+      return c;
+    });
+    setConversations(updated);
+    saveUserData({ conversations: updated });
+  };
+
+  const handleNewConversation = () => {
+    const newConv: Conversation = {
+      id: Math.random().toString(36).substr(2, 9),
+      title: `Conversa ${new Date().toLocaleDateString(prefs.language)}`,
+      messages: [],
+      lastMessageAt: Date.now()
+    };
+    const updated = [newConv, ...conversations];
+    setConversations(updated);
+    setActiveConversationId(newConv.id);
+    saveUserData({ conversations: updated, activeConversationId: newConv.id });
+  };
+
+  const handleSelectConversation = (id: string) => {
+    setActiveConversationId(id);
+    saveUserData({ activeConversationId: id });
+  };
+
+  const handleUpdateLastRead = (book: BibleBook, chapter: BibleChapter) => {
+    const data = { book, chapter };
+    setLastRead(data);
+    saveUserData({ lastRead: data });
   };
 
   const handleGenerate = async (customPrefs?: UserPreferences) => {
@@ -436,9 +512,25 @@ const AppContent: React.FC = () => {
           />
         );
       case 'chat':
-        return <BibleChat lang={prefs.language} onBack={() => setCurrentView('dashboard')} history={chatHistory} onUpdateHistory={handleUpdateChat} />;
+        return <BibleChat
+          lang={prefs.language}
+          onBack={() => setCurrentView('dashboard')}
+          conversations={conversations}
+          activeId={activeConversationId}
+          onSelectConversation={handleSelectConversation}
+          onNewConversation={handleNewConversation}
+          onUpdateConversation={handleUpdateConversation}
+        />;
       case 'bible':
-        return <BibleReader lang={prefs.language} onActivity={logActivity} readChapters={readChapters} onToggleRead={handleToggleReadChapter} voice={prefs.voice} />;
+        return <BibleReader
+          lang={prefs.language}
+          onActivity={logActivity}
+          readChapters={readChapters}
+          onToggleRead={handleToggleReadChapter}
+          voice={prefs.voice}
+          lastRead={lastRead}
+          onUpdateLastRead={handleUpdateLastRead}
+        />;
       case 'content':
         return <ContentHub lang={prefs.language} voice={prefs.voice} />;
       case 'prayers':

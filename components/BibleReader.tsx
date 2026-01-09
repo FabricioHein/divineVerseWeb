@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Language, BibleBook, BibleChapter, BibleContent, Verse, BibleVersion } from '../types';
 import { TRANSLATIONS } from '../constants';
-import { getBibleId, getBibleBooks, getBookChapters, getChapterContent, getTestament, getAvailableBibles } from '../services/bibleApiService';
+import { getBibleId, getBibleBooks, getBookChapters, getChapterContent, getTestament, getAvailableBibles, BIBLE_BOOK_CHAPTER_COUNTS } from '../services/bibleApiService';
 import { speakTTS, stopTTS, getBrowserVoices, TTSVoice } from '../services/ttsService';
 
 interface BibleReaderProps {
@@ -10,11 +10,13 @@ interface BibleReaderProps {
   readChapters: string[];
   onToggleRead: (chapterId: string) => void;
   voice?: string;
+  lastRead?: { book: BibleBook; chapter: BibleChapter } | null;
+  onUpdateLastRead?: (book: BibleBook, chapter: BibleChapter) => void;
 }
 
 const READ_CHAPTERS_KEY = 'DivineVerse_read_chapters'; // We can remove this later or ignore it
 
-const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapters, onToggleRead, voice }) => {
+const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapters, onToggleRead, voice, lastRead, onUpdateLastRead }) => {
   const t = TRANSLATIONS[lang];
   // const bibleId = getBibleId(lang); // Replaced by state
 
@@ -167,7 +169,7 @@ const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapter
     }
   };
 
-  const handleSelectChapter = async (chapter: BibleChapter) => {
+  const handleSelectChapter = async (chapter: BibleChapter, overrideBook?: BibleBook) => {
     if (!selectedBibleVersion) return;
     stopAudio();
     setSelectedChapter(chapter);
@@ -177,10 +179,31 @@ const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapter
       const parsed = parseVerses(data.content);
       setVerses(parsed);
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      const currentBook = overrideBook || selectedBook;
+      if (currentBook && onUpdateLastRead) {
+        onUpdateLastRead(currentBook, chapter);
+      }
     } catch (err) {
       setError("Error loading content.");
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleResumeReading = async () => {
+    if (lastRead && lastRead.book && lastRead.chapter) {
+      setSelectedBook(lastRead.book);
+      // We need to load chapters for this book first to ensure consistency
+      setIsLoading(true);
+      try {
+        const data = await getBookChapters(selectedBibleVersion!, lastRead.book.id);
+        setChapters(data);
+        handleSelectChapter(lastRead.chapter, lastRead.book);
+      } catch (err) {
+        setError("Error resuming reading.");
+      } finally {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -229,6 +252,13 @@ const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapter
   const currentIndex = selectedChapter ? chapters.findIndex(c => c.id === selectedChapter.id) : -1;
   const hasNext = currentIndex < chapters.length - 1;
   const hasPrev = currentIndex > 0;
+
+  const isBookCompleted = (bookId: string) => {
+    const totalChapters = BIBLE_BOOK_CHAPTER_COUNTS[bookId];
+    if (!totalChapters) return false;
+    const countRead = readChapters.filter(id => id.startsWith(bookId + '.')).length;
+    return countRead >= totalChapters;
+  };
 
   if (selectedChapter && verses.length > 0) {
     const isRead = readChapters.includes(selectedChapter.id);
@@ -503,6 +533,29 @@ const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapter
         )}
       </div>
 
+      {/* Resume Reading Section */}
+      {lastRead && lastRead.book && lastRead.chapter && !selectedBook && (
+        <div className="bg-emerald-950 text-white p-6 md:p-8 rounded-[3.5rem] shadow-2xl relative overflow-hidden group cursor-pointer border border-emerald-500/20"
+          onClick={handleResumeReading}>
+          <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/3"></div>
+          <div className="relative z-10 flex items-center justify-between">
+            <div className="flex items-center gap-5">
+              <div className="w-14 h-14 bg-emerald-500/20 backdrop-blur-md rounded-2xl flex items-center justify-center text-emerald-400 border border-emerald-500/30">
+                <i className="fa-solid fa-bookmark text-xl"></i>
+              </div>
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-400/80 mb-1 block">{t.bible.resumeReading}</span>
+                <h4 className="text-xl font-black serif italic">{lastRead.book.name} {lastRead.chapter.number}</h4>
+              </div>
+            </div>
+            <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-emerald-200 group-hover:bg-white group-hover:text-emerald-900 transition-all">
+              <i className="fa-solid fa-arrow-right"></i>
+            </div>
+          </div>
+        </div>
+      )}
+
+
       {isLoading && books.length === 0 ? (
         <div className="text-center p-32 space-y-6 bg-white rounded-[4rem] border border-emerald-50">
           <div className="w-16 h-16 rounded-full border-4 border-emerald-50 border-t-emerald-600 animate-spin mx-auto"></div>
@@ -516,19 +569,33 @@ const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapter
               <div className="h-px w-full bg-emerald-100/50"></div>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {oldTestament.map((book) => (
-                <button
-                  key={book.id}
-                  onClick={() => handleSelectBook(book)}
-                  className="bg-white border border-transparent p-6 rounded-3xl text-left font-black text-[#1a2e28] hover:border-emerald-500 hover:shadow-2xl hover:shadow-emerald-900/10 transition-all shadow-sm flex justify-between items-center group relative overflow-hidden"
-                >
-                  <span className="truncate pr-2 z-10">{book.name}</span>
-                  <i className="fa-solid fa-chevron-right text-[10px] text-emerald-100 group-hover:text-emerald-500 transition-colors z-10"></i>
-                  <div className="absolute -right-2 -bottom-2 text-6xl opacity-[0.02] -rotate-12 group-hover:rotate-0 transition-transform">
-                    <i className="fa-solid fa-book-open"></i>
-                  </div>
-                </button>
-              ))}
+              {oldTestament.map((book) => {
+                const isCompleted = isBookCompleted(book.id);
+                return (
+                  <button
+                    key={book.id}
+                    onClick={() => handleSelectBook(book)}
+                    className={`p-6 rounded-3xl text-left font-black transition-all shadow-sm flex justify-between items-center group relative overflow-hidden border-2
+                      ${isCompleted
+                        ? 'bg-emerald-100 border-emerald-200 text-emerald-800 shadow-xl shadow-emerald-900/5'
+                        : 'bg-white border-transparent text-[#1a2e28] hover:border-emerald-500 hover:shadow-2xl hover:shadow-emerald-900/10'
+                      }`}
+                  >
+                    <div className="flex flex-col z-10">
+                      <span className="truncate pr-2">{book.name}</span>
+                      {isCompleted && (
+                        <span className="text-[8px] uppercase tracking-widest text-emerald-600 mt-1">
+                          <i className="fa-solid fa-circle-check mr-1"></i> {t.completed}
+                        </span>
+                      )}
+                    </div>
+                    <i className={`fa-solid fa-chevron-right text-[10px] transition-colors z-10 ${isCompleted ? 'text-emerald-500' : 'text-emerald-100 group-hover:text-emerald-500'}`}></i>
+                    <div className={`absolute -right-2 -bottom-2 text-6xl -rotate-12 group-hover:rotate-0 transition-transform ${isCompleted ? 'text-emerald-500/10' : 'opacity-[0.02]'}`}>
+                      <i className="fa-solid fa-book-open"></i>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </section>
 
@@ -538,19 +605,33 @@ const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapter
               <div className="h-px w-full bg-emerald-100/50"></div>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {newTestament.map((book) => (
-                <button
-                  key={book.id}
-                  onClick={() => handleSelectBook(book)}
-                  className="bg-white border border-transparent p-6 rounded-3xl text-left font-black text-[#1a2e28] hover:border-emerald-500 hover:shadow-2xl hover:shadow-emerald-900/10 transition-all shadow-sm flex justify-between items-center group relative overflow-hidden"
-                >
-                  <span className="truncate pr-2 z-10">{book.name}</span>
-                  <i className="fa-solid fa-chevron-right text-[10px] text-emerald-100 group-hover:text-emerald-500 transition-colors z-10"></i>
-                  <div className="absolute -right-2 -bottom-2 text-6xl opacity-[0.02] -rotate-12 group-hover:rotate-0 transition-transform">
-                    <i className="fa-solid fa-dove"></i>
-                  </div>
-                </button>
-              ))}
+              {newTestament.map((book) => {
+                const isCompleted = isBookCompleted(book.id);
+                return (
+                  <button
+                    key={book.id}
+                    onClick={() => handleSelectBook(book)}
+                    className={`p-6 rounded-3xl text-left font-black transition-all shadow-sm flex justify-between items-center group relative overflow-hidden border-2
+                      ${isCompleted
+                        ? 'bg-emerald-100 border-emerald-200 text-emerald-800 shadow-xl shadow-emerald-900/5'
+                        : 'bg-white border-transparent text-[#1a2e28] hover:border-emerald-500 hover:shadow-2xl hover:shadow-emerald-900/10'
+                      }`}
+                  >
+                    <div className="flex flex-col z-10">
+                      <span className="truncate pr-2">{book.name}</span>
+                      {isCompleted && (
+                        <span className="text-[8px] uppercase tracking-widest text-emerald-600 mt-1">
+                          <i className="fa-solid fa-circle-check mr-1"></i> {t.completed}
+                        </span>
+                      )}
+                    </div>
+                    <i className={`fa-solid fa-chevron-right text-[10px] transition-colors z-10 ${isCompleted ? 'text-emerald-500' : 'text-emerald-100 group-hover:text-emerald-500'}`}></i>
+                    <div className={`absolute -right-2 -bottom-2 text-6xl -rotate-12 group-hover:rotate-0 transition-transform ${isCompleted ? 'text-emerald-500/10' : 'opacity-[0.02]'}`}>
+                      <i className="fa-solid fa-dove"></i>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </section>
         </div>
