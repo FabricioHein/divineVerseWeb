@@ -300,11 +300,13 @@ const BibleReader: React.FC<BibleReaderProps> = ({ lang, onActivity, readChapter
                 className="group p-2 md:p-5 rounded-2xl md:rounded-3xl hover:bg-white transition-all duration-300 flex gap-3 md:gap-6 border border-transparent hover:border-emerald-50 hover:shadow-xl hover:shadow-emerald-900/5 items-start"
               >
                 <span className="text-[10px] font-black text-emerald-600/50 w-6 md:w-8 pt-1.5 md:pt-2.5 text-right font-mono italic shrink-0">{verse.number}</span>
-                <p className={`flex-1 text-[#1a2e28] transition-all duration-300 serif tracking-wide group-hover:text-black selection:bg-emerald-100 ${fontSize === 0 ? 'text-base leading-relaxed' :
-                  fontSize === 1 ? 'text-lg leading-relaxed' :
-                    fontSize === 2 ? 'text-xl leading-loose' :
-                      'text-2xl leading-loose'
-                  }`}>
+                <p
+                  style={{ textAlign: 'justify' }}
+                  className={`flex-1 text-[#1a2e28] transition-all duration-300 serif tracking-wide group-hover:text-black selection:bg-emerald-100 ${fontSize === 0 ? 'text-base leading-relaxed' :
+                    fontSize === 1 ? 'text-lg leading-relaxed' :
+                      fontSize === 2 ? 'text-xl leading-loose' :
+                        'text-2xl leading-loose'
+                    }`}>
                   {verse.text}
                 </p>
                 <button

@@ -117,15 +117,18 @@ const AppContent: React.FC = () => {
   // 1. Auth Listener
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      console.log("👤 AUTH: Estado alterado:", currentUser ? `Logado (${currentUser.email || (currentUser.isAnonymous ? 'Anônimo' : 'Sem Email')})` : "Deslogado");
       setUser(currentUser);
       setAuthLoading(false);
 
       if (currentUser) {
         // Capture device data on login
         captureUserDeviceData(currentUser.uid);
-        setCurrentView('dashboard');
-
-        // Show Journey Map removed from here to follow manual/post-plan flow
+        // Só mudar para dashboard se não estiver vindo de um redirecionamento de sucesso
+        const urlParams = new URLSearchParams(window.location.search);
+        if (!urlParams.get('success')) {
+          setCurrentView('dashboard');
+        }
       }
     });
     return () => unsubscribe();
@@ -704,6 +707,7 @@ const AppContent: React.FC = () => {
           lang={prefs.language}
           onDismiss={isTrialExpired ? undefined : handleClosePaywall}
           variantContent={activeReviewContent}
+          onLogout={() => auth.signOut()}
           onPurchaseSuccess={() => {
             console.log('🎊 APP: Callback de sucesso recebido do Paywall');
             console.log('🔓 APP: Ativando status Premium...');

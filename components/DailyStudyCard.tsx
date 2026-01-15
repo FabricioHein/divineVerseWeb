@@ -160,7 +160,9 @@ const DailyStudyCard: React.FC<DailyStudyCardProps> = ({ study, lang, isComplete
               </h4>
               {renderPlayButton('devotional', study.devotional)}
             </div>
-            <p className="text-[#1a2e28] leading-[1.8] font-medium">
+            <p
+              style={{ textAlign: 'justify' }}
+              className="text-[#1a2e28] leading-[1.8] font-medium">
               {study.devotional}
             </p>
           </section>
@@ -182,7 +184,9 @@ const DailyStudyCard: React.FC<DailyStudyCardProps> = ({ study, lang, isComplete
                 </h4>
                 {renderPlayButton('prayer', study.prayerSuggestion)}
               </div>
-              <p className="text-blue-900 leading-relaxed font-medium">
+              <p
+                style={{ textAlign: 'justify' }}
+                className="text-blue-900 leading-relaxed font-medium">
                 {study.prayerSuggestion}
               </p>
             </section>

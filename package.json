@@ -7,9 +7,17 @@
     "dev": "vite",
     "build": "vite build",
     "deploy": "vite build && firebase deploy",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:web": "npm run build",
+    "build:assets": "npx capacitor-assets generate",
+    "cap:sync:android": "npx cap sync android",
+    "build:aab": "cd android && gradlew bundleRelease",
+    "build:android": "npm run build:web && npm run build:assets && npm run cap:sync:android && npm run build:aab"
   },
   "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
     "@google/genai": "^1.34.0",
     "@revenuecat/purchases-js": "^1.23.0",
     "firebase": "^12.7.0",
@@ -17,6 +25,7 @@
     "react-dom": "^19.2.3"
   },
   "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
     "@types/node": "^22.14.0",
     "@vitejs/plugin-react": "^5.0.0",
     "typescript": "~5.8.2",

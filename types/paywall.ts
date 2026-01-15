@@ -73,4 +73,5 @@ export interface PaywallComponentProps {
     lang: Language;
     onDismiss?: () => void;
     onPurchaseSuccess: () => void;
+    onLogout?: () => void;
 }

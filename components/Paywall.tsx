@@ -7,6 +7,7 @@ import { TRANSLATIONS } from '../constants';
 interface PaywallProps {
     onDismiss?: () => void;
     onPurchaseSuccess: () => void;
+    onLogout?: () => void; // Adicionado onLogout
     lang: Language;
     variantContent?: {
         title: string;
@@ -15,7 +16,7 @@ interface PaywallProps {
     };
 }
 
-const Paywall: React.FC<PaywallProps> = ({ onDismiss, onPurchaseSuccess, lang, variantContent }) => {
+const Paywall: React.FC<PaywallProps> = ({ onDismiss, onPurchaseSuccess, onLogout, lang, variantContent }) => {
     const [loading, setLoading] = useState(false);
     const [loadingPlans, setLoadingPlans] = useState(true);
     const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
@@ -90,10 +91,26 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, onPurchaseSuccess, lang, v
             {/* Right / Bottom Content Section */}
             <div className="w-full md:w-1/2 flex flex-col justify-center p-8 md:p-14 bg-[#061a14]">
                 {onDismiss && (
-                    <button onClick={onDismiss} className="absolute top-6 right-6 text-white/30 hover:text-white transition-colors">
+                    <button onClick={onDismiss} className="absolute top-6 right-6 text-white/30 hover:text-white transition-colors z-10">
                         <i className="fa-solid fa-xmark text-2xl"></i>
                     </button>
                 )}
+
+                {/* Status de Login e Botão Sair */}
+                <div className="absolute top-6 left-6 flex items-center gap-4 z-10">
+                    <div className="flex flex-col">
+                        <span className="text-[10px] font-black uppercase tracking-widest text-emerald-500/60 leading-none mb-1">Logado como</span>
+                        <span className="text-xs font-bold text-white/80">{auth.currentUser?.email || 'Usuário'}</span>
+                    </div>
+                    {onLogout && (
+                        <button
+                            onClick={onLogout}
+                            className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all text-red-400 hover:text-red-300"
+                        >
+                            <i className="fa-solid fa-right-from-bracket mr-2"></i> {t.settings.logout}
+                        </button>
+                    )}
+                </div>
 
                 <div className="flex flex-col gap-6 mb-8">
                     {t.paywall.features.slice(0, 4).map((feature: string, idx: number) => (

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Language } from '../types';
 import { TRANSLATIONS } from '../constants';
 import { signInWithGoogle, signInWithEmail, signUpWithEmail } from '../services/firebase';
+import logo from '../assets/logo.png';
 
 interface LoginProps {
   lang: Language;
@@ -85,9 +86,7 @@ const Login: React.FC<LoginProps> = ({ lang }) => {
 
         {/* Header Section */}
         <div className="mb-8 space-y-4">
-          <div className="w-16 h-16 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-3xl flex items-center justify-center mx-auto shadow-2xl shadow-emerald-500/20 rotate-3 transform transition-transform hover:rotate-6">
-            <i className="fa-solid fa-cross text-white text-2xl"></i>
-          </div>
+          <img src={logo} alt="DivineVerse Logo" className="w-24 h-24 mx-auto object-contain mb-4" />
           <h1 className="text-4xl font-black text-white serif italic tracking-tighter">
             {t.appTitle}
           </h1>
