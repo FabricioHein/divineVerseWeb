@@ -1,4 +1,7 @@
 
+import { Capacitor } from '@capacitor/core';
+import { TextToSpeech } from '@capacitor-community/text-to-speech';
+
 export interface TTSVoice {
     name: string;
     lang: string;
@@ -6,7 +9,23 @@ export interface TTSVoice {
     voiceURI: string;
 }
 
-export const getBrowserVoices = (): Promise<TTSVoice[]> => {
+export const getBrowserVoices = async (): Promise<TTSVoice[]> => {
+    if (Capacitor.isNativePlatform()) {
+        try {
+            const { languages } = await TextToSpeech.getSupportedLanguages();
+            // The plugin returns a list of language codes. We map them to our Voice structure.
+            return languages.map(l => ({
+                name: l, // Native voices usually don't have human readable names exposed easily via this method, use code
+                lang: l,
+                localService: true,
+                voiceURI: l
+            }));
+        } catch (e) {
+            console.warn("Native TTS getSupportedLanguages failed", e);
+            return [];
+        }
+    }
+
     return new Promise((resolve) => {
         const voices = window.speechSynthesis.getVoices();
         if (voices.length > 0) {
@@ -32,11 +51,30 @@ export const getBrowserVoices = (): Promise<TTSVoice[]> => {
     });
 };
 
-export const stopTTS = () => {
-    window.speechSynthesis.cancel();
+export const stopTTS = async () => {
+    if (Capacitor.isNativePlatform()) {
+        await TextToSpeech.stop();
+    } else {
+        window.speechSynthesis.cancel();
+    }
 };
 
-export const speakTTS = (text: string, lang: string, voiceURI?: string): Promise<void> => {
+export const speakTTS = async (text: string, lang: string, voiceURI?: string): Promise<void> => {
+    if (Capacitor.isNativePlatform()) {
+        await TextToSpeech.stop();
+        // The plugin uses 'lang' to select the best voice. voiceURI might not map directly to native voice drivers easily.
+        // We prioritize language.
+        await TextToSpeech.speak({
+            text,
+            lang,
+            rate: 1.0,
+            pitch: 1.0,
+            volume: 1.0,
+            category: 'ambient',
+        });
+        return;
+    }
+
     return new Promise((resolve, reject) => {
         // Cancel previous
         window.speechSynthesis.cancel();

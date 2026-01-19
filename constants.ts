@@ -183,7 +183,9 @@ export const TRANSLATIONS: Record<Language, any> = {
         year: "year",
         save: "Save 45%",
         cancel: "Cancel anytime"
-      }
+      },
+      startFreeTrial: "Start Free Trial",
+      subscribeNow: "Subscribe Now"
     },
     plans: {
       conflictTitle: "Active Plans",
@@ -425,7 +427,9 @@ export const TRANSLATIONS: Record<Language, any> = {
         year: "ano",
         save: "Economize 45%",
         cancel: "Cancele quando quiser"
-      }
+      },
+      startFreeTrial: "Começar Teste Grátis",
+      subscribeNow: "Assinar Agora"
     },
     plans: {
       conflictTitle: "Estudos em Andamento",
@@ -666,7 +670,9 @@ export const TRANSLATIONS: Record<Language, any> = {
         year: "año",
         save: "Ahorra 45%",
         cancel: "Cancela cuando quieras"
-      }
+      },
+      startFreeTrial: "Comenzar Prueba Gratis",
+      subscribeNow: "Suscribirse Ahora"
     },
     plans: {
       conflictTitle: "Estudios en Curso",

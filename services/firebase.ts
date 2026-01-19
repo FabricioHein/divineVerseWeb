@@ -1,9 +1,13 @@
 
 import { initializeApp } from "firebase/app";
+
+import { Capacitor } from '@capacitor/core';
+import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
 import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithCredential, // Imported here
   signOut,
   onAuthStateChanged,
   User,
@@ -31,13 +35,33 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const functions = getFunctions(app);
 
+// Initialize the plugin early if on mobile
+if (Capacitor.isNativePlatform()) {
+  GoogleAuth.initialize({
+    clientId: '539093496752-46d891a528df0e5bb7dc75.apps.googleusercontent.com', // WEB Client ID
+    scopes: ['profile', 'email'],
+    grantOfflineAccess: true,
+  });
+}
+
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 export const signInWithGoogle = async () => {
   try {
-    const result = await signInWithPopup(auth, googleProvider);
-    return result.user;
+    if (Capacitor.isNativePlatform()) {
+      // Mobile: Uses Native Google Sign-In (Modal)
+      // This opens a native bottom sheet/dialog over the app, feeling like a modal
+      const googleUser = await GoogleAuth.signIn();
+      const idToken = googleUser.authentication.idToken;
+      const credential = GoogleAuthProvider.credential(idToken);
+      const result = await signInWithCredential(auth, credential);
+      return result.user;
+    } else {
+      // Web: Uses Popup
+      const result = await signInWithPopup(auth, googleProvider);
+      return result.user;
+    }
   } catch (error) {
     console.error("Firebase Login Error:", error);
     throw error;

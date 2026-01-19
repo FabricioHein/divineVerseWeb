@@ -101,7 +101,6 @@ const Login: React.FC<LoginProps> = ({ lang, initialShowPrivacy = false }) => {
         {/* Auth Box */}
         <div className="w-full bg-white/5 backdrop-blur-2xl rounded-[2.5rem] p-8 border border-white/10 shadow-2xl space-y-6">
 
-          {/* 
           <button
             onClick={handleGoogleLogin}
             disabled={isLoggingIn}
@@ -116,7 +115,7 @@ const Login: React.FC<LoginProps> = ({ lang, initialShowPrivacy = false }) => {
             <span className="text-[9px] font-black text-white/20 uppercase tracking-widest">{t.login.orContinueWith}</span>
             <div className="h-px bg-white/10 flex-1"></div>
           </div>
-*/}
+
 
           <form onSubmit={handleEmailAuth} className="space-y-4">
             {errorMsg && (
