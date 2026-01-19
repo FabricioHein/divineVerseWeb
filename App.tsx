@@ -25,12 +25,18 @@ import { PaywallLogic } from './services/paywallLogic';
 import TimerWidget from './components/TimerWidget';
 import FeatureLockOverlay from './components/FeatureLockOverlay';
 import SpiritualJourneyModal from './components/SpiritualJourneyModal';
+import PrivacyPolicy from './components/PrivacyPolicy';
+import DataDeletion from './components/DataDeletion';
 import { captureUserDeviceData } from './services/trackingService';
 
 const AppContent: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
-  const [currentView, setCurrentView] = useState<View>('dashboard');
+  const [currentView, setCurrentView] = useState<View>(() => {
+    if (window.location.pathname === '/politica-privacidade') return 'privacy';
+    if (window.location.pathname === '/exclusao-dados') return 'data_deletion';
+    return 'dashboard';
+  });
 
   const [prefs, setPrefs] = useState<UserPreferences>({
     language: Language.PT_BR,
@@ -127,7 +133,13 @@ const AppContent: React.FC = () => {
         // Só mudar para dashboard se não estiver vindo de um redirecionamento de sucesso
         const urlParams = new URLSearchParams(window.location.search);
         if (!urlParams.get('success')) {
-          setCurrentView('dashboard');
+          if (window.location.pathname === '/politica-privacidade') {
+            setCurrentView('privacy');
+          } else if (window.location.pathname === '/exclusao-dados') {
+            setCurrentView('data_deletion');
+          } else {
+            setCurrentView('dashboard');
+          }
         }
       }
     });
@@ -441,6 +453,50 @@ const AppContent: React.FC = () => {
     // setCurrentView('study'); // Optional: automatically go to study or stay on dashboard
   };
 
+  // Handle direct access to Public Pages (Privacy Policy & Data Deletion)
+  if (window.location.pathname === '/politica-privacidade' || window.location.pathname === '/politica-privacidade/' ||
+    window.location.pathname === '/exclusao-dados' || window.location.pathname === '/exclusao-dados/') {
+    // If loading auth, show spinner just to be sure we have user state correct for back button
+    if (authLoading) {
+      return (
+        <div className="h-screen w-screen flex items-center justify-center bg-[#061a14]">
+          <div className="w-12 h-12 border-4 border-emerald-500/20 border-t-emerald-500 rounded-full animate-spin"></div>
+        </div>
+      );
+    }
+
+    if (window.location.pathname.startsWith('/exclusao-dados')) {
+      return (
+        <DataDeletion
+          lang={prefs.language}
+          onBack={() => {
+            if (user) {
+              setCurrentView('dashboard');
+              window.history.pushState({}, '', '/');
+            } else {
+              window.location.href = '/';
+            }
+          }}
+        />
+      );
+    }
+
+    return (
+      <PrivacyPolicy
+        lang={prefs.language}
+        onBack={() => {
+          // If logged in, navigate internally. If not, reload/redirect to root to show Login.
+          if (user) {
+            setCurrentView('dashboard');
+            window.history.pushState({}, '', '/');
+          } else {
+            window.location.href = '/';
+          }
+        }}
+      />
+    );
+  }
+
   if (authLoading || onboardingLoading) {
     return (
       <div className="h-screen w-screen flex items-center justify-center bg-[#061a14]">
@@ -450,7 +506,7 @@ const AppContent: React.FC = () => {
   }
 
   if (!user) {
-    return <Login lang={Language.EN} />; // 🔒 Login sempre em inglês
+    return <Login lang={Language.EN} initialShowPrivacy={window.location.pathname === '/politica-privacidade'} />; // 🔒 Login sempre em inglês
   }
 
   // Mostrar onboarding para novos usuários
@@ -596,6 +652,10 @@ const AppContent: React.FC = () => {
             onShowJourney={() => setShowJourneyModal(true)}
           />
         );
+      case 'privacy':
+        return <PrivacyPolicy lang={prefs.language} onBack={() => setCurrentView('settings')} />;
+      case 'data_deletion':
+        return <DataDeletion lang={prefs.language} onBack={() => setCurrentView('settings')} />;
       case 'settings':
         return (
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -680,6 +740,19 @@ const AppContent: React.FC = () => {
               >
                 {t.settings.save}
               </button>
+
+              <a
+                href="/politica-privacidade"
+                className="w-full py-4 text-emerald-800/60 font-bold text-[10px] uppercase tracking-widest hover:text-emerald-800 hover:bg-emerald-50/50 rounded-xl transition-all block text-center"
+              >
+                Política de Privacidade
+              </a>
+              <a
+                href="/exclusao-dados"
+                className="w-full py-2 text-red-800/60 font-bold text-[10px] uppercase tracking-widest hover:text-red-800 hover:bg-red-50/50 rounded-xl transition-all block text-center"
+              >
+                Solicitar Exclusão de Dados
+              </a>
             </section>
 
             <button

@@ -136,7 +136,7 @@ export interface Verse {
   text: string;
 }
 
-export type View = 'dashboard' | 'study' | 'chat' | 'settings' | 'generator' | 'bible' | 'content' | 'prayers';
+export type View = 'dashboard' | 'study' | 'chat' | 'settings' | 'generator' | 'bible' | 'content' | 'prayers' | 'privacy' | 'data_deletion';
 
 export interface PrayerRequest {
   id: string;

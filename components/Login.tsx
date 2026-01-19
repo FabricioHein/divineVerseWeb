@@ -3,9 +3,11 @@ import { Language } from '../types';
 import { TRANSLATIONS } from '../constants';
 import { signInWithGoogle, signInWithEmail, signUpWithEmail } from '../services/firebase';
 import logo from '../assets/logo.png';
+import PrivacyPolicy from './PrivacyPolicy';
 
 interface LoginProps {
   lang: Language;
+  initialShowPrivacy?: boolean;
 }
 
 const BG_IMAGES = [
@@ -15,11 +17,12 @@ const BG_IMAGES = [
   "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?q=80&w=1920&auto=format&fit=crop"
 ];
 
-const Login: React.FC<LoginProps> = ({ lang }) => {
+const Login: React.FC<LoginProps> = ({ lang, initialShowPrivacy = false }) => {
   const [currentImg, setCurrentImg] = useState(0);
   const [currentVerse, setCurrentVerse] = useState(0);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [showPrivacy, setShowPrivacy] = useState(initialShowPrivacy);
 
   // Email/Password states
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
@@ -98,6 +101,7 @@ const Login: React.FC<LoginProps> = ({ lang }) => {
         {/* Auth Box */}
         <div className="w-full bg-white/5 backdrop-blur-2xl rounded-[2.5rem] p-8 border border-white/10 shadow-2xl space-y-6">
 
+          {/* 
           <button
             onClick={handleGoogleLogin}
             disabled={isLoggingIn}
@@ -112,6 +116,7 @@ const Login: React.FC<LoginProps> = ({ lang }) => {
             <span className="text-[9px] font-black text-white/20 uppercase tracking-widest">{t.login.orContinueWith}</span>
             <div className="h-px bg-white/10 flex-1"></div>
           </div>
+*/}
 
           <form onSubmit={handleEmailAuth} className="space-y-4">
             {errorMsg && (
@@ -191,6 +196,21 @@ const Login: React.FC<LoginProps> = ({ lang }) => {
           <p className="text-amber-500/60 font-black uppercase tracking-widest text-[8px] mt-3">
             {t.login.verses[currentVerse].ref}
           </p>
+
+          <div className="mt-6 flex flex-col gap-3 items-center">
+            <a
+              href="/politica-privacidade"
+              className="text-white/30 text-[9px] hover:text-white/60 transition-colors uppercase tracking-widest underline decoration-white/10 underline-offset-4"
+            >
+              Política de Privacidade
+            </a>
+            <a
+              href="/exclusao-dados"
+              className="text-white/30 text-[9px] hover:text-red-400/60 transition-colors uppercase tracking-widest underline decoration-white/10 underline-offset-4"
+            >
+              Exclusão de Dados
+            </a>
+          </div>
         </div>
 
       </div>
