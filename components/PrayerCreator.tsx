@@ -58,11 +58,11 @@ const PrayerCreator: React.FC<PrayerCreatorProps> = ({ lang, onClose, onSubmit, 
             <div className="bg-white w-full md:w-[400px] h-[90vh] md:h-[700px] md:max-h-[90vh] md:rounded-[2.5rem] rounded-t-[2rem] flex flex-col shadow-2xl overflow-hidden animate-in slide-in-from-bottom-10 duration-500">
 
                 {/* Header */}
-                <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-white text-gray-900 z-10">
-                    <button onClick={onClose} className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:bg-gray-100 transition-colors">
+                <div className="p-6 border-b border-emerald-100 flex items-center justify-between bg-gradient-to-r from-emerald-50 to-white z-10">
+                    <button onClick={onClose} className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 hover:bg-emerald-200 transition-colors">
                         <i className="fa-solid fa-xmark text-lg"></i>
                     </button>
-                    <h3 className="font-bold text-lg">
+                    <h3 className="font-black text-xl text-emerald-900">
                         {step === 'compose'
                             ? (isEditing ? t.prayers.create.editTitle : t.prayers.newRequest)
                             : t.prayers.create.preview}
@@ -71,14 +71,14 @@ const PrayerCreator: React.FC<PrayerCreatorProps> = ({ lang, onClose, onSubmit, 
                         <button
                             onClick={() => setStep('preview')}
                             disabled={!content.trim()}
-                            className="text-emerald-600 font-bold text-sm uppercase tracking-wider disabled:opacity-50"
+                            className="text-emerald-700 font-bold text-sm uppercase tracking-wider disabled:opacity-30 hover:text-emerald-900 transition-colors"
                         >
                             {t.prayers.create.next} <i className="fa-solid fa-arrow-right ml-1"></i>
                         </button>
                     ) : (
                         <button
                             onClick={handleSubmit}
-                            className="px-4 py-2 bg-emerald-600 text-white rounded-full font-bold text-sm shadow-lg shadow-emerald-500/30 hover:bg-emerald-700 transition-all"
+                            className="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-full font-bold text-sm shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/50 hover:scale-105 active:scale-95 transition-all"
                         >
                             {isEditing ? t.prayers.create.save : t.prayers.create.submit}
                         </button>
@@ -90,15 +90,15 @@ const PrayerCreator: React.FC<PrayerCreatorProps> = ({ lang, onClose, onSubmit, 
                         <div className="p-8 space-y-8">
                             {/* Category Selector */}
                             <div className="space-y-3">
-                                <label className="text-xs font-black uppercase tracking-widest text-gray-400">{t.prayers.create.selectCategory}</label>
+                                <label className="text-xs font-black uppercase tracking-widest text-emerald-900/60">{t.prayers.create.selectCategory}</label>
                                 <div className="flex flex-wrap gap-2">
                                     {CATEGORIES.map(cat => (
                                         <button
                                             key={cat}
                                             onClick={() => setCategory(cat)}
                                             className={`px-4 py-2 rounded-xl text-sm font-bold border-2 transition-all ${category === cat
-                                                ? 'bg-emerald-50 border-emerald-500 text-emerald-700'
-                                                : 'bg-white border-gray-100 text-gray-500 hover:border-gray-200'
+                                                ? 'bg-emerald-600 border-emerald-600 text-white shadow-lg shadow-emerald-600/20'
+                                                : 'bg-white border-gray-200 text-gray-600 hover:border-emerald-200 hover:text-emerald-700'
                                                 }`}
                                         >
                                             {t.prayers.categories[cat]}
@@ -109,13 +109,13 @@ const PrayerCreator: React.FC<PrayerCreatorProps> = ({ lang, onClose, onSubmit, 
 
                             {/* Theme Selector */}
                             <div className="space-y-3">
-                                <label className="text-xs font-black uppercase tracking-widest text-gray-400">{t.prayers.create.colorLabel}</label>
+                                <label className="text-xs font-black uppercase tracking-widest text-emerald-900/60">{t.prayers.create.colorLabel}</label>
                                 <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
                                     {THEMES.map((theme) => (
                                         <button
                                             key={theme}
                                             onClick={() => setColorTheme(theme)}
-                                            className={`w-12 h-12 shrink-0 rounded-full bg-gradient-to-br ${theme} ${colorTheme === theme ? 'ring-4 ring-emerald-500 ring-offset-2' : 'opacity-70 hover:opacity-100'} transition-all`}
+                                            className={`w-12 h-12 shrink-0 rounded-full bg-gradient-to-br ${theme} ${colorTheme === theme ? 'ring-4 ring-emerald-500 ring-offset-2 shadow-xl' : 'opacity-70 hover:opacity-100 hover:scale-110'} transition-all border-2 border-white`}
                                         >
                                             {colorTheme === theme && <i className="fa-solid fa-check text-white text-xs drop-shadow-md"></i>}
                                         </button>
@@ -129,10 +129,10 @@ const PrayerCreator: React.FC<PrayerCreatorProps> = ({ lang, onClose, onSubmit, 
                                     value={content}
                                     onChange={(e) => setContent(e.target.value)}
                                     placeholder={t.prayers.create.placeholder}
-                                    className="w-full h-48 bg-gray-50 rounded-2xl p-5 text-xl font-medium text-gray-800 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 resize-none font-serif leading-relaxed"
+                                    className="w-full h-48 bg-gray-50 border border-gray-200 rounded-2xl p-5 text-xl font-medium text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:bg-white transition-all resize-none font-serif leading-relaxed"
                                     maxLength={300}
                                 />
-                                <div className="text-right text-xs font-bold text-gray-300">
+                                <div className="text-right text-xs font-bold text-gray-400">
                                     {content.length}/300
                                 </div>
                             </div>
@@ -140,12 +140,12 @@ const PrayerCreator: React.FC<PrayerCreatorProps> = ({ lang, onClose, onSubmit, 
                             {/* Anonymous Toggle */}
                             <div
                                 onClick={() => setIsAnonymous(!isAnonymous)}
-                                className="flex items-center gap-4 p-4 rounded-2xl border border-gray-100 bg-gray-50/50 cursor-pointer active:scale-[0.98] transition-all"
+                                className={`flex items-center gap-4 p-4 rounded-2xl border cursor-pointer active:scale-[0.98] transition-all ${isAnonymous ? 'bg-emerald-50 border-emerald-200' : 'bg-white border-gray-200 hover:bg-gray-50'}`}
                             >
-                                <div className={`w-12 h-6 rounded-full relative transition-colors ${isAnonymous ? 'bg-emerald-500' : 'bg-gray-200'}`}>
+                                <div className={`w-12 h-6 rounded-full relative transition-colors ${isAnonymous ? 'bg-emerald-600' : 'bg-gray-300'}`}>
                                     <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all shadow-sm ${isAnonymous ? 'left-7' : 'left-1'}`}></div>
                                 </div>
-                                <span className="font-bold text-gray-600">{t.prayers.create.anonymous}</span>
+                                <span className={`font-bold ${isAnonymous ? 'text-emerald-900' : 'text-gray-600'}`}>{t.prayers.create.anonymous}</span>
                             </div>
                         </div>
                     ) : (

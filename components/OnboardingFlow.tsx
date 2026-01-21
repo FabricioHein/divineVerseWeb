@@ -1,47 +1,31 @@
 import React, { useState } from 'react';
-import { Language } from '../types';
 import { OnboardingStep, UserOnboardingData } from '../types/onboarding';
 import { OnboardingService } from '../services/onboardingService';
 import { ONBOARDING_INTERESTS, ONBOARDING_RELIGIONS, APP_FEATURES } from '../config/onboardingConfig';
-import { PaywallService } from '../services/paywallService';
-import PaywallManager from './paywall/PaywallManager';
-import { PAYWALL_CONFIGS } from '../config/paywallConfigs';
+import Paywall from './Paywall'; // Reutilizando o componente Paywall.tsx oficial
+import { Language } from '../types';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { db } from '../services/firebase';
 
 interface OnboardingFlowProps {
     userId: string;
     onComplete: (data: UserOnboardingData) => void;
 }
 
-// Background Theme - Dark Premium with subtle green accent
-const BG_THEME = "bg-[#040f0b] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-900/40 via-[#061a14] to-black";
-// Card Style - Glassmorphism refinado com borda brilhante sutil
-const CARD_STYLE = "bg-[#0a261d]/80 backdrop-blur-xl rounded-[2.5rem] border border-emerald-500/30 shadow-[0_0_50px_-12px_rgba(16,185,129,0.25)] p-6 md:p-8 w-full max-w-md mx-auto relative overflow-hidden ring-1 ring-white/10";
-// Typography
-const TITLE_STYLE = "text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-br from-white via-emerald-50 to-emerald-200 mb-3 font-serif italic text-center drop-shadow-sm";
-const SUBTITLE_STYLE = "text-emerald-100/60 text-center mb-8 text-sm md:text-base font-medium tracking-wide uppercase px-4";
-
-// Icon Wrapper Style - Container brilhante para emojis/ícones
-const ICON_WRAPPER = "w-20 h-20 mx-auto bg-gradient-to-br from-[#0f392b] to-[#061a14] rounded-3xl flex items-center justify-center text-4xl mb-6 shadow-lg shadow-emerald-500/20 border border-emerald-500/20 ring-4 ring-emerald-500/5";
+const BG_THEME = "bg-[#061a14]";
 
 const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ userId, onComplete }) => {
     const [currentStep, setCurrentStep] = useState<OnboardingStep>('language');
-    const [onboardingData, setOnboardingData] = useState<Partial<UserOnboardingData>>({
+    const [data, setData] = useState<Partial<UserOnboardingData>>({
         userId,
         language: 'pt-BR',
         interests: [],
-        age: 0,
+        age: 25,
         religion: ''
     });
 
-    // Log quando o step muda
-    React.useEffect(() => {
-        console.log('🎯 ONBOARDING - Step atual:', currentStep);
-        console.log('📊 ONBOARDING - Dados:', onboardingData);
-    }, [currentStep, onboardingData]);
-
     const updateData = (key: keyof UserOnboardingData, value: any) => {
-        console.log(`📝 ONBOARDING - Atualizando ${key}:`, value);
-        setOnboardingData(prev => ({ ...prev, [key]: value }));
+        setData(prev => ({ ...prev, [key]: value }));
     };
 
     const nextStep = () => {
@@ -52,253 +36,219 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ userId, onComplete }) =
         }
     };
 
+    // Salva no banco e finaliza
     const handleComplete = async () => {
         try {
-            console.log('💾 ONBOARDING - Salvando dados no Firebase...');
-            await OnboardingService.saveOnboardingData(onboardingData);
-            console.log('✅ ONBOARDING - Dados salvos com sucesso:', onboardingData);
-            onComplete(onboardingData as UserOnboardingData);
+            const userRef = doc(db, 'users', userId);
+            // Salva os dados do onboarding + flag de completado + timestamp
+            await setDoc(userRef, {
+                onboarding: {
+                    ...data,
+                    completedAt: serverTimestamp(),
+                    isCompleted: true
+                },
+                prefs: {
+                    // Update main prefs too
+                    language: data.language,
+                }
+            }, { merge: true });
+
+            onComplete(data as UserOnboardingData);
         } catch (error) {
-            console.error('❌ ONBOARDING - Erro ao salvar:', error);
+            console.error("Erro ao salvar onboarding:", error);
+            // Mesmo com erro, tenta finalizar para não travar o usuário
+            onComplete(data as UserOnboardingData);
         }
     };
 
-    const handleLanguageSelect = (langCode: string) => {
-        console.log(`🌍 ONBOARDING - Idioma selecionado: ${langCode}`);
-        // Atualiza idioma e avança para o próximo step atomicamente
-        setOnboardingData(prev => ({ ...prev, language: langCode }));
-        setCurrentStep('age');
-    };
-
-    // Renderizar step atual
-    const renderStep = () => {
-        console.log('🎨 ONBOARDING - Renderizando step:', currentStep);
-        console.log('🗣️ ONBOARDING - Idioma atual no render:', onboardingData.language);
-
+    const renderContent = () => {
         switch (currentStep) {
             case 'language':
-                return <LanguageStep onSelect={handleLanguageSelect} />;
+                return <LanguageStep onSelect={(lang) => { updateData('language', lang); nextStep(); }} />;
             case 'age':
-                return <AgeStep data={onboardingData} updateData={updateData} onNext={nextStep} lang={onboardingData.language!} />;
+                return <AgeStep age={data.age} onChange={(val: number) => updateData('age', val)} onNext={nextStep} lang={data.language} />;
             case 'interests':
-                return <InterestsStep data={onboardingData} updateData={updateData} onNext={nextStep} lang={onboardingData.language!} />;
+                return <InterestsStep selected={data.interests || []} onToggle={(id: string) => {
+                    const current = data.interests || [];
+                    const updated = current.includes(id) ? current.filter(i => i !== id) : [...current, id];
+                    updateData('interests', updated);
+                }} onNext={nextStep} lang={data.language} />;
             case 'religion':
-                return <ReligionStep data={onboardingData} updateData={updateData} onNext={nextStep} lang={onboardingData.language!} />;
+                return <ReligionStep onSelect={(rel: string) => { updateData('religion', rel); nextStep(); }} lang={data.language} />;
             case 'features':
-                return <FeaturesStep data={onboardingData} onNext={nextStep} lang={onboardingData.language!} />;
+                return <FeaturesStep onNext={nextStep} lang={data.language} />;
             case 'paywall':
-                console.log('💎 ONBOARDING - Exibindo paywall (último step)');
-                // Buscar paywall para novos membros
-                const paywallConfig = PAYWALL_CONFIGS.find(p => p.id === 'welcome_premium');
-                if (!paywallConfig) {
-                    console.warn('⚠️ ONBOARDING - Paywall config não encontrado, completando...');
-                    handleComplete();
-                    return null;
-                }
                 return (
-                    <PaywallManager
-                        config={paywallConfig}
-                        userStage="new_member"
-                        lang={onboardingData.language! as Language}
-                        onDismiss={handleComplete}
+                    <Paywall
+                        lang={data.language as Language}
+                        onDismiss={handleComplete} // Fechar onboarding = completar
                         onPurchaseSuccess={handleComplete}
+                        variantContent={{
+                            title: data.language === 'pt-BR' ? "Oferta de Boas-vindas" : (data.language === 'es' ? "Oferta de Bienvenida" : "Welcome Offer"),
+                            subtitle: data.language === 'pt-BR' ? "Comece seu teste de 7 dias grátis com acesso total." : (data.language === 'es' ? "Comienza tu prueba de 7 días gratis con acceso total." : "Start your 7-day free trial with full access."),
+                            cta: ""
+                        }}
                     />
                 );
             default:
-                console.error('❌ ONBOARDING - Step desconhecido:', currentStep);
                 return null;
         }
     };
 
-    return <div className={`onboarding-flow fixed inset-0 z-[100] ${BG_THEME} overflow-y-auto`}>
-        <div className="min-h-screen w-full flex items-center justify-center p-4 py-8 md:p-6 lg:p-8">
-            {renderStep()}
-        </div>
-    </div>;
-};
+    // Se for Paywall, renderiza sem o wrapper padrão do onboarding para usar o layout full-screen do componente
+    if (currentStep === 'paywall') {
+        return <div className="fixed inset-0 z-[200] bg-[#061a14]">{renderContent()}</div>;
+    }
 
-// ============================================
-// STEP 1: LANGUAGE - Initial in English
-// ============================================
-const LanguageStep: React.FC<{ onSelect: (lang: string) => void }> = ({ onSelect }) => {
-    const languages = [
-        { code: 'en', flag: '🇺🇸', name: 'English', sub: 'Default' },
-        { code: 'pt-BR', flag: '🇧🇷', name: 'Português', sub: 'Brasil' },
-        { code: 'es', flag: '🇪🇸', name: 'Español', sub: 'Español' }
-    ];
-
+    // Layout Padrão para os passos anteriores (Mobile First, Sem Scroll)
     return (
-        <div className={CARD_STYLE}>
-            {/* Efeitos de Luz de Fundo */}
-            <div className="absolute -top-20 -right-20 w-48 h-48 bg-emerald-500/20 rounded-full blur-[80px] animate-pulse"></div>
-            <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-amber-500/10 rounded-full blur-[80px]"></div>
-
-            <div className="text-center mb-10 relative z-10">
-                <div className={`${ICON_WRAPPER} !w-24 !h-24`}>
-                    <span className="drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]">🌍</span>
-                </div>
-                <h1 className={TITLE_STYLE}>Welcome</h1>
-                <p className={SUBTITLE_STYLE}>Select your language to begin your spiritual journey</p>
-            </div>
-
-            <div className="space-y-4 relative z-10">
-                {languages.map(lang => (
-                    <button
-                        key={lang.code}
-                        onClick={() => onSelect(lang.code)}
-                        className="w-full p-4 rounded-2xl bg-gradient-to-r from-emerald-950/80 to-[#0a261d] hover:from-emerald-900 hover:to-emerald-800 border border-emerald-500/20 hover:border-emerald-500/60 transition-all flex items-center gap-5 group active:scale-[0.98] shadow-lg hover:shadow-emerald-900/50"
-                    >
-                        <span className="text-4xl filter drop-shadow-md grayscale-[0.3] group-hover:grayscale-0 transition-all duration-500">{lang.flag}</span>
-                        <div className="flex-1 text-left">
-                            <span className="block text-lg font-bold text-white group-hover:text-emerald-300 transition-colors">{lang.name}</span>
-                            <span className="block text-xs font-medium text-emerald-500/60 uppercase tracking-wider">{lang.sub}</span>
-                        </div>
-                        <div className="w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-white transition-all">
-                            <i className="fa-solid fa-chevron-right text-emerald-500 text-xs group-hover:text-white"></i>
-                        </div>
-                    </button>
-                ))}
-            </div>
-        </div>
-    );
-};
-
-// ============================================
-// STEP 2: AGE
-// ============================================
-const AgeStep: React.FC<any> = ({ data, updateData, onNext, lang }) => {
-    const [age, setAge] = useState(data.age || 25);
-    const texts = {
-        'pt-BR': { title: 'Sua Idade', subtitle: 'Para personalizar sua jornada', button: 'Continuar' },
-        'en': { title: 'Your Age', subtitle: 'To personalize your journey', button: 'Continue' },
-        'es': { title: 'Tu Edad', subtitle: 'Para personalizar tu viaje', button: 'Continuar' }
-    };
-    const t = texts[lang as keyof typeof texts] || texts['en']; // Default to EN if undefined
-
-    return (
-        <div className={CARD_STYLE}>
-            <div className="text-center mb-8 relative z-10">
-                <div className={ICON_WRAPPER}>🎂</div>
-                <h1 className={TITLE_STYLE}>{t.title}</h1>
-                <p className={SUBTITLE_STYLE}>{t.subtitle}</p>
-            </div>
-
-            <div className="mb-12 relative z-10 px-4">
-                <div className="text-center mb-8 relative">
-                    <span className="text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-emerald-400 drop-shadow-2xl font-serif italic">
-                        {age}
-                    </span>
-                </div>
-
-                <input
-                    type="range"
-                    min="13"
-                    max="100"
-                    value={age}
-                    onChange={(e) => setAge(parseInt(e.target.value))}
-                    className="w-full h-3 bg-emerald-950/80 rounded-full appearance-none cursor-pointer accent-emerald-500 hover:accent-emerald-400 ring-1 ring-emerald-500/30"
+        <div className={`fixed inset-0 z-[200] ${BG_THEME} text-white font-sans flex flex-col overflow-hidden`}>
+            {/* Background Image Comum a todos steps */}
+            <div className="absolute inset-0 z-0">
+                <img
+                    src="https://images.unsplash.com/photo-1511895426328-dc8714191300?q=80&w=2070&auto=format&fit=crop"
+                    className="w-full h-full object-cover opacity-20"
+                    alt="bg"
                 />
-                <div className="flex justify-between text-[10px] font-black text-emerald-600 mt-4 uppercase tracking-[0.2em]">
-                    <span>13</span>
-                    <span>100+</span>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#061a14] via-[#061a14]/80 to-[#061a14]/50"></div>
+            </div>
+
+            {/* Content Container */}
+            <div className="relative z-10 flex-1 flex flex-col h-full items-center justify-center p-6 md:p-12 w-full max-w-lg mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
+                {renderContent()}
+            </div>
+
+            {/* Progress Dots (Optional, visual aid) */}
+            <div className="relative z-10 pb-8 flex gap-2 justify-center opacity-30">
+                {['language', 'age', 'interests', 'religion', 'features'].map((s, i) => (
+                    <div key={i} className={`w-1.5 h-1.5 rounded-full ${s === currentStep ? 'bg-white' : 'bg-white/30'}`}></div>
+                ))}
+            </div>
+        </div>
+    );
+};
+
+// --- Sub-components (Compact & Mobile Optimized) ---
+
+const LanguageStep = ({ onSelect }: { onSelect: (l: string) => void }) => (
+    <div className="w-full space-y-8 text-center flex flex-col justify-center h-full">
+        <div className="space-y-2">
+            <span className="text-4xl">👋</span>
+            <h2 className="text-3xl font-black serif italic">Welcome</h2>
+            <p className="text-emerald-200/60 text-sm">Select your language</p>
+        </div>
+        <div className="space-y-3 w-full">
+            {[
+                { code: 'en', flag: '🇺🇸', label: 'English' },
+                { code: 'pt-BR', flag: '🇧🇷', label: 'Português' },
+                { code: 'es', flag: '🇪🇸', label: 'Español' }
+            ].map((l) => (
+                <button key={l.code} onClick={() => onSelect(l.code)}
+                    className="w-full p-4 bg-white/5 hover:bg-white/10 border border-white/5 rounded-2xl flex items-center gap-4 transition-all active:scale-95 group">
+                    <span className="text-2xl">{l.flag}</span>
+                    <span className="font-bold text-lg group-hover:text-emerald-400 transition-colors">{l.label}</span>
+                    <i className="fa-solid fa-chevron-right ml-auto text-white/20"></i>
+                </button>
+            ))}
+        </div>
+    </div>
+);
+
+const AgeStep = ({ age, onChange, onNext, lang }: any) => {
+    const t: any = {
+        'pt-BR': { t: 'Sua Idade', s: 'Para personalizar sua experiência', b: 'Continuar' },
+        'en': { t: 'Your Age', s: 'To personalize your experience', b: 'Continue' },
+        'es': { t: 'Tu Edad', s: 'Para personalizar tu experiencia', b: 'Continuar' }
+    }[lang] || { t: 'Your Age' };
+
+    return (
+        <div className="w-full space-y-12 text-center flex flex-col justify-center h-full">
+            <div className="space-y-2">
+                <span className="text-4xl text-emerald-500">🎂</span>
+                <h2 className="text-3xl font-black serif italic">{t.t}</h2>
+                <p className="text-emerald-200/60 text-sm">{t.s}</p>
+            </div>
+
+            <div className="space-y-8 w-full max-w-xs mx-auto">
+                <div className="relative">
+                    <select
+                        value={age}
+                        onChange={(e) => onChange(Number(e.target.value))}
+                        className="w-full bg-white/5 border border-white/10 text-white rounded-2xl py-4 px-6 text-lg font-bold focus:outline-none focus:border-emerald-500/50 focus:bg-white/10 transition-all appearance-none text-center cursor-pointer hover:bg-white/10 shadow-lg"
+                    >
+                        {Array.from({ length: 88 }, (_, i) => i + 13).map((a) => (
+                            <option key={a} value={a} className="bg-[#061a14] text-white py-2">
+                                {a} {lang === 'pt-BR' ? 'anos' : (lang === 'es' ? 'años' : 'years')}
+                            </option>
+                        ))}
+                    </select>
+                    <div className="absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none text-emerald-500">
+                        <i className="fa-solid fa-chevron-down"></i>
+                    </div>
                 </div>
             </div>
 
-            <button
-                onClick={() => { updateData('age', age); onNext(); }}
-                className="w-full py-4 bg-gradient-to-r from-emerald-600 to-emerald-500 text-white rounded-xl font-black text-xs uppercase tracking-[0.2em] hover:from-emerald-500 hover:to-emerald-400 shadow-xl shadow-emerald-500/25 transition-all active:scale-[0.98] ring-1 ring-white/20"
-            >
-                {t.button}
+            <button onClick={onNext} className="w-full py-4 bg-emerald-600 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-emerald-500 transition-all shadow-lg active:scale-95">
+                {t.b}
             </button>
         </div>
     );
 };
 
-// ============================================
-// STEP 3: INTERESTS
-// ============================================
-const InterestsStep: React.FC<any> = ({ data, updateData, onNext, lang }) => {
-    const [selected, setSelected] = useState<string[]>(data.interests || []);
-    const texts = {
-        'pt-BR': { title: 'Foco Principal', subtitle: 'O que você busca? (Mín. 2)', button: 'Continuar' },
-        'en': { title: 'Main Focus', subtitle: 'What are you looking for? (Min. 2)', button: 'Continue' },
-        'es': { title: 'Enfoque Principal', subtitle: '¿Qué buscas? (Mín. 2)', button: 'Continuar' }
-    };
-    const t = texts[lang as keyof typeof texts] || texts['en'];
-
-    const toggleInterest = (id: string) => {
-        setSelected(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
-    };
+const InterestsStep = ({ selected, onToggle, onNext, lang }: any) => {
+    const t: any = {
+        'pt-BR': { t: 'Seus Interesses', s: 'Escolha pelo menos 2', b: 'Continuar' },
+        'en': { t: 'Your Interests', s: 'Choose at least 2', b: 'Continue' },
+        'es': { t: 'Tus Intereses', s: 'Elige al menos 2', b: 'Continuar' }
+    }[lang] || { t: 'Interests' };
 
     return (
-        <div className="bg-[#0a261d]/90 backdrop-blur-xl rounded-[2.5rem] border border-emerald-500/20 shadow-2xl p-6 w-full max-w-2xl mx-auto flex flex-col h-[85vh] md:h-auto overflow-hidden">
-            <div className="text-center mb-6 flex-shrink-0 pt-4">
-                <h1 className={TITLE_STYLE}>{t.title}</h1>
-                <p className={SUBTITLE_STYLE}>{t.subtitle}</p>
+        <div className="w-full h-full flex flex-col">
+            <div className="text-center mb-6 shrink-0 pt-4">
+                <h2 className="text-2xl font-black serif italic">{t.t}</h2>
+                <p className="text-emerald-200/60 text-xs">{t.s}</p>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6 overflow-y-auto flex-grow custom-scrollbar pr-2 pb-2">
-                {ONBOARDING_INTERESTS.map(interest => (
-                    <button
-                        key={interest.id}
-                        onClick={() => toggleInterest(interest.id)}
-                        className={`p-4 rounded-3xl border transition-all flex flex-col items-center justify-center text-center gap-3 aspect-[4/3] group relative overflow-hidden ${selected.includes(interest.id)
-                            ? 'bg-gradient-to-br from-emerald-600 to-emerald-800 text-white border-emerald-400 shadow-lg shadow-emerald-500/30'
-                            : 'bg-emerald-950/40 border-emerald-500/10 text-emerald-100 hover:bg-emerald-900/60 hover:border-emerald-500/30'
-                            }`}
-                    >
-                        <div className={`text-3xl transition-transform duration-300 ${selected.includes(interest.id) ? 'scale-110' : 'group-hover:scale-110 opacity-70'}`}>
-                            {interest.icon}
-                        </div>
-                        <div className="text-xs md:text-sm font-bold leading-tight z-10">{interest.label[lang as keyof typeof interest.label]}</div>
-
-                        {/* Glow Effect on Selected */}
-                        {selected.includes(interest.id) && <div className="absolute inset-0 bg-emerald-400/20 blur-xl"></div>}
+            <div className="grid grid-cols-2 gap-3 flex-1 min-h-0 content-center">
+                {ONBOARDING_INTERESTS.slice(0, 6).map((i: any) => (
+                    <button key={i.id} onClick={() => onToggle(i.id)}
+                        className={`p-3 rounded-xl border flex flex-col items-center justify-center gap-2 transition-all ${selected.includes(i.id)
+                            ? 'bg-emerald-600 border-emerald-500 shadow-lg'
+                            : 'bg-white/5 border-white/5 text-white/50 hover:bg-white/10'}`}>
+                        <span className="text-2xl">{i.icon}</span>
+                        <span className="text-[10px] font-bold uppercase tracking-wide">{i.label[lang] || i.label['en']}</span>
                     </button>
                 ))}
             </div>
 
-            <button
-                onClick={() => { updateData('interests', selected); onNext(); }}
-                disabled={selected.length < 2}
-                className="w-full py-5 bg-gradient-to-r from-emerald-600 to-emerald-500 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] hover:from-emerald-500 hover:to-emerald-400 shadow-xl shadow-emerald-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none flex-shrink-0 active:scale-[0.98]"
-            >
-                {t.button} {selected.length >= 2 && `(${selected.length})`}
+            <button onClick={onNext} disabled={selected.length < 2}
+                className="w-full py-4 mt-6 bg-emerald-600 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-emerald-500 transition-all shadow-lg active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shrink-0">
+                {t.b}
             </button>
         </div>
     );
 };
 
-// ============================================
-// STEP 4: RELIGION
-// ============================================
-const ReligionStep: React.FC<any> = ({ data, updateData, onNext, lang }) => {
-    const texts = {
-        'pt-BR': { title: 'Sua Fé', subtitle: 'Para conteúdo mais relevante' },
-        'en': { title: 'Your Faith', subtitle: 'For more relevant content' },
-        'es': { title: 'Tu Fe', subtitle: 'Para contenido más relevante' }
-    };
-    const t = texts[lang as keyof typeof texts] || texts['en'];
+const ReligionStep = ({ onSelect, lang }: any) => {
+    const t: any = {
+        'pt-BR': { t: 'Sua Fé', s: 'Para conteúdo relevante' },
+        'en': { t: 'Your Faith', s: 'For relevant content' },
+        'es': { t: 'Tu Fe', s: 'Para contenido relevante' }
+    }[lang] || { t: 'Faith' };
 
     return (
-        <div className={CARD_STYLE}>
-            <div className="text-center mb-8 relative z-10">
-                <div className={ICON_WRAPPER}>⛪</div>
-                <h1 className={TITLE_STYLE}>{t.title}</h1>
-                <p className={SUBTITLE_STYLE}>{t.subtitle}</p>
+        <div className="w-full h-full flex flex-col justify-center space-y-8">
+            <div className="text-center space-y-2">
+                <h2 className="text-3xl font-black serif italic">{t.t}</h2>
+                <p className="text-emerald-200/60 text-sm">{t.s}</p>
             </div>
 
-            <div className="space-y-3 relative z-10 max-h-[50vh] overflow-y-auto custom-scrollbar pr-1">
-                {ONBOARDING_RELIGIONS.map(religion => (
-                    <button
-                        key={religion.id}
-                        onClick={() => { updateData('religion', religion.id); setTimeout(onNext, 300); }}
-                        className="w-full p-4 rounded-2xl bg-gradient-to-r from-emerald-950/50 to-[#0a261d] hover:from-emerald-900 hover:to-emerald-800 border border-emerald-500/10 hover:border-emerald-500/40 transition-all text-left flex items-center justify-between group active:scale-[0.98]"
-                    >
-                        <span className="font-bold text-white/90 group-hover:text-emerald-300 transition-colors pl-2">{religion.label[lang as keyof typeof religion.label]}</span>
-                        <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-emerald-500/20 transition-all">
-                            <i className="fa-solid fa-chevron-right text-emerald-500/40 group-hover:text-emerald-400"></i>
-                        </div>
+            <div className="space-y-2">
+                {ONBOARDING_RELIGIONS.map((r: any) => (
+                    <button key={r.id} onClick={() => onSelect(r.id)}
+                        className="w-full p-4 bg-white/5 hover:bg-white/10 border border-white/5 rounded-2xl flex items-center justify-between transition-all active:scale-95 group">
+                        <span className="font-bold text-sm text-emerald-100 group-hover:text-white">{r.label[lang] || r.label['en']}</span>
+                        <i className="fa-solid fa-chevron-right text-white/20"></i>
                     </button>
                 ))}
             </div>
@@ -306,52 +256,41 @@ const ReligionStep: React.FC<any> = ({ data, updateData, onNext, lang }) => {
     );
 };
 
-// ============================================
-// STEP 5: FEATURES TOUR
-// ============================================
-const FeaturesStep: React.FC<any> = ({ onNext, lang }) => {
-    const [currentFeature, setCurrentFeature] = useState(0);
-    const texts = {
-        'pt-BR': { title: 'Descubra', next: 'Próximo', finish: 'Começar Agora' },
-        'en': { title: 'Discover', next: 'Next', finish: 'Start Now' },
-        'es': { title: 'Descubre', next: 'Siguiente', finish: 'Empezar Ahora' }
-    };
-    const t = texts[lang as keyof typeof texts] || texts['en'];
-    const feature = APP_FEATURES[currentFeature];
+const FeaturesStep = ({ onNext, lang }: any) => {
+    const [idx, setIdx] = useState(0);
+    const feature = APP_FEATURES[idx];
+
+    const t: any = {
+        'pt-BR': { n: 'Próximo', f: 'Começar' },
+        'en': { n: 'Next', f: 'Start' },
+        'es': { n: 'Siguiente', f: 'Comenzar' }
+    }[lang] || { n: 'Next' };
 
     const handleNext = () => {
-        if (currentFeature < APP_FEATURES.length - 1) { setCurrentFeature(prev => prev + 1); } else { onNext(); }
+        if (idx < APP_FEATURES.length - 1) setIdx(idx + 1);
+        else onNext();
     };
 
     return (
-        <div className={CARD_STYLE}>
-            <div className="text-center mb-8 relative z-10">
-                <h2 className="text-amber-400 font-bold uppercase tracking-[0.3em] text-[10px] mb-6 animate-pulse">{t.title}</h2>
-
-                <div className="w-32 h-32 mx-auto bg-gradient-to-br from-emerald-500 to-teal-500 rounded-[2rem] flex items-center justify-center text-6xl mb-8 shadow-2xl shadow-emerald-500/40 text-white animate-in zoom-in duration-500 ring-4 ring-emerald-500/20" key={currentFeature}>
-                    <div className="drop-shadow-lg">{feature.icon}</div>
+        <div className="w-full h-full flex flex-col justify-center items-center text-center space-y-8">
+            <div key={idx} className="space-y-6 animate-in fade-in slide-in-from-right duration-300">
+                <div className="w-24 h-24 mx-auto bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl flex items-center justify-center text-4xl shadow-2xl shadow-emerald-500/30">
+                    {feature.icon}
                 </div>
-
-                <h3 className="text-3xl font-black text-white mb-4 min-h-[4rem] flex items-center justify-center font-serif italic leading-tight px-4">
-                    {feature.title[lang as keyof typeof feature.title]}
-                </h3>
-
-                <p className="text-emerald-200/70 text-sm min-h-[3rem] leading-relaxed px-4 font-medium">
-                    {feature.description[lang as keyof typeof feature.description]}
+                <h2 className="text-2xl font-black serif italic">{feature.title[lang] || feature.title['en']}</h2>
+                <p className="text-emerald-200/70 text-sm leading-relaxed max-w-xs mx-auto">
+                    {feature.description[lang] || feature.description['en']}
                 </p>
             </div>
 
-            <div className="flex gap-2 justify-center mb-8">
-                {APP_FEATURES.map((_, idx) => (
-                    <div key={idx} className={`h-1.5 rounded-full transition-all duration-500 ${idx === currentFeature ? 'w-8 bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.5)]' : 'w-2 bg-emerald-900/50'}`} />
+            <div className="flex gap-2">
+                {APP_FEATURES.map((_, i) => (
+                    <div key={i} className={`h-1.5 rounded-full transition-all ${i === idx ? 'w-6 bg-emerald-400' : 'w-2 bg-white/20'}`} />
                 ))}
             </div>
 
-            <button
-                onClick={handleNext}
-                className="w-full py-4 bg-white text-emerald-950 rounded-2xl font-black text-xs uppercase tracking-[0.2em] hover:bg-emerald-50 shadow-xl shadow-white/10 transition-all active:scale-[0.98]"
-            >
-                {currentFeature < APP_FEATURES.length - 1 ? t.next : t.finish}
+            <button onClick={handleNext} className="w-full py-4 bg-white text-emerald-950 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-emerald-50 transition-all shadow-lg active:scale-95">
+                {idx < APP_FEATURES.length - 1 ? t.n : t.f}
             </button>
         </div>
     );

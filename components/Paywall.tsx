@@ -117,7 +117,7 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent }) =>
                     {loadingPlans ? (
                         <div className="flex flex-col items-center gap-3 text-emerald-500/50 py-8">
                             <i className="fa-solid fa-circle-notch fa-spin text-2xl"></i>
-                            <span className="text-[10px] uppercase tracking-[0.2em]">Carregando planos...</span>
+                            <span className="text-[10px] uppercase tracking-[0.2em]">{t.paywall.loading}</span>
                         </div>
                     ) : (
                         <>
@@ -125,7 +125,7 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent }) =>
                                 {plans.map((plan) => {
                                     const isSelected = selectedPlanId === plan.id;
                                     const isHighlight = plan.id === 'trial' || plan.interval === 'year';
-                                    const showTrialLabel = plan.trialDays && !isTrialExpired;
+                                    const showTrialLabel = !isTrialExpired;
 
                                     return (
                                         <button
@@ -142,7 +142,7 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent }) =>
                                             {/* Tag */}
                                             {isHighlight && (
                                                 <div className="absolute -top-2 left-1/2 -translate-x-1/2 bg-amber-400 text-[#061a14] text-[8px] font-black uppercase tracking-[0.2em] px-3 py-0.5 rounded-full shadow-lg z-20">
-                                                    {showTrialLabel ? 'TESTE GRÁTIS' : 'MELHOR OFERTA'}
+                                                    {showTrialLabel ? t.paywall.plans.trialTag : t.paywall.plans.bestOffer}
                                                 </div>
                                             )}
 
@@ -164,10 +164,10 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent }) =>
                                                 </span>
                                                 <div className="flex items-baseline gap-1">
                                                     <span className="text-xl font-bold text-white">{plan.price}</span>
-                                                    <span className="text-[9px] text-white/50">{plan.interval === 'one_time' ? '' : plan.interval === 'month' ? '/mês' : '/ano'}</span>
+                                                    <span className="text-[9px] text-white/50">{plan.interval === 'one_time' ? '' : plan.interval === 'month' ? t.paywall.plans.intervalMonth : t.paywall.plans.intervalYear}</span>
                                                 </div>
                                                 {plan.interval === 'year' && (
-                                                    <span className="text-[8px] text-emerald-300 font-bold mt-0.5">Economize 50%</span>
+                                                    <span className="text-[8px] text-emerald-300 font-bold mt-0.5">{t.paywall.plans.save}</span>
                                                 )}
                                             </div>
 
@@ -184,17 +184,13 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent }) =>
                             <button
                                 onClick={handlePurchase}
                                 disabled={!selectedPlanId || loading}
-                                className={`w-full mt-6 py-4 rounded-2xl font-black text-sm uppercase tracking-[0.2em] shadow-2xl disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-95 border
-                                ${plans.find(p => p.id === selectedPlanId)?.trialDays && !isTrialExpired
-                                        ? 'bg-gradient-to-r from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 border-emerald-400/30 shadow-emerald-900/40'
-                                        : 'bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 border-amber-400/30 shadow-amber-900/40 text-[#061a14]'
-                                    }`}
+                                className="w-full mt-6 py-4 rounded-2xl font-black text-sm uppercase tracking-[0.2em] shadow-2xl disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-95 border bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 border-amber-400/30 shadow-amber-900/40 text-[#061a14]"
                             >
                                 {loading ? (
                                     <i className="fa-solid fa-circle-notch fa-spin"></i>
                                 ) : (
                                     <>
-                                        {plans.find(p => p.id === selectedPlanId)?.trialDays && !isTrialExpired
+                                        {!isTrialExpired
                                             ? t.paywall.startFreeTrial
                                             : t.paywall.subscribeNow}
                                         <i className="fa-solid fa-arrow-right ml-2 text-xs"></i>

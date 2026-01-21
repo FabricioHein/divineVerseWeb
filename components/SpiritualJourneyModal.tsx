@@ -21,83 +21,121 @@ const SpiritualJourneyModal: React.FC<SpiritualJourneyModalProps> = ({ lang, act
         { day: 365, title: t.journey.day365.title, desc: t.journey.day365.desc, icon: "fa-crown" }
     ];
 
+    // Find current active stage based on days
     const currentStageIndex = stages.findIndex(s => activityDays < s.day);
-    const activeStage = currentStageIndex === -1 ? stages[stages.length - 1] : stages[Math.max(0, currentStageIndex - 1)];
+    const activeStageIndex = currentStageIndex === -1 ? stages.length - 1 : Math.max(0, currentStageIndex - 1);
+
+    // State for viewing other stages (defaults to active one)
+    const [viewingIndex, setViewingIndex] = React.useState(activeStageIndex);
+    const viewedStage = stages[viewingIndex];
+
+    const isLocked = viewingIndex > activeStageIndex;
 
     return (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 md:p-6 bg-[#020a08]/90 backdrop-blur-xl animate-in fade-in duration-500 overflow-y-auto">
-            <div className="bg-[#051c14] w-full max-w-lg rounded-[3rem] md:rounded-[4rem] p-6 md:p-10 shadow-[0_0_80px_rgba(16,185,129,0.05)] relative animate-in zoom-in slide-in-from-bottom-10 duration-700 border border-emerald-800/30 overflow-hidden">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-[#020a08]/95 backdrop-blur-xl animate-in fade-in duration-500 font-sans">
+            {/* Main Container - Mobile First, Fixed Height, No Scroll */}
+            <div className="w-full h-full md:h-auto md:max-w-lg md:aspect-[9/16] md:max-h-[90vh] bg-[#051c14] md:rounded-[3rem] relative overflow-hidden flex flex-col shadow-2xl shadow-emerald-900/40 border-x md:border border-emerald-800/20">
 
-                {/* Background Decor - Ambient Glows */}
-                <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-[100px] -z-10"></div>
-                <div className="absolute bottom-0 left-0 w-64 h-64 bg-amber-500/5 rounded-full blur-[100px] -z-10"></div>
+                {/* Background Ambient Effects */}
+                <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none -translate-y-1/2 translate-x-1/2"></div>
+                <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-amber-500/5 rounded-full blur-[100px] pointer-events-none translate-y-1/3 -translate-x-1/3"></div>
 
-                <div className="relative z-10 flex flex-col">
-                    <div className="text-center mb-8 shrink-0">
-                        <div className="inline-flex items-center justify-center w-16 h-16 rounded-[2rem] bg-gradient-to-br from-emerald-800 to-emerald-950 text-amber-400 mb-5 shadow-2xl shadow-emerald-950/50 border border-emerald-700/50 rotate-3 transition-transform">
-                            <i className="fa-solid fa-crown text-3xl drop-shadow-[0_0_10px_rgba(251,191,36,0.5)]"></i>
-                        </div>
-                        <h2 className="text-2xl md:text-3xl font-black serif italic text-emerald-50 mb-2 leading-tight tracking-tight">{t.journey.title}</h2>
-                        <div className="inline-block bg-emerald-900/40 px-4 py-2 rounded-2xl border border-emerald-800/50 backdrop-blur-md">
-                            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-emerald-300 flex items-center gap-3">
-                                <i className="fa-solid fa-fire text-amber-400 animate-pulse"></i> {activityDays} {t.dashboard.streak}
-                            </span>
+                {/* Close Button */}
+                <button onClick={onClose} className="absolute top-6 right-6 z-50 w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 backdrop-blur-md flex items-center justify-center text-white/50 hover:text-white transition-all active:scale-95 border border-white/5">
+                    <i className="fa-solid fa-xmark text-lg"></i>
+                </button>
+
+                {/* HEADER Section */}
+                <div className="relative z-10 pt-12 px-8 pb-4 text-center shrink-0">
+                    <h2 className="text-2xl font-black serif italic text-white mb-2 tracking-tight">{t.journey.title}</h2>
+                    <p className="text-emerald-400/60 text-xs font-medium uppercase tracking-[0.2em]">{t.journey.subtitle}</p>
+
+                    {/* Streak Badge */}
+                    <div className="mt-6 inline-flex items-center gap-3 bg-white/5 border border-white/5 rounded-full px-5 py-2 backdrop-blur-xl shadow-lg">
+                        <i className="fa-solid fa-fire text-amber-500 animate-pulse text-sm"></i>
+                        <span className="text-xs font-black uppercase tracking-widest text-emerald-100">
+                            {activityDays} {t.dashboard.streak}
+                        </span>
+                    </div>
+                </div>
+
+                {/* MAIN CONTENT - The Stage Card */}
+                <div className="flex-1 relative flex flex-col items-center justify-center p-6 w-full max-w-sm mx-auto">
+                    <div className="relative w-full aspect-[4/5] max-h-[400px]">
+                        {/* Animated Card Background */}
+                        <div className={`absolute inset-0 rounded-[2.5rem] transition-all duration-700 ${isLocked
+                            ? 'bg-gradient-to-b from-[#0a261d] to-[#051510] border border-white/5 opacity-80 grayscale'
+                            : 'bg-gradient-to-b from-emerald-900/40 to-emerald-950/80 border border-emerald-500/30'
+                            } backdrop-blur-md shadow-2xl flex flex-col items-center justify-center p-8 text-center group`}>
+
+                            {/* Icon Ring */}
+                            <div className={`w-24 h-24 mb-8 rounded-3xl flex items-center justify-center text-4xl shadow-2xl transition-all duration-500 relative
+                                ${isLocked
+                                    ? 'bg-white/5 text-white/20'
+                                    : 'bg-gradient-to-br from-amber-400 to-amber-600 text-[#061a14] scale-110 shadow-amber-500/20'
+                                }`}>
+                                <i className={`fa-solid ${viewedStage.icon}`}></i>
+                                {isLocked && <i className="fa-solid fa-lock absolute -bottom-2 -right-2 w-8 h-8 bg-black rounded-full flex items-center justify-center text-xs border border-white/10 text-white/50"></i>}
+                            </div>
+
+                            {/* Stage Info */}
+                            <div className="space-y-4">
+                                <span className={`text-[10px] font-black uppercase tracking-[0.3em] py-1 px-3 rounded-full border ${isLocked ? 'text-white/20 border-white/5' : 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10'}`}>
+                                    {t.day} {viewedStage.day}
+                                </span>
+                                <h3 className={`text-2xl md:text-3xl font-black serif italic leading-none transition-colors ${isLocked ? 'text-white/30' : 'text-white'}`}>
+                                    {viewedStage.title}
+                                </h3>
+                                <p className={`text-sm leading-relaxed max-w-[200px] mx-auto transition-colors ${isLocked ? 'text-white/20' : 'text-emerald-200/70'}`}>
+                                    {viewedStage.desc}
+                                </p>
+                            </div>
                         </div>
                     </div>
+                </div>
 
-                    {/* Trail Container */}
-                    <div className="space-y-0 relative pl-4 mt-2 mb-8">
-                        {/* Connecting Line - Dark Base */}
-                        <div className="absolute left-[23px] top-6 bottom-6 w-1 bg-emerald-900/50 rounded-full"></div>
-                        {/* Active Progress Line - Glowing Emerald */}
-                        <div className="absolute left-[23px] top-6 w-1 bg-gradient-to-b from-amber-400 to-emerald-500 rounded-full transition-all duration-1000 shadow-[0_0_15px_rgba(16,185,129,0.3)]" style={{ height: `${Math.min((activityDays / 365) * 100, 100)}%` }}></div>
+                {/* FOOTER - Timeline Navigation */}
+                <div className="relative z-10 p-8 pb-10 bg-gradient-to-t from-[#051c14] to-transparent shrink-0">
+                    <div className="flex justify-between items-center relative">
+                        {/* Connecting Line */}
+                        <div className="absolute top-1/2 left-4 right-4 h-0.5 bg-white/5 -z-10"></div>
+
+                        {/* Progress Line */}
+                        <div className="absolute top-1/2 left-4 h-0.5 bg-gradient-to-r from-amber-500 to-emerald-500 transition-all duration-500 -z-10"
+                            style={{ width: `${(activeStageIndex / (stages.length - 1)) * 100}%` }}></div>
 
                         {stages.map((stage, idx) => {
-                            const isCompleted = activityDays >= stage.day;
-                            const isNext = !isCompleted && (idx === 0 || activityDays >= stages[idx - 1].day);
+                            const isAchieved = idx <= activeStageIndex;
+                            const isSelected = idx === viewingIndex;
 
                             return (
-                                <div key={stage.day} className={`relative pl-12 pb-8 md:pb-10 last:pb-0 group transition-all duration-500 ${isCompleted || isNext ? 'opacity-100' : 'opacity-50'}`}>
-
-                                    {/* Timeline Node */}
-                                    <div className={`absolute left-0 w-12 h-12 rounded-2xl border flex items-center justify-center z-10 transition-all duration-500 ${isCompleted
-                                        ? 'bg-emerald-900 border-emerald-700 text-amber-400 shadow-xl shadow-emerald-950'
-                                        : isNext
-                                            ? 'bg-amber-500 border-amber-300 text-emerald-950 animate-pulse shadow-[0_0_20px_rgba(245,158,11,0.3)] scale-110'
-                                            : 'bg-[#0a261d] border-emerald-900/50 text-emerald-700'
+                                <button
+                                    key={stage.day}
+                                    onClick={() => setViewingIndex(idx)}
+                                    className={`relative group transition-all duration-300 outline-none ${isSelected ? 'scale-125' : 'scale-100 hover:scale-110'}`}
+                                >
+                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold border-2 transition-all duration-300 relative z-10
+                                        ${isSelected
+                                            ? 'bg-amber-400 border-amber-400 text-[#061a14] shadow-[0_0_15px_rgba(251,191,36,0.5)]'
+                                            : isAchieved
+                                                ? 'bg-[#061a14] border-emerald-500 text-emerald-500'
+                                                : 'bg-[#061a14] border-white/10 text-white/20'
                                         }`}>
-                                        <i className={`fa-solid ${isCompleted ? 'fa-fire' : stage.icon} ${isCompleted ? 'drop-shadow-[0_0_5px_rgba(251,191,36,0.6)]' : ''} text-sm`}></i>
+                                        {isAchieved && !isSelected ? <i className="fa-solid fa-check text-[8px]"></i> : stage.day}
                                     </div>
 
-                                    {/* Trail Card - Glass Design */}
-                                    <div className={`p-5 rounded-[2.5rem] border transition-all duration-300 ${isNext
-                                        ? 'bg-gradient-to-br from-emerald-900/40 to-emerald-950/60 border-amber-500/30 ring-1 ring-amber-500/10 shadow-2xl'
-                                        : 'bg-emerald-900/20 border-emerald-800/30 shadow-inner'
-                                        }`}>
-                                        <div className="flex justify-between items-center mb-2">
-                                            <span className={`text-[9px] font-black uppercase tracking-widest px-3 py-1 rounded-xl ${isCompleted ? 'bg-amber-400/10 text-amber-400 border border-amber-400/20' : 'bg-emerald-800/50 text-emerald-400 border border-emerald-700/30'
-                                                }`}>
-                                                {t.day} {stage.day}
-                                            </span>
-                                            {isCompleted && <i className="fa-solid fa-circle-check text-amber-400 text-sm shadow-amber-400/20"></i>}
-                                        </div>
-                                        <h4 className={`font-black text-base leading-tight mb-1.5 ${isCompleted || isNext ? 'text-emerald-50' : 'text-emerald-300/80'}`}>{stage.title}</h4>
-                                        <p className={`text-[11px] md:text-xs font-medium leading-relaxed ${isCompleted || isNext ? 'text-emerald-100/60' : 'text-emerald-500/60'}`}>{stage.desc}</p>
-                                    </div>
-                                </div>
+                                    {/* Tooltip Label */}
+                                    {isSelected && (
+                                        <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[9px] font-black uppercase tracking-wider text-emerald-400 whitespace-nowrap animate-in fade-in slide-in-from-top-1">
+                                            {stage.title.split(' ')[0]}
+                                        </span>
+                                    )}
+                                </button>
                             );
                         })}
                     </div>
-
-                    <div className="shrink-0 pt-2">
-                        <button
-                            onClick={onClose}
-                            className="w-full py-5 bg-gradient-to-b from-emerald-800 to-emerald-950 text-amber-400 rounded-[2rem] font-black text-xs uppercase tracking-[0.4em] hover:from-emerald-700 hover:to-emerald-900 transition-all shadow-2xl shadow-emerald-950/50 hover:scale-[1.02] active:scale-95 border border-emerald-700/50"
-                        >
-                            {t.journey.continue}
-                        </button>
-                    </div>
                 </div>
+
             </div>
         </div>
     );

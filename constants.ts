@@ -181,10 +181,15 @@ export const TRANSLATIONS: Record<Language, any> = {
         annual: "Premium Annual",
         month: "month",
         year: "year",
-        save: "Save 45%",
+        save: "Save 50%",
+        bestOffer: "BEST OFFER",
+        trialTag: "FREE TRIAL",
+        intervalMonth: "/mo",
+        intervalYear: "/yr",
         cancel: "Cancel anytime"
       },
-      startFreeTrial: "Start Free Trial",
+      loading: "Loading plans...",
+      startFreeTrial: "Start 7 Days Free Trial",
       subscribeNow: "Subscribe Now"
     },
     plans: {
@@ -425,10 +430,15 @@ export const TRANSLATIONS: Record<Language, any> = {
         annual: "Premium Anual",
         month: "mês",
         year: "ano",
-        save: "Economize 45%",
+        save: "Economize 50%",
+        bestOffer: "MELHOR OFERTA",
+        trialTag: "TESTE GRÁTIS",
+        intervalMonth: "/mês",
+        intervalYear: "/ano",
         cancel: "Cancele quando quiser"
       },
-      startFreeTrial: "Começar Teste Grátis",
+      loading: "Carregando planos...",
+      startFreeTrial: "Começar Teste de 7 Dias Grátis",
       subscribeNow: "Assinar Agora"
     },
     plans: {
@@ -668,10 +678,15 @@ export const TRANSLATIONS: Record<Language, any> = {
         annual: "Premium Anual",
         month: "mes",
         year: "año",
-        save: "Ahorra 45%",
+        save: "Ahorra 50%",
+        bestOffer: "MEJOR OFERTA",
+        trialTag: "PRUEBA GRATIS",
+        intervalMonth: "/mes",
+        intervalYear: "/año",
         cancel: "Cancela cuando quieras"
       },
-      startFreeTrial: "Comenzar Prueba Gratis",
+      loading: "Cargando planes...",
+      startFreeTrial: "Comenzar Prueba de 7 Días Gratis",
       subscribeNow: "Suscribirse Ahora"
     },
     plans: {

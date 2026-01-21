@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Language } from '../types';
 import { TRANSLATIONS } from '../constants';
 import { signInWithGoogle, signInWithEmail, signUpWithEmail } from '../services/firebase';
+import { logLoginError } from '../services/errorLogger';
 import logo from '../assets/logo.png';
 import PrivacyPolicy from './PrivacyPolicy';
 
@@ -48,6 +49,10 @@ const Login: React.FC<LoginProps> = ({ lang, initialShowPrivacy = false }) => {
       await signInWithGoogle();
     } catch (error: any) {
       console.error("Login failed:", error);
+
+      // Log error to database
+      await logLoginError(error, 'google');
+
       setErrorMsg(error.message || t.login.errorConnection);
       setIsLoggingIn(false);
     }
@@ -66,6 +71,10 @@ const Login: React.FC<LoginProps> = ({ lang, initialShowPrivacy = false }) => {
       }
     } catch (error: any) {
       console.error("Auth failed:", error);
+
+      // Log error to database
+      await logLoginError(error, 'email', email);
+
       setErrorMsg(error.message);
       setIsLoggingIn(false);
     }
@@ -98,13 +107,13 @@ const Login: React.FC<LoginProps> = ({ lang, initialShowPrivacy = false }) => {
           </p>
         </div>
 
-        {/* Auth Box */}
-        <div className="w-full bg-white/5 backdrop-blur-2xl rounded-[2.5rem] p-8 border border-white/10 shadow-2xl space-y-6">
+        {/* Auth Box - Modern Glassmorphism (No Border) */}
+        <div className="w-full bg-white/5 backdrop-blur-3xl rounded-[2.5rem] p-8 shadow-2xl space-y-6 ring-1 ring-white/5">
 
           <button
             onClick={handleGoogleLogin}
             disabled={isLoggingIn}
-            className="w-full py-5 bg-white text-emerald-950 rounded-2xl font-black text-xs min-h-[56px] uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-4 border-2 border-emerald-100 shadow-[0_20px_40px_rgba(255,255,255,0.1)] hover:bg-emerald-50 hover:scale-[1.02] active:scale-95"
+            className="w-full py-5 bg-white text-emerald-950 rounded-2xl font-black text-xs min-h-[56px] uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-4 shadow-xl hover:shadow-2xl hover:bg-emerald-50 hover:scale-[1.02] active:scale-95"
           >
             <i className="fa-brands fa-google text-lg"></i>
             {t.login.signInGoogle}
