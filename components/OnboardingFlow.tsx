@@ -83,6 +83,7 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ userId, onComplete }) =
                         lang={data.language as Language}
                         onDismiss={handleComplete} // Fechar onboarding = completar
                         onPurchaseSuccess={handleComplete}
+                        onStartTrialNoCard={handleComplete}
                         variantContent={{
                             title: data.language === 'pt-BR' ? "Oferta de Boas-vindas" : (data.language === 'es' ? "Oferta de Bienvenida" : "Welcome Offer"),
                             subtitle: data.language === 'pt-BR' ? "Comece seu teste de 7 dias grátis com acesso total." : (data.language === 'es' ? "Comienza tu prueba de 7 días gratis con acceso total." : "Start your 7-day free trial with full access."),

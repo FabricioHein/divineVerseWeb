@@ -7,6 +7,7 @@ import { TRANSLATIONS } from '../constants';
 interface PaywallProps {
     onDismiss?: () => void;
     onPurchaseSuccess: () => void;
+    onStartTrialNoCard?: () => void;
     onLogout?: () => void;
     lang: Language;
     variantContent?: {
@@ -16,7 +17,7 @@ interface PaywallProps {
     };
 }
 
-const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent }) => {
+const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent, onStartTrialNoCard }) => {
     const [loading, setLoading] = useState(false);
     const [loadingPlans, setLoadingPlans] = useState(true);
     const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
@@ -182,7 +183,13 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent }) =>
 
                             {/* CTA Button */}
                             <button
-                                onClick={handlePurchase}
+                                onClick={() => {
+                                    if (!isTrialExpired && onStartTrialNoCard) {
+                                        onStartTrialNoCard();
+                                    } else {
+                                        handlePurchase();
+                                    }
+                                }}
                                 disabled={!selectedPlanId || loading}
                                 className="w-full mt-6 py-4 rounded-2xl font-black text-sm uppercase tracking-[0.2em] shadow-2xl disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-95 border bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 border-amber-400/30 shadow-amber-900/40 text-[#061a14]"
                             >

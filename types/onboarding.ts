@@ -19,6 +19,7 @@ export interface UserOnboardingData {
     religion: string; // 'catolica', 'evangelica', 'protestante', 'outra', 'nao_informado'
     completedAt: any; // Firebase timestamp
     onboardingVersion: string; // Para tracking de versões
+    isCompleted?: boolean;
 }
 
 export interface OnboardingInterest {
