@@ -67,7 +67,10 @@ const Layout: React.FC<LayoutProps> = ({ children, lang, currentView, onViewChan
       <main className="flex-1 flex flex-col h-screen overflow-hidden relative bg-[#F2F4F7] selection:bg-[#C5A059] selection:text-[#1A4D8C]">
         {/* Mobile Header - Hidden on Chat View */}
         {!isChatView && (
-          <header className="md:hidden bg-white/80 backdrop-blur-2xl border-b border-emerald-100/10 px-6 py-5 flex items-center justify-between z-40 shadow-sm shrink-0">
+          <header
+            className="md:hidden bg-white/80 backdrop-blur-2xl border-b border-emerald-100/10 px-6 py-5 flex items-center justify-between z-40 shadow-sm shrink-0"
+            style={{ paddingTop: 'calc(1.25rem + env(safe-area-inset-top))' }}
+          >
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 bg-emerald-950 rounded-lg flex items-center justify-center shadow-md">
                 <i className="fa-solid fa-cross text-white text-xs"></i>

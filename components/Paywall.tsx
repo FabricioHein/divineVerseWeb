@@ -83,7 +83,8 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent, onSt
             {onDismiss && (
                 <button
                     onClick={onDismiss}
-                    className="absolute top-6 right-6 z-50 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md flex items-center justify-center text-white/70 hover:text-white transition-all active:scale-95 border border-white/5 shadow-lg"
+                    className="absolute right-4 z-[300] w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md flex items-center justify-center text-white/70 hover:text-white transition-all active:scale-95 border border-white/5 shadow-lg"
+                    style={{ top: 'calc(1.5rem + env(safe-area-inset-top))' }}
                 >
                     <i className="fa-solid fa-xmark text-xl"></i>
                 </button>

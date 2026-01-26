@@ -13,6 +13,17 @@ body {
     color: #2D3748;
     font-family: 'Inter', sans-serif;
     -webkit-font-smoothing: antialiased;
+    /* Mobile Touch Optimized */
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none; /* Prevents bounce effect */
+}
+
+/* Global button reset for better touch targets */
+button, 
+a {
+    cursor: pointer;
+    touch-action: manipulation;
 }
 
 h1,

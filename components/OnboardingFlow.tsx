@@ -37,28 +37,29 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ userId, onComplete }) =
     };
 
     // Salva no banco e finaliza
+    // Salva no banco e finaliza
     const handleComplete = async () => {
-        try {
-            const userRef = doc(db, 'users', userId);
-            // Salva os dados do onboarding + flag de completado + timestamp
-            await setDoc(userRef, {
-                onboarding: {
-                    ...data,
-                    completedAt: serverTimestamp(),
-                    isCompleted: true
-                },
-                prefs: {
-                    // Update main prefs too
-                    language: data.language,
-                }
-            }, { merge: true });
+        // Dispara o salvamento em background para não travar a UI (principalmente no Android)
+        const userRef = doc(db, 'users', userId);
+        const savePromise = setDoc(userRef, {
+            onboarding: {
+                ...data,
+                completedAt: serverTimestamp(),
+                isCompleted: true
+            },
+            prefs: {
+                // Update main prefs too
+                language: data.language,
+            }
+        }, { merge: true });
 
-            onComplete(data as UserOnboardingData);
-        } catch (error) {
-            console.error("Erro ao salvar onboarding:", error);
-            // Mesmo com erro, tenta finalizar para não travar o usuário
-            onComplete(data as UserOnboardingData);
-        }
+        // Log de erro em background se falhar
+        savePromise.catch(error => {
+            console.error("Erro ao salvar onboarding (background):", error);
+        });
+
+        // Finaliza imediatamente para não travar o usuário
+        onComplete(data as UserOnboardingData);
     };
 
     const renderContent = () => {
@@ -98,7 +99,7 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ userId, onComplete }) =
 
     // Se for Paywall, renderiza sem o wrapper padrão do onboarding para usar o layout full-screen do componente
     if (currentStep === 'paywall') {
-        return <div className="fixed inset-0 z-[200] bg-[#061a14]">{renderContent()}</div>;
+        return renderContent();
     }
 
     // Layout Padrão para os passos anteriores (Mobile First, Sem Scroll)
@@ -115,7 +116,10 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ userId, onComplete }) =
             </div>
 
             {/* Content Container */}
-            <div className="relative z-10 flex-1 flex flex-col h-full items-center justify-center p-6 md:p-12 w-full max-w-lg mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div
+                className="relative z-10 flex-1 flex flex-col h-full items-center justify-center p-6 md:p-12 w-full max-w-lg mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500"
+                style={{ paddingTop: 'calc(1.5rem + env(safe-area-inset-top))' }}
+            >
                 {renderContent()}
             </div>
 
