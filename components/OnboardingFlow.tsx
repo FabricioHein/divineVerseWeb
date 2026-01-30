@@ -104,9 +104,9 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ userId, onComplete }) =
 
     // Layout Padrão para os passos anteriores (Mobile First, Sem Scroll)
     return (
-        <div className={`fixed inset-0 z-[200] ${BG_THEME} text-white font-sans flex flex-col overflow-hidden`}>
+        <div className={`fixed inset-0 z-[200] ${BG_THEME} text-white font-sans flex flex-col overflow-y-auto overscroll-none`}>
             {/* Background Image Comum a todos steps */}
-            <div className="absolute inset-0 z-0">
+            <div className="fixed inset-0 z-0 pointer-events-none">
                 <img
                     src="https://images.unsplash.com/photo-1511895426328-dc8714191300?q=80&w=2070&auto=format&fit=crop"
                     className="w-full h-full object-cover opacity-20"
@@ -117,14 +117,14 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ userId, onComplete }) =
 
             {/* Content Container */}
             <div
-                className="relative z-10 flex-1 flex flex-col h-full items-center justify-center p-6 md:p-12 w-full max-w-lg mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500"
-                style={{ paddingTop: 'calc(1.5rem + env(safe-area-inset-top))' }}
+                className="relative z-10 flex-grow flex flex-col min-h-full items-center justify-center p-6 pb-24 md:p-12 w-full max-w-lg mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500"
+                style={{ paddingTop: 'calc(4rem + env(safe-area-inset-top))' }}
             >
                 {renderContent()}
             </div>
 
-            {/* Progress Dots (Optional, visual aid) */}
-            <div className="relative z-10 pb-8 flex gap-2 justify-center opacity-30">
+            {/* Progress Dots (Positioned absolute at bottom to stay visible or relative if scrolling) */}
+            <div className="fixed bottom-8 left-0 right-0 z-20 flex gap-2 justify-center opacity-30 pointer-events-none">
                 {['language', 'age', 'interests', 'religion', 'features'].map((s, i) => (
                     <div key={i} className={`w-1.5 h-1.5 rounded-full ${s === currentStep ? 'bg-white' : 'bg-white/30'}`}></div>
                 ))}

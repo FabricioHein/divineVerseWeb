@@ -67,10 +67,10 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent, onSt
         : false;
 
     return (
-        <div className="fixed inset-0 z-[200] bg-[#061a14] text-white overflow-hidden animate-in fade-in duration-500 font-sans flex flex-col items-center justify-center">
+        <div className="fixed inset-0 z-[200] bg-[#061a14] text-white overflow-y-auto overscroll-none animate-in fade-in duration-500 font-sans flex flex-col">
 
             {/* Background & Overlay */}
-            <div className="absolute inset-0 z-0">
+            <div className="fixed inset-0 z-0 pointer-events-none">
                 <img
                     src="https://images.unsplash.com/photo-1507692049790-de58293a469d?q=80&w=2070&auto=format&fit=crop"
                     className="w-full h-full object-cover opacity-30"
@@ -83,15 +83,15 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent, onSt
             {onDismiss && (
                 <button
                     onClick={onDismiss}
-                    className="absolute right-4 z-[300] w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md flex items-center justify-center text-white/70 hover:text-white transition-all active:scale-95 border border-white/5 shadow-lg"
-                    style={{ top: 'calc(1.5rem + env(safe-area-inset-top))' }}
+                    className="fixed right-4 z-[999] w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md flex items-center justify-center text-white/70 hover:text-white transition-all active:scale-95 border border-white/5 shadow-lg"
+                    style={{ top: 'calc(2.5rem + env(safe-area-inset-top))' }}
                 >
                     <i className="fa-solid fa-xmark text-xl"></i>
                 </button>
             )}
 
             {/* Main Content Container */}
-            <div className="relative z-10 w-full max-w-lg h-full px-6 py-8 flex flex-col justify-evenly items-center text-center">
+            <div className="relative z-10 w-full max-w-lg min-h-screen mx-auto px-6 py-12 flex flex-col justify-center items-center text-center pb-32">
 
                 {/* Header Section */}
                 <div className="space-y-3 mt-4">
