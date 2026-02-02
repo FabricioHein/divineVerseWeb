@@ -38,28 +38,47 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ userId, onComplete }) =
 
     // Salva no banco e finaliza
     // Salva no banco e finaliza
+    const [isSaving, setIsSaving] = useState(false);
+
+    // Salva no banco e finaliza
     const handleComplete = async () => {
-        // Dispara o salvamento em background para não travar a UI (principalmente no Android)
-        const userRef = doc(db, 'users', userId);
-        const savePromise = setDoc(userRef, {
-            onboarding: {
-                ...data,
-                completedAt: serverTimestamp(),
-                isCompleted: true
-            },
-            prefs: {
-                // Update main prefs too
-                language: data.language,
-            }
-        }, { merge: true });
+        if (isSaving) return;
+        setIsSaving(true);
 
-        // Log de erro em background se falhar
-        savePromise.catch(error => {
-            console.error("Erro ao salvar onboarding (background):", error);
-        });
+        try {
+            console.log("💾 Salvando onboarding no Firebase...");
+            const userRef = doc(db, 'users', userId);
 
-        // Finaliza imediatamente para não travar o usuário
-        onComplete(data as UserOnboardingData);
+            // Wait for save to complete BEFORE updating state/UI
+            await setDoc(userRef, {
+                onboarding: {
+                    ...data,
+                    completedAt: serverTimestamp(),
+                    isCompleted: true
+                },
+                prefs: {
+                    // Update main prefs too
+                    language: data.language,
+                    // Default values if missing from onboarding
+                    focus: 'SPIRITUAL_GROWTH',
+                    experience: 'BEGINNER'
+                }
+            }, { merge: true });
+
+            console.log("✅ Onboarding salvo com sucesso!");
+
+            // Pequeno delay para garantir propagação se necessário
+            setTimeout(() => {
+                onComplete(data as UserOnboardingData);
+            }, 500);
+
+        } catch (error) {
+            console.error("❌ Erro crítico ao salvar onboarding:", error);
+            setIsSaving(false);
+            // Fallback: Tenta completar localmente mesmo se falhar no banco (para não travar o user)
+            // Mas idealmente mostraria um alerta
+            alert("Erro de conexão. Tente novamente.");
+        }
     };
 
     const renderContent = () => {
@@ -90,6 +109,7 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ userId, onComplete }) =
                             subtitle: data.language === 'pt-BR' ? "Comece seu teste de 7 dias grátis com acesso total." : (data.language === 'es' ? "Comienza tu prueba de 7 días gratis con acceso total." : "Start your 7-day free trial with full access."),
                             cta: ""
                         }}
+                        isLoading={isSaving}
                     />
                 );
             default:

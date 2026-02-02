@@ -56,7 +56,8 @@ export const prayerService = {
             return snapshot.docs.map(doc => ({
                 id: doc.id,
                 ...doc.data(),
-                createdAt: doc.data().createdAt?.toDate().toISOString() || new Date().toISOString() // Handle timestamp conversion
+                createdAt: doc.data().createdAt?.toDate?.()?.toISOString()
+                    || (typeof doc.data().createdAt === 'string' ? doc.data().createdAt : new Date().toISOString())
             })) as PrayerRequest[];
         } catch (error) {
             console.error("Error fetching prayers: ", error);

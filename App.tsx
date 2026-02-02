@@ -102,7 +102,7 @@ const AppContent: React.FC = () => {
     (Date.now() - new Date(user.metadata.creationTime).getTime()) > 7 * 24 * 60 * 60 * 1000
   );
 
-  const isPaywallVisible = showPaywall || systemShowPaywall || isTrialExpired;
+  const isPaywallVisible = !needsOnboarding && (showPaywall || systemShowPaywall || isTrialExpired);
   const activeReviewContent = isTrialExpired ? {
     title: t.paywall.trialEndedTitle,
     subtitle: t.paywall.trialEndedSubtitle,
@@ -115,7 +115,7 @@ const AppContent: React.FC = () => {
   const [pendingAction, setPendingAction] = useState<{ type: 'quickStart', prefs: UserPreferences } | { type: 'navigate' } | null>(null);
 
   const handleClosePaywall = () => {
-    if (isTrialExpired) return; // Block closing if trial ended
+    // if (isTrialExpired) return; // Allow closing for now to prevent lockout
     setShowPaywall(false);
     closeSystemPaywall();
   };
@@ -778,7 +778,7 @@ const AppContent: React.FC = () => {
       {isPaywallVisible && (
         <Paywall
           lang={prefs.language}
-          onDismiss={isTrialExpired ? undefined : handleClosePaywall}
+          onDismiss={handleClosePaywall}
           variantContent={activeReviewContent}
           onLogout={() => auth.signOut()}
           onPurchaseSuccess={() => {

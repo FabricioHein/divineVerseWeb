@@ -15,10 +15,12 @@ interface PaywallProps {
         subtitle: string;
         cta: string;
     };
+    isLoading?: boolean;
 }
 
-const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent, onStartTrialNoCard }) => {
-    const [loading, setLoading] = useState(false);
+const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent, onStartTrialNoCard, isLoading: externalLoading }) => {
+    const [internalLoading, setInternalLoading] = useState(false);
+    const loading = internalLoading || externalLoading;
     const [loadingPlans, setLoadingPlans] = useState(true);
     const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
     const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
@@ -51,13 +53,15 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent, onSt
         const selectedPlan = plans.find(p => p.id === selectedPlanId);
         if (!selectedPlan || !selectedPlan.priceId) return;
 
-        setLoading(true);
+        if (!selectedPlan || !selectedPlan.priceId) return;
+
+        setInternalLoading(true);
         try {
             const userId = auth.currentUser?.uid || 'anonymous';
             await StripeService.createCheckoutSession(selectedPlan.priceId, userId);
         } catch (e) {
             console.error('❌ PAYWALL: Falha ao abrir checkout:', e);
-            setLoading(false);
+            setInternalLoading(false);
         }
     };
 

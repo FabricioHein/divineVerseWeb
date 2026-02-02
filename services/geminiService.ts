@@ -6,7 +6,8 @@ import { UserPreferences, StudyPlan, Language, Message } from "../types";
 const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
 export async function generateStudyPlan(prefs: UserPreferences): Promise<StudyPlan> {
-  const model = "gemini-3-flash-preview";
+  // Using gemini-1.5-flash for better stability and speed on mobile
+  const model = "gemini-1.5-flash";
 
   const systemInstruction = `
     You are a wise, encouraging, and pastoral Bible teacher. 
@@ -99,7 +100,7 @@ export async function generateStudyPlan(prefs: UserPreferences): Promise<StudyPl
 }
 
 export async function chatWithBibleAI(messages: Message[], language: Language): Promise<string> {
-  const model = "gemini-3-flash-preview";
+  const model = "gemini-1.5-flash";
   const systemInstruction = `
     You are a wise, pastoral, and conservative biblical scholar (The "Bible Assistant").
     
