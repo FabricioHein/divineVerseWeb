@@ -13,7 +13,8 @@ import {
   User,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  updateProfile
+  updateProfile,
+  sendPasswordResetEmail
 } from "firebase/auth";
 import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "firebase/firestore";
 import { getFunctions } from "firebase/functions";
@@ -77,6 +78,10 @@ export const signUpWithEmail = async (email: string, pass: string, name: string)
   const result = await createUserWithEmailAndPassword(auth, email, pass);
   await updateProfile(result.user, { displayName: name });
   return result.user;
+};
+
+export const resetPassword = async (email: string) => {
+  await sendPasswordResetEmail(auth, email);
 };
 
 export const logout = () => signOut(auth);

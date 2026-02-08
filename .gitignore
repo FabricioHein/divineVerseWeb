@@ -11,10 +11,60 @@ node_modules
 dist
 dist-ssr
 *.local
+
+# ========================================
+# CRITICAL: Environment Variables
+# ========================================
 .env.local
 .env
+.env.production
+.env.development
 
+# Firebase Functions
+functions/.env
+functions/.env.local
+functions/lib/
+functions/node_modules/
+
+# ========================================
+# Sensitive Files (NEVER COMMIT)
+# ========================================
+# Google Play Service Account
+*service-account*.json
+google-services.json
+
+# Apple Keys
+*.p8
+*.p12
+*.mobileprovision
+
+# Firebase
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebase/
+
+# Android
+android/app/google-services.json
+android/app/release/
+android/app/debug/
+android/.gradle/
+android/build/
+android/local.properties
+android/key.properties
+*.keystore
+*.jks
+
+# iOS
+ios/App/GoogleService-Info.plist
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+
+# ========================================
 # Editor directories and files
+# ========================================
 .vscode/*
 !.vscode/extensions.json
 .idea
@@ -24,3 +74,19 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# ========================================
+# Build artifacts
+# ========================================
+*.aab
+*.apk
+*.ipa
+build/
+.gradle/
+
+# ========================================
+# Temporary files
+# ========================================
+*.tmp
+*.temp
+.cache/

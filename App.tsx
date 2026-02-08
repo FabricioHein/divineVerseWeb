@@ -506,7 +506,7 @@ const AppContent: React.FC = () => {
   }
 
   if (!user) {
-    return <Login lang={Language.EN} initialShowPrivacy={window.location.pathname === '/politica-privacidade'} />; // 🔒 Login sempre em inglês
+    return <Login lang={prefs.language} initialShowPrivacy={window.location.pathname === '/politica-privacidade'} />;
   }
 
   // Mostrar onboarding para novos usuários
@@ -876,10 +876,31 @@ const AppContent: React.FC = () => {
   );
 };
 
+import { Toaster } from 'react-hot-toast';
+
 const App: React.FC = () => {
   return (
     <PaywallSystemProvider>
       <AppContent />
+      <Toaster
+        position="top-center"
+        toastOptions={{
+          style: {
+            background: '#064e3b',
+            color: '#fff',
+            zIndex: 99999,
+          },
+          success: {
+            iconTheme: {
+              primary: '#34d399',
+              secondary: '#fff',
+            },
+          },
+        }}
+        containerStyle={{
+          zIndex: 99999,
+        }}
+      />
     </PaywallSystemProvider>
   );
 }

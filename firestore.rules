@@ -1,83 +1,150 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // ============================================
-    // ONBOARDING
-    // ============================================
-    // Dados de onboarding do usuário
-    // Apenas o próprio usuário pode ler e escrever
-    match /user_onboarding/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+    // ========================================
+    // HELPER FUNCTIONS
+    // ========================================
+    
+    // Verifica se o usuário está autenticado
+    function isAuthenticated() {
+      return request.auth != null;
     }
     
-    // ============================================
-    // PAYWALL EVENTS
-    // ============================================
-    // Eventos de paywall (view, subscribe, dismiss)
-    // Usuários autenticados podem criar e ler seus próprios eventos
-    match /paywall_events/{eventId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null;
-      allow update, delete: if false; // Eventos são imutáveis
+    // Verifica se o usuário é o dono do documento
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
     }
     
-    // ============================================
-    // PAYWALL STATS
-    // ============================================
-    // Estatísticas agregadas de paywalls
-    // Leitura pública, escrita apenas via Cloud Functions
-    match /paywall_stats/{statsId} {
-      allow read: if true; // Público para análise
-      allow write: if false; // Apenas Cloud Functions
+    // Verifica se o usuário tem plano ativo
+    function hasActivePlan() {
+      return isAuthenticated() && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.planStatus == 'active';
     }
     
-    // ============================================
-    // USER PAYWALL HISTORY
-    // ============================================
-    // Histórico de paywalls visualizados por usuário
-    // Apenas o próprio usuário pode ler e escrever
-    match /user_paywall_history/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-    }
+    // ========================================
+    // USERS COLLECTION
+    // ========================================
     
-    // ============================================
-    // USERS (Exemplo - ajuste conforme sua estrutura)
-    // ============================================
-    // Dados principais do usuário
     match /users/{userId} {
-      allow read: if request.auth != null && request.auth.uid == userId;
-      allow write: if request.auth != null && request.auth.uid == userId;
+      // Leitura: apenas o próprio usuário
+      allow read: if isOwner(userId);
+      
+      // Criação: apenas o próprio usuário (no signup)
+      allow create: if isOwner(userId);
+      
+      // Atualização: apenas o próprio usuário OU Cloud Functions
+      // Cloud Functions podem atualizar após validação de compra
+      allow update: if isOwner(userId) || 
+                       request.auth.token.admin == true;
+      
+      // Deleção: apenas o próprio usuário
+      allow delete: if isOwner(userId);
     }
     
-    // ============================================
-    // SUBSCRIPTIONS (Exemplo - ajuste conforme sua estrutura)
-    // ============================================
-    // Dados de assinatura do usuário
+    // ========================================
+    // SUBSCRIPTIONS COLLECTION
+    // ========================================
+    
     match /subscriptions/{subscriptionId} {
-      allow read: if request.auth != null;
-      allow write: if false; // Apenas Cloud Functions (Stripe webhooks)
+      // Leitura: apenas o dono da assinatura
+      allow read: if isAuthenticated() && 
+                     resource.data.userId == request.auth.uid;
+      
+      // Criação: apenas Cloud Functions (após validação)
+      allow create: if request.auth.token.admin == true;
+      
+      // Atualização: apenas Cloud Functions (webhooks)
+      allow update: if request.auth.token.admin == true;
+      
+      // Deleção: proibido (manter histórico)
+      allow delete: if false;
     }
-
-    // ============================================
-    // PRAYER STORIES
-    // ============================================
+    
+    // ========================================
+    // STUDY PLANS COLLECTION
+    // ========================================
+    
+    match /studyPlans/{userId} {
+      // Leitura: apenas o próprio usuário
+      allow read: if isOwner(userId);
+      
+      // Criação/Atualização: apenas o próprio usuário
+      allow create, update: if isOwner(userId);
+      
+      // Deleção: apenas o próprio usuário
+      allow delete: if isOwner(userId);
+    }
+    
+    // ========================================
+    // PRAYERS COLLECTION
+    // ========================================
+    
     match /prayers/{prayerId} {
-      allow read: if true;
-      allow create: if request.auth != null;
-      allow update: if request.auth != null && (
-        request.auth.uid == resource.data.userId || 
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['prayerCount'])
-      );
-      allow delete: if request.auth != null && request.auth.uid == resource.data.userId;
+      // Leitura: todos autenticados (feed público)
+      allow read: if isAuthenticated();
+      
+      // Criação: apenas usuários autenticados
+      allow create: if isAuthenticated() && 
+                       request.resource.data.userId == request.auth.uid;
+      
+      // Atualização: apenas o dono
+      allow update: if isAuthenticated() && 
+                       resource.data.userId == request.auth.uid;
+      
+      // Deleção: apenas o dono
+      allow delete: if isAuthenticated() && 
+                       resource.data.userId == request.auth.uid;
     }
-
-    // ============================================
-    // DEVICE TRACKING
-    // ============================================
-    match /user_devices/{deviceId} {
-      allow create, update: if request.auth != null;
-      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
+    
+    // ========================================
+    // CHAT CONVERSATIONS COLLECTION
+    // ========================================
+    
+    match /conversations/{userId}/chats/{chatId} {
+      // Leitura: apenas o próprio usuário
+      allow read: if isOwner(userId);
+      
+      // Criação/Atualização: apenas o próprio usuário
+      allow create, update: if isOwner(userId);
+      
+      // Deleção: apenas o próprio usuário
+      allow delete: if isOwner(userId);
+    }
+    
+    // ========================================
+    // READING PROGRESS COLLECTION
+    // ========================================
+    
+    match /readingProgress/{userId} {
+      // Leitura: apenas o próprio usuário
+      allow read: if isOwner(userId);
+      
+      // Criação/Atualização: apenas o próprio usuário
+      allow create, update: if isOwner(userId);
+      
+      // Deleção: apenas o próprio usuário
+      allow delete: if isOwner(userId);
+    }
+    
+    // ========================================
+    // ANALYTICS COLLECTION (opcional)
+    // ========================================
+    
+    match /analytics/{document=**} {
+      // Apenas Cloud Functions podem escrever
+      allow read: if false;
+      allow write: if request.auth.token.admin == true;
+    }
+    
+    // ========================================
+    // DEFAULT: DENY ALL
+    // ========================================
+    
+    // Qualquer outra coleção é bloqueada por padrão
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

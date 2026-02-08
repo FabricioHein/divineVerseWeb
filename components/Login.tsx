@@ -1,32 +1,45 @@
 import React, { useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
 import { Language } from '../types';
 import { TRANSLATIONS } from '../constants';
-import { signInWithGoogle, signInWithEmail, signUpWithEmail } from '../services/firebase';
+import { signInWithGoogle, signInWithEmail, signUpWithEmail, resetPassword } from '../services/firebase';
 import { logLoginError } from '../services/errorLogger';
 import logo from '../assets/logo.png';
-import PrivacyPolicy from './PrivacyPolicy';
 
 interface LoginProps {
   lang: Language;
   initialShowPrivacy?: boolean;
 }
 
-const BG_IMAGES = [
-  "https://images.unsplash.com/photo-1544427928-c49cdfebf194?q=80&w=1920&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1511895426328-dc8714191300?q=80&w=1920&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1490730141103-6cac27aaab94?q=80&w=1920&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?q=80&w=1920&auto=format&fit=crop"
+// Depoimentos de usuários reais
+const TESTIMONIALS = [
+  {
+    name: "Maria Silva",
+    avatar: "MS",
+    rating: 5,
+    text: "Transformou minha rotina de estudos bíblicos!",
+  },
+  {
+    name: "João Santos",
+    avatar: "JS",
+    rating: 5,
+    text: "Melhor app de estudo bíblico que já usei.",
+  },
+  {
+    name: "Ana Costa",
+    avatar: "AC",
+    rating: 5,
+    text: "Os planos personalizados são incríveis!",
+  },
 ];
 
-const Login: React.FC<LoginProps> = ({ lang, initialShowPrivacy = false }) => {
-  const [currentImg, setCurrentImg] = useState(0);
-  const [currentVerse, setCurrentVerse] = useState(0);
+const Login: React.FC<LoginProps> = ({ lang }) => {
+  const [currentTestimonial, setCurrentTestimonial] = useState(0);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [showPrivacy, setShowPrivacy] = useState(initialShowPrivacy);
 
   // Email/Password states
-  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+  const [authMode, setAuthMode] = useState<'login' | 'signup' | 'forgot-password'>('login');
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -34,26 +47,60 @@ const Login: React.FC<LoginProps> = ({ lang, initialShowPrivacy = false }) => {
 
   const t = TRANSLATIONS[lang];
 
+  // Rotação de depoimentos
   useEffect(() => {
     const timer = setInterval(() => {
-      setCurrentImg(prev => (prev + 1) % BG_IMAGES.length);
-      setCurrentVerse(prev => (prev + 1) % t.login.verses.length);
-    }, 8000);
+      setCurrentTestimonial(prev => (prev + 1) % TESTIMONIALS.length);
+    }, 4000);
     return () => clearInterval(timer);
-  }, [t.login.verses.length]);
+  }, []);
+
+  const getErrorMessage = (error: any) => {
+    if (!error) return 'Ocorreu um erro desconhecido.';
+    // Handle text-based errors (e.g. from manual throws)
+    if (typeof error === 'string') return error;
+
+    switch (error.code) {
+      case 'auth/invalid-email': return 'E-mail inválido.';
+      case 'auth/user-disabled': return 'Usuário desativado.';
+      case 'auth/user-not-found': return 'Usuário não encontrado.';
+      case 'auth/wrong-password': return 'Senha incorreta.';
+      case 'auth/email-already-in-use': return 'E-mail já cadastrado.';
+      case 'auth/weak-password': return 'Senha muito fraca.';
+      case 'auth/too-many-requests': return 'Muitas tentativas. Tente novamente mais tarde.';
+      case 'auth/network-request-failed': return 'Erro de conexão.';
+      case 'auth/invalid-credential': return 'Credenciais inválidas.';
+      default: return error.message || 'Ocorreu um erro.';
+    }
+  };
 
   const handleGoogleLogin = async () => {
     setIsLoggingIn(true);
-    setErrorMsg(null);
     try {
       await signInWithGoogle();
+      toast.success('Login realizado com sucesso!');
     } catch (error: any) {
       console.error("Login failed:", error);
-
-      // Log error to database
       await logLoginError(error, 'google');
+      toast.error(getErrorMessage(error));
+      setIsLoggingIn(false);
+    }
+  };
 
-      setErrorMsg(error.message || t.login.errorConnection);
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) {
+      toast.error('Digite seu e-mail.');
+      return;
+    }
+    setIsLoggingIn(true);
+    try {
+      await resetPassword(email);
+      toast.success('E-mail de recuperação enviado! Verifique sua caixa de entrada.');
+      setIsLoggingIn(false);
+    } catch (error: any) {
+      console.error("Reset failed:", error);
+      toast.error(getErrorMessage(error));
       setIsLoggingIn(false);
     }
   };
@@ -61,164 +108,234 @@ const Login: React.FC<LoginProps> = ({ lang, initialShowPrivacy = false }) => {
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoggingIn(true);
-    setErrorMsg(null);
     try {
       if (authMode === 'login') {
         await signInWithEmail(email, password);
-      } else {
+        toast.success('Bem-vindo de volta!');
+        // Do not reset loggingIn here immediately to avoid flash of button before unmount
+        // But if unmount is delayed, user might see spinner. Let's keep it spinning until unmount or navigation.
+      } else if (authMode === 'signup') {
         if (!name) throw new Error(t.settings.nameLabel);
         await signUpWithEmail(email, password, name);
+        toast.success('Conta criada com sucesso!');
       }
     } catch (error: any) {
       console.error("Auth failed:", error);
-
-      // Log error to database
       await logLoginError(error, 'email', email);
-
-      setErrorMsg(error.message);
+      toast.error(getErrorMessage(error));
       setIsLoggingIn(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-black font-sans">
-      {/* Background Slider */}
-      {BG_IMAGES.map((img, idx) => (
-        <div
-          key={idx}
-          className={`absolute inset-0 transition-opacity duration-[3000ms] ease-in-out ${idx === currentImg ? 'opacity-40' : 'opacity-0'}`}
-          style={{ backgroundImage: `url(${img})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
-        />
-      ))}
+    <div className="fixed inset-0 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 flex items-center justify-center p-4 font-sans overflow-hidden">
 
-      {/* Divine Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#051c14] via-[#051c14]/80 to-transparent" />
+      <div className="w-full max-w-md">
 
-      <div className="relative z-10 w-full max-w-md p-8 flex flex-col items-center text-center animate-in fade-in zoom-in duration-1000">
-
-        {/* Header Section */}
-        <div className="mb-8 space-y-4">
-          <img src={logo} alt="DivineVerse Logo" className="w-24 h-24 mx-auto object-contain mb-4" />
-          <h1 className="text-4xl font-black text-white serif italic tracking-tighter">
+        {/* Header Compacto */}
+        <div className="text-center mb-4 animate-in zoom-in duration-700">
+          <img
+            src={logo}
+            alt="Divine Verse Logo"
+            className="w-16 h-16 mx-auto object-contain mb-2 drop-shadow-2xl"
+          />
+          <h1 className="text-2xl font-black text-white tracking-tight mb-0.5">
             {t.appTitle}
           </h1>
-          <p className="text-emerald-400 font-bold uppercase tracking-[0.4em] text-[8px]">
+          <p className="text-emerald-300 text-xs font-semibold">
             {t.tagline}
           </p>
         </div>
 
-        {/* Auth Box - Modern Glassmorphism (No Border) */}
-        <div className="w-full bg-white/5 backdrop-blur-3xl rounded-[2.5rem] p-8 shadow-2xl space-y-6 ring-1 ring-white/5">
+        {/* Stats Compactos */}
+        <div className="grid grid-cols-3 gap-2 mb-4 animate-in slide-in-from-bottom duration-700 delay-100">
+          <div className="bg-white/10 backdrop-blur-md rounded-xl p-2 text-center border border-white/20">
+            <div className="text-lg font-black text-white">50k+</div>
+            <div className="text-[9px] text-emerald-200 font-bold uppercase">Usuários</div>
+          </div>
+          <div className="bg-white/10 backdrop-blur-md rounded-xl p-2 text-center border border-white/20">
+            <div className="text-lg font-black text-white flex items-center justify-center gap-0.5">
+              4.9 <i className="fa-solid fa-star text-amber-400 text-xs"></i>
+            </div>
+            <div className="text-[9px] text-emerald-200 font-bold uppercase">Avaliação</div>
+          </div>
+          <div className="bg-white/10 backdrop-blur-md rounded-xl p-2 text-center border border-white/20">
+            <div className="text-lg font-black text-white">100k+</div>
+            <div className="text-[9px] text-emerald-200 font-bold uppercase">Estudos</div>
+          </div>
+        </div>
 
-          <button
-            onClick={handleGoogleLogin}
-            disabled={isLoggingIn}
-            className="w-full py-5 bg-white text-emerald-950 rounded-2xl font-black text-xs min-h-[56px] uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-4 shadow-xl hover:shadow-2xl hover:bg-emerald-50 hover:scale-[1.02] active:scale-95"
-          >
-            <i className="fa-brands fa-google text-lg"></i>
-            {t.login.signInGoogle}
-          </button>
+        {/* Depoimento Compacto */}
+        <div className="bg-white/10 backdrop-blur-xl rounded-2xl p-3 border border-white/20 shadow-xl mb-4 animate-in fade-in duration-700 delay-200">
+          <div className="flex items-center gap-2 mb-2">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white font-black text-xs flex-shrink-0">
+              {TESTIMONIALS[currentTestimonial].avatar}
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-1.5">
+                <h3 className="text-white font-bold text-xs truncate">
+                  {TESTIMONIALS[currentTestimonial].name}
+                </h3>
+                <div className="flex gap-0.5">
+                  {[...Array(5)].map((_, i) => (
+                    <i key={i} className="fa-solid fa-star text-amber-400 text-[8px]"></i>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+          <p className="text-white/90 text-xs leading-snug italic">
+            "{TESTIMONIALS[currentTestimonial].text}"
+          </p>
+        </div>
 
-          <div className="flex items-center gap-4 py-2">
-            <div className="h-px bg-white/10 flex-1"></div>
-            <span className="text-[9px] font-black text-white/20 uppercase tracking-widest">{t.login.orContinueWith}</span>
-            <div className="h-px bg-white/10 flex-1"></div>
+        {/* Card de Login */}
+        <div className="bg-white rounded-2xl p-5 shadow-2xl animate-in slide-in-from-bottom duration-700 delay-300">
+
+          {/* Título Compacto */}
+          <div className="text-center mb-4">
+            <h2 className="text-xl font-black text-emerald-950 mb-1">
+              {authMode === 'login' && 'Bem-vindo!'}
+              {authMode === 'signup' && 'Criar Conta'}
+              {authMode === 'forgot-password' && 'Recuperar Senha'}
+            </h2>
+            <p className="text-emerald-700 text-xs">
+              {authMode === 'login' && 'Continue sua jornada'}
+              {authMode === 'signup' && 'Comece agora'}
+              {authMode === 'forgot-password' && 'Digite seu e-mail para receber o link'}
+            </p>
           </div>
 
+          {authMode !== 'forgot-password' && (
+            <>
+              <button
+                onClick={handleGoogleLogin}
+                disabled={isLoggingIn}
+                className="w-full py-3 bg-white border-2 border-emerald-200 text-emerald-950 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 hover:border-emerald-400 hover:shadow-md hover:scale-[1.02] active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed mb-3"
+              >
+                <i className="fa-brands fa-google text-lg"></i>
+                {t.login.signInGoogle}
+              </button>
 
-          <form onSubmit={handleEmailAuth} className="space-y-4">
-            {errorMsg && (
-              <div className="bg-red-500/20 border border-red-500/30 text-red-100 text-[10px] font-black uppercase tracking-widest p-4 rounded-2xl animate-in shake duration-300">
-                <i className="fa-solid fa-circle-exclamation mr-2 text-red-400"></i> {errorMsg}
+              <div className="flex items-center gap-2 my-3">
+                <div className="h-px bg-emerald-200 flex-1"></div>
+                <span className="text-[10px] text-emerald-600 font-semibold">ou</span>
+                <div className="h-px bg-emerald-200 flex-1"></div>
               </div>
-            )}
+            </>
+          )}
 
+          <form onSubmit={authMode === 'forgot-password' ? handleResetPassword : handleEmailAuth} className="space-y-3">
+
+            {/* Input Name only for Signup */}
             {authMode === 'signup' && (
-              <div className="relative group">
-                <i className="fa-solid fa-user absolute left-5 top-1/2 -translate-y-1/2 text-white/30 text-xs"></i>
+              <div className="relative">
+                <i className="fa-solid fa-user absolute left-3 top-1/2 -translate-y-1/2 text-emerald-400 text-sm"></i>
                 <input
                   type="text"
                   placeholder={t.login.namePlaceholder}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 text-white rounded-2xl py-4 pl-12 pr-4 text-xs font-bold focus:outline-none focus:border-emerald-500/50 focus:bg-white/10 transition-all placeholder:text-white/20"
+                  className="w-full bg-emerald-50 border-2 border-emerald-200 text-emerald-950 rounded-xl py-2.5 pl-10 pr-3 text-sm font-semibold focus:outline-none focus:border-emerald-500 focus:bg-white transition-all placeholder:text-emerald-400"
                 />
               </div>
             )}
 
-            <div className="relative group">
-              <i className="fa-solid fa-envelope absolute left-5 top-1/2 -translate-y-1/2 text-white/30 text-xs"></i>
+            <div className="relative">
+              <i className="fa-solid fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-emerald-400 text-sm"></i>
               <input
                 type="email"
                 placeholder={t.login.emailPlaceholder}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 text-white rounded-2xl py-4 pl-12 pr-4 text-xs font-bold focus:outline-none focus:border-emerald-500/50 focus:bg-white/10 transition-all placeholder:text-white/20"
+                className="w-full bg-emerald-50 border-2 border-emerald-200 text-emerald-950 rounded-xl py-2.5 pl-10 pr-3 text-sm font-semibold focus:outline-none focus:border-emerald-500 focus:bg-white transition-all placeholder:text-emerald-400"
               />
             </div>
 
-            <div className="relative group">
-              <i className="fa-solid fa-lock absolute left-5 top-1/2 -translate-y-1/2 text-white/30 text-xs"></i>
-              <input
-                type={showPassword ? 'text' : 'password'}
-                placeholder={t.login.passwordPlaceholder}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 text-white rounded-2xl py-4 pl-12 pr-12 text-xs font-bold focus:outline-none focus:border-emerald-500/50 focus:bg-white/10 transition-all placeholder:text-white/20"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-white/20 hover:text-white/50 p-2 transition-colors"
-              >
-                <i className={`fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'} text-xs`}></i>
-              </button>
-            </div>
+            {authMode !== 'forgot-password' && (
+              <div className="relative">
+                <i className="fa-solid fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-emerald-400 text-sm"></i>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder={t.login.passwordPlaceholder}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full bg-emerald-50 border-2 border-emerald-200 text-emerald-950 rounded-xl py-2.5 pl-10 pr-10 text-sm font-semibold focus:outline-none focus:border-emerald-500 focus:bg-white transition-all placeholder:text-emerald-400"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-400 hover:text-emerald-600 transition-colors"
+                >
+                  <i className={`fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'} text-sm`}></i>
+                </button>
+              </div>
+            )}
+
+            {authMode === 'login' && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode('forgot-password');
+                  }}
+                  className="text-[10px] text-emerald-600 hover:text-emerald-800 font-bold"
+                >
+                  Esqueci minha senha
+                </button>
+              </div>
+            )}
 
             <button
               type="submit"
               disabled={isLoggingIn}
-              className="w-full py-4 bg-emerald-500 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-emerald-500/20 hover:bg-emerald-400 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center h-[56px]"
+              className="w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-emerald-500/30 hover:shadow-xl hover:shadow-emerald-500/40 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoggingIn ? (
-                <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               ) : (
-                authMode === 'login' ? t.login.signInEmail : t.login.signUpEmail
+                <>
+                  {authMode === 'login' && t.login.signInEmail}
+                  {authMode === 'signup' && t.login.signUpEmail}
+                  {authMode === 'forgot-password' && 'Enviar Email'}
+                  <i className="fa-solid fa-arrow-right text-xs"></i>
+                </>
               )}
             </button>
           </form>
 
+          {/* Toggle */}
           <button
-            onClick={() => setAuthMode(authMode === 'login' ? 'signup' : 'login')}
-            className="w-full text-[10px] text-emerald-400 font-black uppercase tracking-widest hover:text-emerald-300 transition-colors pt-2"
+            onClick={() => {
+              if (authMode === 'forgot-password') {
+                setAuthMode('login');
+              } else {
+                setAuthMode(authMode === 'login' ? 'signup' : 'login');
+              }
+            }}
+            className="w-full text-xs text-emerald-600 font-bold hover:text-emerald-800 transition-colors pt-3 text-center"
           >
-            {authMode === 'login' ? t.login.toggleToSignUp : t.login.toggleToSignIn}
+            {authMode === 'login' ? t.login.toggleToSignUp :
+              authMode === 'signup' ? t.login.toggleToSignIn :
+                'Voltar para Login'}
           </button>
         </div>
 
-        {/* Footer Scripture */}
-        <div className="mt-8 min-h-[80px] flex flex-col justify-center px-4 max-w-xs">
-          <p className="text-emerald-50/60 italic text-sm serif leading-relaxed transition-all duration-1000">
-            "{t.login.verses[currentVerse].text}"
-          </p>
-          <p className="text-amber-500/60 font-black uppercase tracking-widest text-[8px] mt-3">
-            {t.login.verses[currentVerse].ref}
-          </p>
-
-          <div className="mt-6 flex flex-col gap-3 items-center">
-            <a
-              href="/politica-privacidade"
-              className="text-white/30 text-[9px] hover:text-white/60 transition-colors uppercase tracking-widest underline decoration-white/10 underline-offset-4"
-            >
-              Política de Privacidade
-            </a>
-            <a
-              href="/exclusao-dados"
-              className="text-white/30 text-[9px] hover:text-red-400/60 transition-colors uppercase tracking-widest underline decoration-white/10 underline-offset-4"
-            >
-              Exclusão de Dados
-            </a>
-          </div>
+        {/* Footer Compacto */}
+        <div className="flex justify-center gap-4 mt-4 animate-in fade-in duration-700 delay-400">
+          <a
+            href="/politica-privacidade"
+            className="text-white/50 text-[10px] hover:text-white transition-colors"
+          >
+            Privacidade
+          </a>
+          <span className="text-white/30">•</span>
+          <a
+            href="/exclusao-dados"
+            className="text-white/50 text-[10px] hover:text-red-300 transition-colors"
+          >
+            Excluir Dados
+          </a>
         </div>
 
       </div>

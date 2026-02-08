@@ -4,7 +4,7 @@ import { Language, Focus, Duration, TimeAvailability, ExperienceLevel } from './
 
 export const TRANSLATIONS: Record<Language, any> = {
   [Language.EN]: {
-    appTitle: "DivineVerse",
+    appTitle: "Divine Verse",
     tagline: "Your spiritual companion",
     nav: {
       dashboard: "Home",
@@ -152,7 +152,7 @@ export const TRANSLATIONS: Record<Language, any> = {
       toggleToSignIn: "Already have an account? Sign in",
       orContinueWith: "Or continue with",
       syncJourney: "Sync your journey across any device",
-      footer: "God's Glory in every step • DivineVerse 2025",
+      footer: "God's Glory in every step • Divine Verse 2025",
       errorConnection: "Connection failed. ",
       errorPopup: "The browser blocked the popup.",
       errorDomain: "Domain not authorized.",
@@ -163,7 +163,7 @@ export const TRANSLATIONS: Record<Language, any> = {
       ]
     },
     paywall: {
-      title: "DivineVerse Premium",
+      title: "Divine Verse Premium",
       subtitle: "Unlock the full power of divine wisdom. Unlimited access to stories, in-depth studies, and AI chat.",
       securePayment: "Secure Payment via Stripe • Terms of Use • Privacy",
       redirecting: "Redirecting to secure payment...",
@@ -252,7 +252,7 @@ export const TRANSLATIONS: Record<Language, any> = {
     }
   },
   [Language.PT_BR]: {
-    appTitle: "DivineVerse",
+    appTitle: "Divine Verse",
     tagline: "Seu companheiro espiritual",
     nav: {
       dashboard: "Início",
@@ -401,7 +401,7 @@ export const TRANSLATIONS: Record<Language, any> = {
       toggleToSignIn: "Já tem uma conta? Entre agora",
       orContinueWith: "Ou continue com",
       syncJourney: "Sincronize sua jornada em qualquer dispositivo",
-      footer: "A Glória de Deus em cada passo • DivineVerse 2025",
+      footer: "A Glória de Deus em cada passo • Divine Verse 2025",
       errorConnection: "Falha na conexão. ",
       errorPopup: "O navegador bloqueou o pop-up.",
       errorDomain: "Domínio não autorizado no Firebase Console.",
@@ -412,7 +412,7 @@ export const TRANSLATIONS: Record<Language, any> = {
       ]
     },
     paywall: {
-      title: "DivineVerse Premium",
+      title: "Divine Verse Premium",
       subtitle: "Desbloqueie todo o poder da sabedoria divina. Acesso ilimitado a histórias, estudos aprofundados e chat com IA.",
       securePayment: "Pagamento Seguro via Stripe • Termos de Uso • Privacidade",
       redirecting: "Redirecionando para pagamento seguro...",
@@ -501,7 +501,7 @@ export const TRANSLATIONS: Record<Language, any> = {
     }
   },
   [Language.ES]: {
-    appTitle: "DivineVerse",
+    appTitle: "Divine Verse",
     tagline: "Tu compañero espiritual",
     nav: {
       dashboard: "Inicio",
@@ -649,7 +649,7 @@ export const TRANSLATIONS: Record<Language, any> = {
       toggleToSignIn: "¿Ya tienes cuenta? Inicia sesión",
       orContinueWith: "O continúa con",
       syncJourney: "Sincroniza tu viaje en cualquier dispositivo",
-      footer: "La Gloria de Dios en cada paso • DivineVerse 2025",
+      footer: "La Gloria de Dios en cada paso • Divine Verse 2025",
       errorConnection: "Error de conexión. ",
       errorPopup: "El navegador bloqueó la ventana emergente.",
       errorDomain: "Dominio no autorizado en Firebase.",
@@ -660,7 +660,7 @@ export const TRANSLATIONS: Record<Language, any> = {
       ]
     },
     paywall: {
-      title: "DivineVerse Premium",
+      title: "Divine Verse Premium",
       subtitle: "Desbloquea todo el poder de la sabiduría divina. Acceso ilimitado a historias, estudios profundos y chat con IA.",
       securePayment: "Pago Seguro vía Stripe • Términos de Uso • Privacidad",
       redirecting: "Redirigiendo al pago seguro...",

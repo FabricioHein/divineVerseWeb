@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Language } from '../types';
-import { StripeService, SubscriptionPlan } from '../services/stripeService';
 import { auth } from '../services/firebase';
 import { TRANSLATIONS } from '../constants';
+import { iapService, IAPProduct, PRODUCT_IDS } from '../services/iap.service';
+import { Capacitor } from '@capacitor/core';
 
 interface PaywallProps {
     onDismiss?: () => void;
@@ -18,49 +19,90 @@ interface PaywallProps {
     isLoading?: boolean;
 }
 
-const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent, onStartTrialNoCard, isLoading: externalLoading }) => {
+const Paywall: React.FC<PaywallProps> = ({
+    onDismiss,
+    lang,
+    variantContent,
+    onStartTrialNoCard,
+    isLoading: externalLoading,
+    onPurchaseSuccess
+}) => {
     const [internalLoading, setInternalLoading] = useState(false);
     const loading = internalLoading || externalLoading;
     const [loadingPlans, setLoadingPlans] = useState(true);
-    const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
+    const [plans, setPlans] = useState<IAPProduct[]>([]);
     const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(null);
     const t = TRANSLATIONS[lang];
 
     useEffect(() => {
-        const loadPlans = async () => {
-            setLoadingPlans(true);
-            try {
-                const localeMap: Record<string, string> = { 'pt-BR': 'pt-BR', 'en': 'en-US', 'es': 'es-ES' };
-                const locale = localeMap[lang] || 'pt-BR';
-                const products = await StripeService.getProducts(locale);
-                setPlans(products);
-
-                // Auto-select the trial or yearly plan by default
-                const defaultPlan = products.find(p => p.id === 'trial' || p.interval === 'year') || products[0];
-                if (defaultPlan) {
-                    setSelectedPlanId(defaultPlan.id);
-                }
-            } catch (error) {
-                console.error('❌ PAYWALL: Erro ao carregar produtos:', error);
-            } finally {
-                setLoadingPlans(false);
-            }
-        };
-        loadPlans();
+        loadProducts();
     }, [lang]);
 
-    const handlePurchase = async () => {
-        const selectedPlan = plans.find(p => p.id === selectedPlanId);
-        if (!selectedPlan || !selectedPlan.priceId) return;
+    const loadProducts = async () => {
+        setLoadingPlans(true);
+        setError(null);
 
-        if (!selectedPlan || !selectedPlan.priceId) return;
+        try {
+            // Inicializa o serviço IAP
+            await iapService.initialize();
+
+            // Carrega os produtos
+            const products = await iapService.loadProducts();
+            setPlans(products);
+
+            // Auto-seleciona o plano anual por padrão
+            const defaultPlan = products.find(p => p.id === PRODUCT_IDS.YEARLY) || products[0];
+            if (defaultPlan) {
+                setSelectedPlanId(defaultPlan.id);
+            }
+        } catch (error: any) {
+            console.error('❌ PAYWALL: Erro ao carregar produtos:', error);
+            setError(error.message || 'Failed to load products');
+        } finally {
+            setLoadingPlans(false);
+        }
+    };
+
+    const handlePurchase = async () => {
+        if (!selectedPlanId) return;
+
+        // Se não for plataforma nativa, mostra aviso
+        if (!Capacitor.isNativePlatform()) {
+            alert('In-App Purchase is only available on mobile devices (Android/iOS)');
+            return;
+        }
 
         setInternalLoading(true);
+        setError(null);
+
         try {
-            const userId = auth.currentUser?.uid || 'anonymous';
-            await StripeService.createCheckoutSession(selectedPlan.priceId, userId);
-        } catch (e) {
-            console.error('❌ PAYWALL: Falha ao abrir checkout:', e);
+            // Inicia a compra
+            await iapService.purchase(selectedPlanId);
+
+            // A validação acontece automaticamente no serviço
+            // Quando aprovada, o onPurchaseSuccess será chamado
+            onPurchaseSuccess();
+        } catch (e: any) {
+            console.error('❌ PAYWALL: Falha ao processar compra:', e);
+            setError(e.message || 'Purchase failed');
+        } finally {
+            setInternalLoading(false);
+        }
+    };
+
+    const handleRestorePurchases = async () => {
+        setInternalLoading(true);
+        setError(null);
+
+        try {
+            await iapService.restorePurchases();
+            alert(t.paywall.restoreSuccess || 'Purchases restored successfully!');
+            onPurchaseSuccess();
+        } catch (e: any) {
+            console.error('❌ PAYWALL: Falha ao restaurar compras:', e);
+            setError(e.message || 'Restore failed');
+        } finally {
             setInternalLoading(false);
         }
     };
@@ -69,6 +111,25 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent, onSt
     const isTrialExpired = auth.currentUser?.metadata?.creationTime
         ? (Date.now() - new Date(auth.currentUser.metadata.creationTime).getTime()) > 7 * 24 * 60 * 60 * 1000
         : false;
+
+    const getProductName = (productId: string): string => {
+        switch (productId) {
+            case PRODUCT_IDS.MONTHLY:
+                return t.paywall.plans.monthly || 'Monthly';
+            case PRODUCT_IDS.YEARLY:
+                return t.paywall.plans.yearly || 'Yearly';
+            case PRODUCT_IDS.CREDITS_100:
+                return '100 Credits';
+            case PRODUCT_IDS.CREDITS_500:
+                return '500 Credits';
+            default:
+                return productId;
+        }
+    };
+
+    const isHighlightPlan = (productId: string): boolean => {
+        return productId === PRODUCT_IDS.YEARLY;
+    };
 
     return (
         <div className="fixed inset-0 z-[200] bg-[#061a14] text-white overflow-y-auto overscroll-none animate-in fade-in duration-500 font-sans flex flex-col">
@@ -118,6 +179,13 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent, onSt
                     ))}
                 </div>
 
+                {/* Error Message */}
+                {error && (
+                    <div className="w-full bg-red-500/20 border border-red-500/50 rounded-lg p-3 mb-4">
+                        <p className="text-red-200 text-sm">{error}</p>
+                    </div>
+                )}
+
                 {/* Plans - Selectable with Radio Buttons */}
                 <div className="w-full space-y-3 pb-4">
                     {loadingPlans ? (
@@ -130,8 +198,7 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent, onSt
                             <div className="flex flex-col gap-3 w-full items-center">
                                 {plans.map((plan) => {
                                     const isSelected = selectedPlanId === plan.id;
-                                    const isHighlight = plan.id === 'trial' || plan.interval === 'year';
-                                    const showTrialLabel = !isTrialExpired;
+                                    const isHighlight = isHighlightPlan(plan.id);
 
                                     return (
                                         <button
@@ -148,7 +215,7 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent, onSt
                                             {/* Tag */}
                                             {isHighlight && (
                                                 <div className="absolute -top-2 left-1/2 -translate-x-1/2 bg-amber-400 text-[#061a14] text-[8px] font-black uppercase tracking-[0.2em] px-3 py-0.5 rounded-full shadow-lg z-20">
-                                                    {showTrialLabel ? t.paywall.plans.trialTag : t.paywall.plans.bestOffer}
+                                                    {t.paywall.plans.bestOffer}
                                                 </div>
                                             )}
 
@@ -166,13 +233,15 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent, onSt
 
                                             <div className="flex flex-col items-start flex-1 px-4">
                                                 <span className={`text-[9px] font-black uppercase tracking-widest ${isSelected ? 'text-emerald-200' : 'text-emerald-500'}`}>
-                                                    {t.paywall.plans[plan.id as keyof typeof t.paywall.plans] || plan.name}
+                                                    {getProductName(plan.id)}
                                                 </span>
                                                 <div className="flex items-baseline gap-1">
                                                     <span className="text-xl font-bold text-white">{plan.price}</span>
-                                                    <span className="text-[9px] text-white/50">{plan.interval === 'one_time' ? '' : plan.interval === 'month' ? t.paywall.plans.intervalMonth : t.paywall.plans.intervalYear}</span>
+                                                    <span className="text-[9px] text-white/50">
+                                                        {plan.type === 'subscription' ? (plan.id === PRODUCT_IDS.MONTHLY ? t.paywall.plans.intervalMonth : t.paywall.plans.intervalYear) : ''}
+                                                    </span>
                                                 </div>
-                                                {plan.interval === 'year' && (
+                                                {plan.id === PRODUCT_IDS.YEARLY && (
                                                     <span className="text-[8px] text-emerald-300 font-bold mt-0.5">{t.paywall.plans.save}</span>
                                                 )}
                                             </div>
@@ -209,6 +278,17 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent, onSt
                                     </>
                                 )}
                             </button>
+
+                            {/* Restore Purchases Button (apenas mobile) */}
+                            {Capacitor.isNativePlatform() && (
+                                <button
+                                    onClick={handleRestorePurchases}
+                                    disabled={loading}
+                                    className="w-full mt-2 py-3 rounded-xl font-bold text-xs uppercase tracking-wider text-emerald-400 hover:text-emerald-300 transition-all disabled:opacity-50"
+                                >
+                                    {t.paywall.restorePurchases || 'Restore Purchases'}
+                                </button>
+                            )}
                         </>
                     )}
                 </div>
@@ -232,7 +312,9 @@ const Paywall: React.FC<PaywallProps> = ({ onDismiss, lang, variantContent, onSt
                             <i className="fa-solid fa-lock"></i>
                         </div>
                     </div>
-                    <p className="text-emerald-400 text-xs font-black uppercase tracking-[0.3em] animate-pulse">{t.paywall.redirecting}</p>
+                    <p className="text-emerald-400 text-xs font-black uppercase tracking-[0.3em] animate-pulse">
+                        {t.paywall.processing || 'Processing...'}
+                    </p>
                 </div>
             )}
         </div>

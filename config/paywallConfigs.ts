@@ -16,7 +16,7 @@ export const PAYWALL_CONFIGS: PaywallConfig[] = [
         priority: 10,
         content: {
             'pt-BR': {
-                title: 'Bem-vindo ao DivineVerse Premium! 🎉',
+                title: 'Bem-vindo ao Divine Verse Premium! 🎉',
                 subtitle: 'Comece sua jornada espiritual com recursos ilimitados',
                 features: [
                     '✨ Acesso a +100 Histórias Bíblicas Interativas',
@@ -29,7 +29,7 @@ export const PAYWALL_CONFIGS: PaywallConfig[] = [
                 dismissText: 'Continuar com versão gratuita'
             },
             'en': {
-                title: 'Welcome to DivineVerse Premium! 🎉',
+                title: 'Welcome to Divine Verse Premium! 🎉',
                 subtitle: 'Start your spiritual journey with unlimited resources',
                 features: [
                     '✨ Access to +100 Interactive Bible Stories',
@@ -42,7 +42,7 @@ export const PAYWALL_CONFIGS: PaywallConfig[] = [
                 dismissText: 'Continue with free version'
             },
             'es': {
-                title: '¡Bienvenido a DivineVerse Premium! 🎉',
+                title: '¡Bienvenido a Divine Verse Premium! 🎉',
                 subtitle: 'Comienza tu viaje espiritual con recursos ilimitados',
                 features: [
                     '✨ Acceso a +100 Historias Bíblicas Interactivas',
